@@ -33,6 +33,18 @@
   letter-spacing: 0.06em;
 }
 
+/*
+ * The owner's initial inside a Meta Chip avatar. Not a Figma text style: the
+ * layer is plain Geist Medium 8px with automatic line height (10px).
+ */
+@utility text-avatar {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.5rem; /* 8px */
+  line-height: 0.625rem; /* 10px */
+  letter-spacing: 0;
+}
+
 /* custom/caption · secondary lines under a title */
 @utility text-caption {
   font-family: var(--font-sans);

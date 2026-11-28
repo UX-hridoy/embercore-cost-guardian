@@ -24,5 +24,8 @@ describe("cn", () => {
     expect(cn("shadow-glow-primary", "shadow-none")).toBe("shadow-none");
     expect(cn("inset-shadow-raised", "inset-shadow-raised-soft")).toBe("inset-shadow-raised-soft");
     expect(cn("rounded-md", "rounded-checkbox")).toBe("rounded-checkbox");
+    expect(cn("rounded-skeleton", "rounded-full")).toBe("rounded-full");
+    expect(cn("rounded-status-badge", "rounded-md")).toBe("rounded-md");
+    expect(cn("text-avatar", "text-data-secondary")).toBe("text-avatar text-data-secondary");
   });
 });

@@ -198,3 +198,28 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `ScrollArea` draws a 6px rounded `input` thumb inside a 10px bar, on a see-through track, visible whenever content overflows. Given a `label`, it becomes a named region and a Tab stop only while it actually overflows. Everything else, including the side panel body, uses native scrolling with the global tint from decision 35.
 **Why.** No screen draws a scrollbar, so these sizes are a proposal chosen to match the native one. A scrolling box with nothing focusable inside cannot be scrolled from the keyboard unless the box itself can take focus; making that automatic removes a mistake every screen could otherwise make.
+
+## 40. Guardian components: one folder each, props named for meaning
+
+**Decision.** Each custom component has its own folder in `src/components/guardian/` holding the component, its stories and its test. There are no index files; import the file directly. Props describe meaning, not looks: `tone="wasted"`, `kind="region"`, never a color name. Variants are closed lists, so a misspelt tone fails the type check.
+**Why.** A folder keeps three related files together as the library grows to 25. Meaning-based props let the look of "wasted" change in one place without touching any screen, the same idea as semantic tokens.
+
+## 41. Tick Meter draws every tick on one grid
+
+**Decision.** The empty meter and the filled part are the same repeating pattern (3px ticks, 2px gaps, the `bg-ticks` utility), with the fill laid on top and cut at the exact percentage. It is a `meter` to assistive technology, with a required `label` and a spoken value such as "82% of budget used".
+**Why.** Figma draws the two parts as separate dashed lines, so the empty line restarts where the fill ends and leaves a sliver or a doubled tick at most values. One grid keeps ticks evenly spaced at any value and any width; it matches Figma exactly at the designed steps that land on a tick edge and differs by 1 to 2px at the join elsewhere. `meter` is the right role for a reading on a scale; `progressbar` (as an older Figma note said) is for a task moving toward completion.
+
+## 42. Confidence is five ticks and a word, read as a count
+
+**Decision.** `Confidence` always draws five ticks, takes the level word ("High", "Medium", "Low") as given, and gives screen readers plain text: "High, 5 of 5 signals". It has no meter role.
+**Why.** The agent always weighs the same five signals. The word is not derived from the count, because the level can be capped (Medium when a signal cannot be read). Some screen readers announce a meter as a percentage, and confidence must never be presented as one.
+
+## 43. Display components take finished text
+
+**Decision.** `Metric` and the other display pieces receive strings that are already formatted (`value="$8,240.00"`). They never format money, percentages or durations. One formatting module in the data layer (Phase 4) will own that.
+**Why.** If every component formatted its own numbers, the same amount could appear as "$8,240" in one place and "$8,240.00" in another. One formatter means one set of rules, tested once.
+
+## 44. Loading and live-status behavior
+
+**Decision.** `Skeleton` stays invisible for its first 200ms, then shows a soft highlight sweeping every 1.6s; under reduced motion it appears without the sweep. It is hidden from screen readers; the region that is loading announces itself. `AgentStatus` is a polite live region, so its label must change only on a state change or a coarse step (each minute), never every second.
+**Why.** A load that finishes quickly should not flash grey shapes. The delay is done in CSS, so the component needs no timer. A live region reads every change aloud; a label ticking each second would make a screen reader talk constantly.

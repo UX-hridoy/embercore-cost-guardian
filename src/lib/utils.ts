@@ -28,11 +28,12 @@ const twMerge = extendTailwindMerge({
         "metric-md",
         "metric-lg",
         "metric-xl",
+        "avatar",
       ],
       /* The named shadows and corner sizes in src/styles/theme.css */
       shadow: ["card", "overlay", "glow-primary", "glow-destructive"],
       "inset-shadow": ["raised", "raised-soft"],
-      radius: ["checkbox"],
+      radius: ["checkbox", "skeleton", "status-badge"],
     },
   },
 });

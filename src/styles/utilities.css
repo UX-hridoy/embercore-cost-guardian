@@ -57,3 +57,35 @@
     transparent 70%
   );
 }
+
+/*
+ * A row of ticks: 3px bars with 2px between them, repeated across the whole
+ * element (Figma: a dashed line, dash 3, gap 2, on Tick Meter 28038:23322).
+ * The ticks take the element's text color, so `text-data-track` draws the
+ * empty meter and `text-data-primary` the filled part. Sizes come from the
+ * spacing scale, where one step is 4px.
+ */
+@utility bg-ticks {
+  background-image: repeating-linear-gradient(
+    to right,
+    currentColor 0 calc(var(--spacing) * 0.75),
+    transparent calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.25)
+  );
+}
+
+/*
+ * The highlight that sweeps across a Skeleton: a soft band of the text
+ * color at 6%, twice as wide as the shape, moved by the `shimmer` animation
+ * in theme.css. Not drawn in Figma, where skeletons are still; its notes
+ * ask for "a gentle shimmer in code".
+ */
+@utility overlay-shimmer {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--foreground) 6%, transparent),
+    transparent
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}
