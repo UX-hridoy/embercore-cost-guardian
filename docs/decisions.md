@@ -178,3 +178,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `globals.css` sets `color-scheme: dark` and `scrollbar-color` (an `input`-colored thumb on a see-through track) on the root.
 **Why.** Our colors only style what we draw. The parts the browser draws itself (scrollbars, the text cursor, date pickers, autofill) follow `color-scheme`, and without it they stay light: the owner spotted a white scrollbar in the side panel. Setting it once at the root fixes every scrolling area, present and future. The Scroll Area component (batch 3b) is for places that need a designed scrollbar; this is the safe default everywhere else.
+
+## 36. A table column's width is set once, on its heading
+
+**Decision.** `Table` uses fixed layout, and each column's width is given on its `TableHead` only. Body cells follow. One column may be left without a width to take the spare room ("Finding"); the table then gets a minimum width so a narrow container scrolls sideways inside the table's frame instead of squeezing that column. Screens build the header and the rows from one list of columns.
+**Why.** In Figma, headers and rows were sized separately and once drifted 12px apart. With one source for the width, that cannot happen in code. Sideways scrolling stays inside the table so the page itself never scrolls horizontally.
+
+## 37. A table row is not a button
+
+**Decision.** `TableRow` has no click behavior. The row's hover fill is decoration. What opens the side panel is a real control inside the row: the "Review" button or the "…" menu in the Action cell, as designed.
+**Why.** A clickable `<tr>` works for a mouse and for nobody else: it is not reachable with Tab and is not announced as something that can be pressed. Every designed row already has a real button, so wiring the panel to it costs nothing and works for everyone.
+
+## 38. Sidebar is hand-written and small
+
+**Decision.** `sidebar.tsx` is about 200 lines written for our design: a fixed 256px navigation with a header, quick actions, labelled groups, link items and a footer. It was not installed with the shadcn CLI. The current page is marked with `aria-current="page"` and its look (accent fill, medium weight) is styled from that attribute. No collapsed or overlay state exists yet.
+**Why.** The generated sidebar is about 700 lines with a provider, a cookie, a keyboard shortcut, a mobile drawer and collapse-to-icons, and installing it would have overwritten six components from earlier batches. Our screens use perhaps a tenth of it; code that nothing uses still has to be read, tested and kept working. Styling the active item from `aria-current` means the look and what a screen reader hears cannot fall out of step. Open point: the 1024px screen hides the sidebar behind a "Toggle sidebar" button, and no screen draws what the toggle opens; that is decided when the app shell is built.
+
+## 39. Scroll Area is for designed scrollbars only
+
+**Decision.** `ScrollArea` draws a 6px rounded `input` thumb inside a 10px bar, on a see-through track, visible whenever content overflows. Given a `label`, it becomes a named region and a Tab stop only while it actually overflows. Everything else, including the side panel body, uses native scrolling with the global tint from decision 35.
+**Why.** No screen draws a scrollbar, so these sizes are a proposal chosen to match the native one. A scrolling box with nothing focusable inside cannot be scrolled from the keyboard unless the box itself can take focus; making that automatic removes a mistake every screen could otherwise make.
