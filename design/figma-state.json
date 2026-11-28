@@ -1,0 +1,75 @@
+{
+  "runId": "embercore-ds-2026-11-25",
+  "fileKey": "yIa9KTivOAEPgLjszSBXwc",
+  "scope": "tokens-foundations (retheme), then components",
+  "collections": {
+    "1. TailwindCSS": { "id": "VariableCollectionId:1:2", "mode": "1:0" },
+    "2. Theme": { "id": "VariableCollectionId:1:412", "mode": "1:1" },
+    "3. Mode": { "id": "VariableCollectionId:1:444", "modes": { "Light": "1:7", "Dark": "28:0" } },
+    "4. Custom": { "id": "VariableCollectionId:17548:88924", "modes": { "Desktop": "17548:0", "Mobile": "17548:1" } }
+  },
+  "pages": { "Moodboard": "20001:11", "Main Design (Embercore)": "28001:118657" },
+  "rollback_before_retheme": {
+    "note": "Values in the file before the Embercore retheme on 2026-11-25 (a purple theme with Host Grotesk).",
+    "theme_dark": {
+      "colors/accent-dark": "#4f377b", "colors/accent-foreground-dark": "slate/50", "colors/background-dark": "#110330",
+      "colors/border-dark": "#4f377b", "colors/card-dark": "#341e63", "colors/card-foreground-dark": "white",
+      "colors/destructive-dark": "red/400", "colors/destructive-foreground-dark": "red/50", "colors/foreground-dark": "white",
+      "colors/input-dark": "#4f377b", "colors/muted-dark": "#2c1758", "colors/muted-foreground-dark": "#cbc5ed",
+      "colors/popover-dark": "#110330", "colors/popover-foreground-dark": "white", "colors/primary-dark": "#6039b3",
+      "colors/primary-foreground-dark": "slate/50", "colors/ring-dark": "#cbc5ed", "colors/secondary-dark": "#1f0d45",
+      "colors/secondary-foreground-dark": "slate/50", "colors/chart-1-dark": "#2662d9", "colors/chart-2-dark": "#e23670",
+      "colors/chart-3-dark": "#e88c30", "colors/chart-4-dark": "#af57db", "colors/chart-5-dark": "#2eb88a",
+      "colors/sidebar-background-dark": "#2c1758", "colors/sidebar-foreground-dark": "slate/100", "colors/sidebar-primary-dark": "#7957c2",
+      "colors/sidebar-primary-foreground-dark": "white", "colors/sidebar-accent-dark": "#4f377b", "colors/sidebar-accent-foreground-dark": "slate/100",
+      "colors/sidebar-border-dark": "slate/800", "colors/sidebar-ring-dark": "slate/300"
+    },
+    "shadow_colors": "#7957c2 (alphas 5-25%)",
+    "mode_dark_raw": {
+      "alpha/*": "#110330 at 95..10%",
+      "custom/background dark:input\\30": "#ffffff@5", "custom/accent dark:input\\50": "#ffffff@8", "custom/input dark:input\\80": "#ffffff@12",
+      "custom/destructive dark:*": "#f87171 @60/70/90/40/60", "custom/outline": "#737373@50", "custom/outline\\10 dark:outline\\20": "#737373@20"
+    },
+    "fonts": { "font/font-sans": "Host Grotesk", "font/font-mono": "Geist Mono" }
+  },
+  "created": {
+    "primitives": "33 variables 'embercore colors/*' in 1. TailwindCSS, IDs VariableID:28008:20239 .. 28008:20271",
+    "theme_pairs": "colors/{success,warning,info,danger,money-wasted,money-saved,ember}-{light,dark} in 2. Theme",
+    "mode_tokens": "24 variables in 3. Mode: status/*, money/*, confidence/*, brand/* (IDs VariableID:28009:20241 .. 28009:20276)"
+  },
+  "changed": {
+    "theme_dark": "32 colors/*-dark variables now alias embercore primitives",
+    "shadow_colors": "20 shadow color variables set to #02030F with alpha x2.5",
+    "mode_dark_raw": "alpha/* -> #070818; custom input overlays -> #343B78 @30/50/80; custom destructive -> #FF5C7A; custom outline -> #6B73B0",
+    "font": "font/font-sans (VariableID:1:516): Host Grotesk -> Geist"
+  },
+  "componentPass": {
+    "effectStyles": {
+      "glow/primary": "S:b136a3b2adc9ee733839b2b7af6004cb2885a5eb,", "glow/destructive": "S:e5832694d903e4a2603cf1ca68206d71b1a981fc,",
+      "elevation/card": "S:504dc4fcab341f76a772efd3371acd5f16ba83b9,", "elevation/overlay": "S:90d141156009cdac886faa3719aecbb7a7a0f04a,",
+      "redefined": "inner-shadow/primary|secondary|destructive, focus/primary|secondary|default|destructive (previous definitions: white@30 y2 r4 + black@30 y-2 r4; focus ring bound to custom/outline)"
+    },
+    "variables": "custom/outline dark -> #7C86FF@55, outline\\10 dark -> @25; brand/gradient-end dark -> violet/500; radius/xl 14->16; radius/2xl 16->20; tailwind colors/* and Theme colors/* scopes set to [] (hidden)",
+    "Button 37:931": "19 primary variants: fill[0] solid base/primary -> linear gradient bound to brand/gradient-start/end; effect inner-shadow/primary -> glow/primary (11); destructive -> glow/destructive (11); layers renamed (272)",
+    "Badge 26:169 + Badge Number 17100:10130": "radius bound to rounded-full, padding x 8->10, layers renamed (28)",
+    "Card 17374:183180": "effect shadow/sm -> elevation/card; wrapper 'Text' -> 'Header Text'",
+    "Button focus fills": "7 Ghost/Link focus variants: near-transparent fill bound to tailwind colors/base/transparent",
+    "Tabs / Trigger 183:532 + Tabs 183:539": "radius -> rounded-full; trigger padding x 8->12; Active=On fill -> base/primary, text -> primary-foreground, effect shadow/sm -> inner-shadow/primary (focus: focus/primary); list padding 3->4 + 1px base/border stroke; layers renamed",
+    "Progress 296:4740": "'Track' -> 'Indicator', fill base/primary -> brand gradient, radius rounded-full",
+    "Slider 17382:13106 + Slider / Item 17428:100438": "filled 'Track' -> 'Range' with brand gradient; 'SliderTrack' -> 'Track'; 'Slider' -> 'Track Wrapper'; thumb instance -> 'Thumb'; thumb fill base/background -> base/foreground, stroke 2px, default effect shadow/sm -> glow/primary",
+    "Sheet 8 variants": "'_SheetContent' -> 'Sheet Content', effect shadow/lg -> elevation/overlay",
+    "Shadow tokens": "shadow/md|lg|xl|2xl color alphas -> 0.35/0.45/0.5/0.6 (#02030F)",
+    "Text style custom/label-caps": "S:d0a9d7d55e0de6e0110160e3d357d16bd97a628d, applied to Table / Head 190:898 (4 variants; previous style text-sm/leading-normal/medium, fill base/muted-foreground; layer 'Head Text' -> 'Label')"
+  },
+  "costGuardian": {
+    "page": "28001:118657 (explicit Dark mode)", "libraryRoot": "28019:20244", "showcase": "28025:20429",
+    "sets": { "Guardian Mark": "28019:20265", "Confidence Meter": "28019:20300", "GPU Cell": "28019:20334", "Reversibility Label": "28019:20349", "Live Indicator": "28019:20366", "Sparkline": "28019:20383", "Evidence Metric": "28020:20272", "Impact Row": "28020:20304", "Step Item": "28020:20336", "Stat Tile": "28020:20380", "Activity Item": "28023:20459" },
+    "components": { "Insight Card": "28023:20367", "Forecast Card": "28023:20425", "Undo Toast": "28023:20481", "Review Panel": "28024:20482" },
+    "tokens": { "money/wasted-border": "VariableID:28027:20800", "money/saved-border": "VariableID:28027:20801", "brand/primary-subtle": "VariableID:28027:20802", "brand/primary-border": "VariableID:28027:20803" },
+    "kitButtons": { "primary": "37:930", "outline": "37:1477", "ghost": "37:1494", "outlineSm": "37:1627", "ghostSm": "37:1622" },
+    "gotcha": "Paint opacity on variable-bound solids is lost in nested instances; use alpha tokens or layer opacity"
+  },
+  "verified": ["Button dark 17085:177617", "Card dark 17085:178010", "Data Table dark 17086:198945", "Chart dark 17085:178753"],
+  "completedSteps": ["discovery", "foundations/retheme-dark", "foundations/new-semantic-tokens", "foundations/font"],
+  "nextSteps": ["component styling pass (glow, gradient, pills, radius)", "auto layout + naming audit", "remove unused pages", "Cost Guardian components", "key screens", "light mode"]
+}

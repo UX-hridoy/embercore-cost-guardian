@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Embercore Cost Guardian review panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#F2F3FF;text-decoration:none}a:hover{color:#FFFFFF}
+.card{background:radial-gradient(70% 220px at 50% 0,rgba(124,134,255,.07),rgba(124,134,255,0) 70%),#10132C;border:1px solid #2A3063;border-radius:16px;box-shadow:0 1px 2px -1px rgba(2,3,15,.25),0 1px 3px rgba(2,3,15,.25)}
+.stat{position:relative;overflow:hidden;border-color:#20254F;background:linear-gradient(90deg,rgba(218,221,245,0),rgba(218,221,245,.28),rgba(218,221,245,0)) top center/96% 1px no-repeat,radial-gradient(120% 70% at 50% 62%,rgba(165,172,255,.07),rgba(165,172,255,0) 72%),#0C0E22}
+.stat:before{content:"";position:absolute;inset:0;background:radial-gradient(46% 34% at 86% 24%,rgba(255,255,255,.2),rgba(255,255,255,0) 100%),radial-gradient(60% 70% at 62% 30%,rgba(255,255,255,.09),rgba(255,255,255,0) 100%);-webkit-mask-image:url(/_blob/67cd19c0734ff704d7cb422d5ced3e49);mask-image:url(/_blob/67cd19c0734ff704d7cb422d5ced3e49);-webkit-mask-size:127px 127px;mask-size:127px 127px;-webkit-mask-repeat:repeat;mask-repeat:repeat;pointer-events:none}
+.stat>*{position:relative}
+.ico{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#DADDF5}
+.lbl{font:500 11px/16px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#9AA1D0}
+.mono{font:400 13px/20px 'Geist Mono',monospace}
+.scr{height:260px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2A3063 transparent}
+.gb{display:flex;gap:4px;height:24px}
+.gb i{position:relative;display:block;width:6px;height:24px;border-radius:3px;background:#1E2247;overflow:hidden}
+.gb i s{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:#7C86FF}
+.gb.idle i{background:rgba(255,138,61,.22)}.gb.idle i s{background:#FF8A3D;min-height:4px}
+.mtr{display:flex;height:18px}
+.mtr span{display:block;height:18px}
+.mtr span+span{flex:1;background:repeating-linear-gradient(90deg,#1E2247 0 3px,transparent 3px 5px)}
+.cap{font:500 11px/16px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#F2F3FF}
+.mi{display:flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:8px;font-size:14px;color:#DADDF5}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:1px 10px;border-radius:999px;background:#070818;border:1px solid #2A3063;font-size:12px;font-weight:500;line-height:16px;color:#F2F3FF;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;background:rgba(52,59,120,.3);border:1px solid #343B78;box-shadow:0 1px 2px rgba(2,3,15,.13);color:#F2F3FF;font:500 14px/20px Geist,sans-serif;cursor:pointer}
+.th{height:40px;padding:0 8px;background:#161A38;border-bottom:1px solid #2A3063;text-align:left;font:500 11px/16px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#F2F3FF;white-space:nowrap}
+.td{height:53px;box-sizing:border-box;padding:8px;border-bottom:1px solid #2A3063;white-space:nowrap}
+.gc{display:flex;flex-direction:column;justify-content:space-between;width:56px;height:60px;box-sizing:border-box;padding:7px 8px 8px;border-radius:10px;border:1px solid #2A3063;background:#161A38}
+.gc b{font:500 9px/12px 'Geist Mono',monospace;letter-spacing:.04em;color:#9AA1D0}
+.gc i{font:500 14px/18px 'Geist Mono',monospace;font-style:normal;color:#F2F3FF}
+.gc u{display:block;height:3px;border-radius:2px;background:#343B78;overflow:hidden;text-decoration:none}
+.gc u s{display:block;height:3px;border-radius:2px;background:#4F5BFF}
+.gc.idle{background:rgba(255,138,61,.14);border-color:rgba(255,138,61,.45)}
+.gc.idle i{color:#FF8A3D}.gc.idle u s{background:#FF8A3D}
+.gc.lock{background:#10132C;border-style:dashed;border-color:#343B78}
+
+.sh{position:absolute;top:0;right:0;bottom:0;width:560px;box-sizing:border-box;display:flex;flex-direction:column;background:#0B0D22;border-left:1px solid #2A3063;box-shadow:-32px 0 80px rgba(2,3,15,.6);color:#F2F3FF;font:400 14px/20px Geist,system-ui,sans-serif}
+.sec{display:flex;flex-direction:column;gap:14px;padding:24px;border-top:1px solid #1C2146}
+.sec h3{margin:0;display:flex;align-items:baseline;gap:12px;font-size:16px;line-height:24px;font-weight:400;letter-spacing:-.01em}
+.sec h3 span{margin-left:auto;font-size:13px;line-height:20px;letter-spacing:0;color:#9AA1D0}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 72px 120px 104px;gap:16px;align-items:center;padding:0 16px}
+.sp{display:flex;align-items:flex-end;width:72px;height:16px}
+.sp i{display:block;width:50%;background:repeating-linear-gradient(90deg,#343B78 0 2px,transparent 2px 4px)}
+.sp i+i{background:repeating-linear-gradient(90deg,#A5ACFF 0 2px,transparent 2px 4px)}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid #1C2146}
+.kv:first-child{border-top:0;padding-top:0}.kv:last-child{padding-bottom:0}
+.st{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:baseline}
+</style>
+</helmet>
+<div style="position: relative; height: 1240px; overflow: hidden; background: #0B0D22">
+<div aria-hidden="true" inert>
+<div style="width: 100%; min-height: 1580px; box-sizing: border-box; background: #0B0D22; color: #F2F3FF; font-family: Geist, system-ui, sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 0 0 256px; box-sizing: border-box; padding: 8px; display: flex">
+<nav aria-label="Main" style="flex: 1; display: flex; flex-direction: column">
+<div style="padding: 8px"><div style="display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box; padding: 6px; border-radius: 8px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500" fill="none" stroke="#DADDF5" stroke-width="1.700"></circle><circle cx="10" cy="10" r="2.600" fill="#FF8A3D"></circle></svg><span style="font-size: 16px; line-height: 24px; font-weight: 600; color: #DADDF5">Embercore</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 4px; padding: 0 8px">
+<a href="#" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box; padding: 0 8px; border-radius: 8px; background: #4F5BFF; color: #FAFAFA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"></path><path d="M9 12l2 2 4-4"></path></svg>Review findings<span style="margin-left: auto; min-width: 18px; border-radius: 999px; background: rgba(255,255,255,.22); font: 500 10px/18px 'Geist Mono', monospace; text-align: center">2</span></a>
+<button type="button" aria-label="Notifications" class="btn" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 8px 8px">
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"></path><path d="M3.300 19a9 9 0 1 1 17.400 0"></path></svg>Overview</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.500h.01M7 16.500h.01"></path></svg>Instances</a>
+<a href="#" class="mi" aria-current="page" style="background: #1C2146; font-weight: 500; color: #F2F3FF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"></path></svg>Cost Guardian</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"></path><circle cx="14" cy="6" r="2"></circle><circle cx="8" cy="12" r="2"></circle><circle cx="16" cy="18" r="2"></circle></svg>Guardrails</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700"></path><path d="M3 4v4h4M12 8v4l3 2"></path></svg>Activity</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; padding: 8px">
+<span style="display: flex; align-items: center; height: 32px; padding: 0 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: rgba(218,221,245,.7)">Account</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.500"></rect><path d="M3 10.500h18"></path></svg>Billing</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"></path></svg>Usage reports</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 7M18.500 14.500A6.500 6.500 0 0 1 21.500 20"></path></svg>Team</a>
+</div>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"></path></svg>Settings</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"></path></svg>Get help</a>
+<a href="#" class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.500-3.500"></path></svg>Search</a>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 8px; border-radius: 8px">
+<span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #1C2146; font: 500 11px 'Geist Mono', monospace">SM</span>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 600; line-height: 18px; color: #DADDF5">Sam Morgan</span><span style="font-size: 12px; line-height: 16px; color: #DADDF5">sam@acme.ai</span></div>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DADDF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg>
+</div>
+</div>
+</nav>
+</aside>
+
+<div style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 8px 8px 8px 0; display: flex">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #070818; border-radius: 16px; box-shadow: 0 1px 2px -1px rgba(2,3,15,.25), 0 1px 3px rgba(2,3,15,.25)">
+
+<header style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 48px; padding: 0 24px; border-bottom: 1px solid #2A3063">
+<button type="button" aria-label="Toggle sidebar" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #F2F3FF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"></rect><path d="M9 4v16"></path></svg></button>
+<span style="width: 1px; height: 15px; margin: 0 4px; background: #2A3063"></span>
+<span style="font-weight: 500">Cost Guardian</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 0">
+<span style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 50%; background: #34E0A1"></span>Checked 40 s ago</span>
+<span style="display: flex; align-items: center; gap: 8px; width: 228px; height: 36px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; background: rgba(52,59,120,.3); border: 1px solid #343B78; box-shadow: 0 1px 2px rgba(2,3,15,.13)"><span style="color: #9AA1D0">Project:</span>llm-research<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA1D0" stroke-width="2" stroke-linecap="round" style="margin-left: auto" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+<button type="button" aria-label="Guardrails" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: #1C2146; color: #F2F3FF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"></path><circle cx="14" cy="6" r="2"></circle><circle cx="8" cy="12" r="2"></circle><circle cx="16" cy="18" r="2"></circle></svg></button>
+</div>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 24px; padding: 24px">
+
+<section aria-label="Overview" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -0.02em">Overview</h1>
+<div role="group" aria-label="Time range" style="margin-left: auto; display: flex; font-size: 13px; font-weight: 500"><button type="button" style="height: 32px; padding: 0 12px; background: #070818; border: 1px solid #343B78; border-radius: 8px 0 0 8px; color: #9AA1D0; font: inherit; cursor: pointer">24 hours</button><button type="button" style="height: 32px; padding: 0 12px; margin-left: -1px; background: #070818; border: 1px solid #343B78; color: #9AA1D0; font: inherit; cursor: pointer">7 days</button><button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; margin-left: -1px; background: #242A57; border: 1px solid #343B78; border-radius: 0 8px 8px 0; color: #F2F3FF; font: inherit; cursor: pointer">This month</button></div>
+<a href="#" style="font-size: 13px; color: #9AA1D0">View report</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+
+<div class="card stat" style="display: flex; flex-direction: column; gap: 20px; padding: 16px">
+<div style="display: flex; align-items: center"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.500 4 8a4 4 0 0 1-8 0c0-1.500.600-2.500 1.500-3.500"></path><path d="M5 14a7 7 0 0 0 14 0"></path></svg></span><span style="margin-left: auto; font: 400 12px 'Geist Mono', monospace; color: #9AA1D0">+$8.97/hr</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -0.03em; color: #FF8A3D">$214.20</span><span style="font-size: 13px; line-height: 18px; color: #9AA1D0">Wasted right now · 3 idle GPUs</span></div>
+<div class="mtr" role="img" aria-label="29 percent of current spend is idle"><span style="width: 29%; background: repeating-linear-gradient(90deg, #FF8A3D 0 3px, transparent 3px 5px)"></span><span></span></div>
+</div>
+</div>
+
+<div class="card stat" style="display: flex; flex-direction: column; gap: 20px; padding: 16px">
+<div style="display: flex; align-items: center"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.500"></rect><path d="M3 10.500h18M16 15h1.500"></path></svg></span><span style="margin-left: auto; font: 400 12px 'Geist Mono', monospace; color: #9AA1D0">runs out 2:40 AM</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -0.03em">$412.00<span style="font-size: 13px; letter-spacing: 0; color: #9AA1D0"> of $500</span></span><span style="font-size: 13px; line-height: 18px; color: #9AA1D0">Budget used · 82%</span></div>
+<div class="mtr" role="img" aria-label="82 percent of the budget is used"><span style="width: 82%; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span></span></div>
+</div>
+</div>
+
+<div class="card stat" style="display: flex; flex-direction: column; gap: 20px; padding: 16px">
+<div style="display: flex; align-items: center"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span style="margin-left: auto; font: 400 12px 'Geist Mono', monospace; color: #9AA1D0">+18% vs October</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -0.03em">$1,240.00</span><span style="font-size: 13px; line-height: 18px; color: #9AA1D0">Saved this month · 14 actions</span></div>
+<div class="mtr" role="img" aria-label="77 percent of the waste found this month was recovered"><span style="width: 77%; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span></span></div>
+</div>
+</div>
+
+<div class="card stat" style="display: flex; flex-direction: column; gap: 20px; padding: 16px">
+<div style="display: flex; align-items: center"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"></path><path d="M3.300 19a9 9 0 1 1 17.400 0"></path></svg></span><span style="margin-left: auto; font: 400 12px 'Geist Mono', monospace; color: #9AA1D0">12 GPUs · 4 clusters</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -0.03em">$31.20<span style="font-size: 13px; letter-spacing: 0; color: #9AA1D0"> per hour</span></span><span style="font-size: 13px; line-height: 18px; color: #9AA1D0">Burn rate · 9 of 12 GPUs working</span></div>
+<div class="mtr" role="img" aria-label="9 of 12 GPUs are doing work"><span style="width: 75%; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span></span></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px">
+
+<section aria-label="Idle Watchdog" class="card" style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; gap: 12px; padding: 24px 24px 0">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.02em">Idle Watchdog</h2>
+<span class="lbl">Now</span>
+<a href="#" style="margin-left: auto; font-size: 13px; color: #9AA1D0">All instances</a>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 22px; line-height: 28px; letter-spacing: -0.02em">3 H100s look idle</span>
+<span style="color: #9AA1D0">training-cluster-2 finished its job on Sunday at 08:10 and has done nothing since.</span>
+<span style="font: 400 12px/16px 'Geist Mono', monospace; color: #9AA1D0">Owner maya@acme.ai · us-east · on-demand</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Wasted so far</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em; color: #FF8A3D">$214.20</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Saves per day</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">$215.28</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Confidence</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">High<span style="font-size: 13px; letter-spacing: 0; color: #9AA1D0"> · 5 of 5 signals</span></span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; display: flex; align-items: flex-end; height: 156px; border-bottom: 1px solid #2A3063" role="img" aria-label="GPU use since Saturday: 24 hours of work at about 90 percent, then 24 idle hours near 4 percent that were still billed">
+<span style="width: 50%; height: 128px; background: repeating-linear-gradient(90deg, #2A3063 0 4px, transparent 4px 7px)"></span>
+<span style="flex: 1; height: 10px; background: repeating-linear-gradient(90deg, #FF8A3D 0 4px, transparent 4px 7px)"></span>
+<span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #9AA1D0"></span>
+<span class="lbl" style="position: absolute; left: calc(50% + 10px); top: 0">Job ended · Sun 08:10</span>
+<span class="lbl" style="position: absolute; left: calc(50% + 10px); bottom: 20px; color: #FF8A3D">Idle and billed · 24 h</span>
+</div>
+<div style="display: flex; font: 400 10px/14px 'Geist Mono', monospace; color: #9AA1D0"><span>SAT 08:00</span><span style="margin-left: auto; color: #F2F3FF">NOW</span></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<button type="button" style="height: 36px; padding: 0 16px; border: 0; border-radius: 10px; background: linear-gradient(90deg, #4F5BFF, #8B4DFF); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 2px rgba(0,0,0,.18), 0 6px 18px -4px rgba(79,91,255,.35), 0 1px 2px rgba(2,3,15,.4); color: #fff; font: 500 14px/20px Geist, sans-serif; cursor: pointer">Review &amp; fix</button>
+<button type="button" class="btn" style="height: 36px; padding: 0 16px">Snooze</button>
+<button type="button" aria-haspopup="menu" aria-label="More actions: dismiss, or mark this cluster as protected" style="height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #F2F3FF; font: 500 14px/20px Geist, sans-serif; cursor: pointer">More</button>
+<span style="margin-left: auto; font-size: 13px; color: #9AA1D0">Reversible, snapshot first.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; border-top: 1px solid #2A3063">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 84px; gap: 16px; align-items: center; padding: 12px 24px; border-bottom: 1px solid #2A3063"><span class="lbl">Cluster</span><span class="lbl">GPUs</span><span class="lbl" style="text-align: right">Use</span><span class="lbl" style="text-align: right">Cost</span></div>
+<div class="scr" tabindex="0" role="group" aria-label="Clusters">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>training-cluster-2</span><span style="font-size: 12px; line-height: 16px; color: #FF8A3D">3 × H100 · idle 24 h</span></div><span class="gb idle" role="img" aria-label="3 GPUs, all near idle"><i><s style="height: 8%"></s></i><i><s style="height: 8%"></s></i><i><s style="height: 10%"></s></i></span><span class="mono" style="text-align: right; color: #FF8A3D">4%</span><span class="mono" style="text-align: right">$8.97/hr</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>finetune-llama-70b</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">4 × H200 · busy</span></div><span class="gb" role="img" aria-label="4 GPUs, all busy"><i><s style="height: 94%"></s></i><i><s style="height: 91%"></s></i><i><s style="height: 96%"></s></i><i><s style="height: 88%"></s></i></span><span class="mono" style="text-align: right">92%</span><span class="mono" style="text-align: right">$15.92/hr</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>prod-inference</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">4 × L40S · protected</span></div><span class="gb" role="img" aria-label="4 GPUs, moderately busy"><i><s style="height: 74%"></s></i><i><s style="height: 69%"></s></i><i><s style="height: 72%"></s></i><i><s style="height: 68%"></s></i></span><span class="mono" style="text-align: right">71%</span><span class="mono" style="text-align: right">$4.76/hr</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px"><div style="display: flex; flex-direction: column; min-width: 0"><span>eval-runner</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">1 × A100 · steady</span></div><span class="gb" role="img" aria-label="1 GPU, moderately busy"><i><s style="height: 58%"></s></i></span><span class="mono" style="text-align: right">58%</span><span class="mono" style="text-align: right">$1.55/hr</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 16px 24px 20px; border-top: 1px solid #2A3063"><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Watching</span><span>12 GPUs · 4 clusters</span></div><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Idle now</span><span>3 GPUs</span></div><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Protected</span><span>prod-inference</span></div></div>
+</div>
+</section>
+
+<section aria-label="Spend Guardrails" class="card" style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; gap: 12px; padding: 24px 24px 0">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.02em">Spend Guardrails</h2>
+<span class="lbl">Future</span>
+<a href="#" style="margin-left: auto; font-size: 13px; color: #9AA1D0">Edit guardrails</a>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 22px; line-height: 28px; letter-spacing: -0.02em">Budget runs out at 2:40 AM tonight</span>
+<span style="color: #9AA1D0">At the current $31.20 an hour, November's $500 is gone six days early.</span>
+<span style="font: 400 12px/16px 'Geist Mono', monospace; color: #9AA1D0">Project llm-research · resets Dec 1 · set by sam@acme.ai</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Spent</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">$412.00</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Left of $500</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">$88.00</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Today</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">$39.60<span style="font-size: 13px; letter-spacing: 0; color: #9AA1D0"> · 2.4× pace</span></span></div>
+</div>
+
+<svg viewBox="0 0 504 190" style="display: block; width: 100%; height: auto" role="img" aria-label="Daily spend in November. Most days sit near the budget pace of $16.67. Today is 2.4 times the pace, and the forecast for the remaining six days stays above it.">
+<path d="M0 81.500H504" stroke="#9AA1D0" stroke-width="1" stroke-dasharray="3 4"></path>
+<text x="0" y="73" font-family="'Geist Mono', monospace" font-size="10" letter-spacing=".6" fill="#9AA1D0">BUDGET PACE · $16.67 / DAY</text>
+<text x="402" y="12" font-family="'Geist Mono', monospace" font-size="10" letter-spacing=".6" fill="#9AA1D0">FORECAST</text>
+<g fill="#2A3063"><rect x="4" y="94" width="10" height="72" rx="2"></rect><rect x="20.600" y="84" width="10" height="82" rx="2"></rect><rect x="37.200" y="100" width="10" height="66" rx="2"></rect><rect x="53.800" y="106" width="10" height="60" rx="2"></rect><rect x="70.400" y="88" width="10" height="78" rx="2"></rect><rect x="87" y="78" width="10" height="88" rx="2"></rect><rect x="103.600" y="90" width="10" height="76" rx="2"></rect><rect x="120.200" y="86" width="10" height="80" rx="2"></rect><rect x="136.800" y="72" width="10" height="94" rx="2"></rect><rect x="153.400" y="80" width="10" height="86" rx="2"></rect><rect x="170" y="96" width="10" height="70" rx="2"></rect><rect x="186.600" y="82" width="10" height="84" rx="2"></rect><rect x="203.200" y="64" width="10" height="102" rx="2"></rect><rect x="219.800" y="70" width="10" height="96" rx="2"></rect><rect x="236.400" y="76" width="10" height="90" rx="2"></rect><rect x="253" y="60" width="10" height="106" rx="2"></rect><rect x="269.600" y="56" width="10" height="110" rx="2"></rect><rect x="286.200" y="68" width="10" height="98" rx="2"></rect><rect x="302.800" y="72" width="10" height="94" rx="2"></rect><rect x="319.400" y="52" width="10" height="114" rx="2"></rect><rect x="336" y="46" width="10" height="120" rx="2"></rect><rect x="352.600" y="40" width="10" height="126" rx="2"></rect><rect x="369.200" y="34" width="10" height="132" rx="2"></rect></g>
+<rect x="385.800" y="20" width="10" height="146" rx="2" fill="#7C86FF"></rect>
+<g fill="none" stroke="#343B78" stroke-width="1" stroke-dasharray="2 3"><rect x="402.900" y="24.500" width="9" height="141.500" rx="2"></rect><rect x="419.500" y="30.500" width="9" height="135.500" rx="2"></rect><rect x="436.100" y="24.500" width="9" height="141.500" rx="2"></rect><rect x="452.700" y="34.500" width="9" height="131.500" rx="2"></rect><rect x="469.300" y="28.500" width="9" height="137.500" rx="2"></rect><rect x="485.900" y="24.500" width="9" height="141.500" rx="2"></rect></g>
+<g font-family="'Geist Mono', monospace" font-size="10" fill="#9AA1D0"><text x="4" y="186">01</text><text x="120" y="186">08</text><text x="236" y="186">15</text><text x="352" y="186">22</text><text x="385" y="186" fill="#F2F3FF">24</text><text x="500" y="186" text-anchor="end">30</text></g>
+</svg>
+
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<button type="button" class="btn" style="height: 36px; padding: 0 16px">Review pause rule</button>
+<button type="button" style="height: 36px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #F2F3FF; font: 500 14px/20px Geist, sans-serif; cursor: pointer">Raise budget</button>
+<span style="margin-left: auto; font-size: 13px; color: #9AA1D0">Guardian asks before pausing.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; border-top: 1px solid #2A3063">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 52px 84px; gap: 16px; align-items: center; padding: 12px 24px; border-bottom: 1px solid #2A3063"><span class="lbl">Driving spend</span><span class="lbl">Share</span><span class="lbl" style="text-align: right"></span><span class="lbl" style="text-align: right">This month</span></div>
+<div class="scr" tabindex="0" role="group" aria-label="Clusters by spend">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>training-cluster-2</span><span style="font-size: 12px; line-height: 16px; color: #FF8A3D">Idle since Sunday</span></div><span class="mtr" style="height: 14px"><span style="width: 58%; height: 14px; background: repeating-linear-gradient(90deg, #FF8A3D 0 3px, transparent 3px 5px)"></span><span style="height: 14px"></span></span><span class="mono" style="text-align: right">58%</span><span class="mono" style="text-align: right">$236.90</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>finetune-llama-70b</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">Started today · pause target</span></div><span class="mtr" style="height: 14px"><span style="width: 24%; height: 14px; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span style="height: 14px"></span></span><span class="mono" style="text-align: right">24%</span><span class="mono" style="text-align: right">$98.90</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #1C2146"><div style="display: flex; flex-direction: column; min-width: 0"><span>prod-inference</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">Protected</span></div><span class="mtr" style="height: 14px"><span style="width: 13%; height: 14px; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span style="height: 14px"></span></span><span class="mono" style="text-align: right">13%</span><span class="mono" style="text-align: right">$53.60</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 52px 84px; gap: 16px; align-items: center; padding: 14px 24px"><div style="display: flex; flex-direction: column; min-width: 0"><span>eval-runner</span><span style="font-size: 12px; line-height: 16px; color: #9AA1D0">Steady</span></div><span class="mtr" style="height: 14px"><span style="width: 5%; height: 14px; background: repeating-linear-gradient(90deg, #7C86FF 0 3px, transparent 3px 5px)"></span><span style="height: 14px"></span></span><span class="mono" style="text-align: right">5%</span><span class="mono" style="text-align: right">$22.60</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 16px 24px 20px; border-top: 1px solid #2A3063"><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Warn</span><span>At 80% · passed</span></div><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Propose pause</span><span>At 95%</span></div><div style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Hard stop</span><span style="color: #9AA1D0">Off</span></div></div>
+</div>
+</section>
+
+</div>
+
+<section aria-label="Guardian findings" style="display: flex; flex-direction: column; margin-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 16px">
+<h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -0.02em">Guardian findings</h2>
+<span style="color: #9AA1D0">Everything Cost Guardian has flagged, proposed or done this month, with the money at stake.</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 16px">
+<div style="display: flex; padding: 3px; border-radius: 999px; background: #161A38; border: 1px solid #2A3063; font-weight: 500">
+<span style="display: flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #4F5BFF; border: 1px solid #343B78; box-shadow: inset 0 1px 0 rgba(255,255,255,.24); color: #FFFFFF">All findings</span>
+<span style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px">Needs you<span style="min-width: 20px; border-radius: 999px; background: #343853; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center">2</span></span>
+<span style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px">Watching<span style="min-width: 20px; border-radius: 999px; background: #343853; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center">1</span></span>
+<span style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px">Done<span style="min-width: 20px; padding: 0 5px; border-radius: 999px; background: #343853; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center">14</span></span>
+</div>
+<div style="margin-left: auto; display: flex; gap: 8px">
+<button type="button" class="btn" style="height: 32px; padding: 0 12px; font-size: 12px; line-height: 16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"></rect><path d="M9 4v16M15 4v16"></path></svg>Customize columns<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button type="button" class="btn" style="height: 32px; padding: 0 12px; font-size: 12px; line-height: 16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add guardrail</button>
+</div>
+</div>
+<div style="border: 1px solid #2A3063; border-radius: 8px; overflow-x: auto">
+<table style="width: 100%; min-width: 900px; border-collapse: collapse">
+<thead><tr><th class="th" style="padding-left: 16px">Finding</th><th class="th">Resource</th><th class="th">Type</th><th class="th">Confidence</th><th class="th">Status</th><th class="th" style="text-align: right">At stake</th><th class="th" style="text-align: right">Saves</th><th class="th" style="width: 96px"></th></tr></thead>
+<tbody>
+<tr><td class="td" style="padding-left: 16px">3 H100s look idle</td><td class="td" style="font-family: 'Geist Mono', monospace; font-size: 13px">training-cluster-2</td><td class="td"><span class="bdg">Idle</span></td><td class="td"><span class="bdg">High · 5/5</span></td><td class="td"><span class="bdg">Needs you</span></td><td class="td" style="text-align: right; font-weight: 500; color: #FF8A3D">$214.20</td><td class="td" style="text-align: right">$215.28 / day</td><td class="td" style="padding-right: 16px; text-align: right"><a href="#" class="btn" style="height: 32px; padding: 0 12px; font-size: 12px; line-height: 16px">Review</a></td></tr>
+<tr><td class="td" style="padding-left: 16px">Budget runs out at 2:40 AM</td><td class="td" style="font-family: 'Geist Mono', monospace; font-size: 13px">llm-research</td><td class="td"><span class="bdg">Budget</span></td><td class="td"><span class="bdg">Forecast</span></td><td class="td"><span class="bdg">Needs you</span></td><td class="td" style="text-align: right; font-weight: 500">$88.00 left</td><td class="td" style="text-align: right; color: #9AA1D0">Stays under $500</td><td class="td" style="padding-right: 16px; text-align: right"><a href="#" class="btn" style="height: 32px; padding: 0 12px; font-size: 12px; line-height: 16px">Review</a></td></tr>
+<tr><td class="td" style="padding-left: 16px">Low GPU use, but the network is busy</td><td class="td" style="font-family: 'Geist Mono', monospace; font-size: 13px">eval-runner</td><td class="td"><span class="bdg">Idle</span></td><td class="td"><span class="bdg">Low · 1/5</span></td><td class="td"><span class="bdg">Watching</span></td><td class="td" style="text-align: right; color: #9AA1D0">Not counted</td><td class="td" style="text-align: right; color: #9AA1D0">No action proposed</td><td class="td" style="padding-right: 16px; text-align: right"><button type="button" aria-label="More actions" style="width: 32px; height: 32px; border: 0; background: transparent; color: #F2F3FF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.600"></circle><circle cx="12" cy="12" r="1.600"></circle><circle cx="12" cy="19" r="1.600"></circle></svg></button></td></tr>
+<tr><td class="td" style="padding-left: 16px">Stopped after a snapshot</td><td class="td" style="font-family: 'Geist Mono', monospace; font-size: 13px">eval-runner-4</td><td class="td"><span class="bdg">Idle</span></td><td class="td"><span class="bdg">High · 5/5</span></td><td class="td"><span class="bdg">Done</span></td><td class="td" style="text-align: right">$37.40</td><td class="td" style="text-align: right">$41.80 / day</td><td class="td" style="padding-right: 16px; text-align: right"><button type="button" aria-label="More actions" style="width: 32px; height: 32px; border: 0; background: transparent; color: #F2F3FF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.600"></circle><circle cx="12" cy="12" r="1.600"></circle><circle cx="12" cy="19" r="1.600"></circle></svg></button></td></tr>
+<tr><td class="td" style="padding-left: 16px; border-bottom: 0">Pause rule set at 95%</td><td class="td" style="border-bottom: 0; font-family: 'Geist Mono', monospace; font-size: 13px">llm-research</td><td class="td" style="border-bottom: 0"><span class="bdg">Budget</span></td><td class="td" style="border-bottom: 0"><span class="bdg">Rule by Sam</span></td><td class="td" style="border-bottom: 0"><span class="bdg">Done</span></td><td class="td" style="border-bottom: 0; text-align: right">$475 trigger</td><td class="td" style="border-bottom: 0; text-align: right; color: #9AA1D0">Asks before pausing</td><td class="td" style="border-bottom: 0; padding-right: 16px; text-align: right"><button type="button" aria-label="More actions" style="width: 32px; height: 32px; border: 0; background: transparent; color: #F2F3FF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.600"></circle><circle cx="12" cy="12" r="1.600"></circle><circle cx="12" cy="19" r="1.600"></circle></svg></button></td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; padding-top: 16px">
+<span style="flex: 1; color: #9AA1D0">5 of 17 findings</span>
+<span style="display: flex; align-items: center; gap: 8px; font-weight: 500">Rows per page<span style="display: flex; align-items: center; gap: 12px; height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: rgba(52,59,120,.3); border: 1px solid #343B78">10<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA1D0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></span>
+<span style="font-weight: 500">Page 1 of 2</span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Previous page" class="btn" style="width: 36px; height: 36px; opacity: .5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" aria-label="Next page" class="btn" style="width: 36px; height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4,5,16,.68)"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="rv-title" class="sh">
+
+<header style="display: flex; align-items: flex-start; gap: 16px; padding: 24px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Idle Watchdog · Finding</span>
+<h2 id="rv-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -0.02em">3 H100s look idle</h2>
+<span style="color: #9AA1D0">training-cluster-2 finished its job on Sunday at 08:10 and has done nothing since.</span>
+<span style="font: 400 12px/16px 'Geist Mono', monospace; color: #9AA1D0">Owner maya@acme.ai · us-east · on-demand</span>
+</div>
+<button type="button" aria-label="Close review panel" class="btn" style="flex: none; width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</header>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2A3063 transparent">
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 0 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Wasted so far</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em; color: #FF8A3D">$214.20</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Saves per day</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">$215.28</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Confidence</span><span style="font-size: 26px; line-height: 30px; letter-spacing: -0.03em">High</span></div>
+</div>
+
+<section class="sec" aria-labelledby="rv-ev">
+<h3 id="rv-ev">Why Guardian thinks it is idle<span>5 of 5 signals agree</span></h3>
+<div role="table" aria-label="Idle signals" style="border: 1px solid #2A3063; border-radius: 8px; overflow: hidden">
+<div class="ev" role="row" style="height: 36px; background: #161A38; border-bottom: 1px solid #2A3063"><span role="columnheader" class="cap">Signal</span><span role="columnheader" class="cap">48 h</span><span role="columnheader" class="cap">Now</span><span role="columnheader" class="cap">Idle when</span></div>
+<div class="ev" role="row" style="height: 44px; border-bottom: 1px solid #1C2146"><span role="cell">GPU use</span><span class="sp" aria-hidden="true"><i style="height: 14px"></i><i style="height: 2px"></i></span><span role="cell" class="mono">4%</span><span role="cell" style="font-size: 13px; color: #9AA1D0">under 10%</span></div>
+<div class="ev" role="row" style="height: 44px; border-bottom: 1px solid #1C2146"><span role="cell">GPU memory</span><span class="sp" aria-hidden="true"><i style="height: 12px"></i><i style="height: 3px"></i></span><span role="cell" class="mono">1.2 GB, flat</span><span role="cell" style="font-size: 13px; color: #9AA1D0">not changing</span></div>
+<div class="ev" role="row" style="height: 44px; border-bottom: 1px solid #1C2146"><span role="cell">CPU</span><span class="sp" aria-hidden="true"><i style="height: 10px"></i><i style="height: 2px"></i></span><span role="cell" class="mono">2%</span><span role="cell" style="font-size: 13px; color: #9AA1D0">under 5%</span></div>
+<div class="ev" role="row" style="height: 44px; border-bottom: 1px solid #1C2146"><span role="cell">Network</span><span class="sp" aria-hidden="true"><i style="height: 9px"></i><i style="height: 2px"></i></span><span role="cell" class="mono">0.1 MB/s</span><span role="cell" style="font-size: 13px; color: #9AA1D0">under 1 MB/s</span></div>
+<div class="ev" role="row" style="height: 44px"><span role="cell">Last activity</span><span></span><span role="cell" class="mono">24 h ago</span><span role="cell" style="font-size: 13px; color: #9AA1D0">over 2 h ago</span></div>
+</div>
+<span style="font-size: 13px; color: #9AA1D0">All five have agreed for 24 hours. The last API call came from maya@acme.ai on Sunday at 08:12.</span>
+</section>
+
+<section class="sec" aria-labelledby="rv-im">
+<h3 id="rv-im">What will change</h3>
+<div>
+<div class="kv"><span class="lbl">Stops</span><span>3 × H100 in training-cluster-2</span><span class="mono">$8.97/hr</span></div>
+<div class="kv"><span class="lbl">Keeps</span><span>A snapshot of the 80 GB disk, so work can resume</span><span class="mono">$0.40/day</span></div>
+<div class="kv"><span class="lbl">Saves</span><span>Net of snapshot storage</span><span class="mono">$214.88/day</span></div>
+<div class="kv"><span class="lbl">Untouched</span><span>finetune-llama-70b, prod-inference and all other clusters</span><span></span></div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="rv-st">
+<h3 id="rv-st">How Guardian will do it<span>about 3 minutes</span></h3>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li class="st"><span class="mono" style="color: #9AA1D0">01</span><span>Take a snapshot of the disk</span><span style="font-size: 13px; color: #9AA1D0">about 2 min</span></li>
+<li class="st"><span class="mono" style="color: #9AA1D0">02</span><span>Stop the 3 instances, only if the snapshot succeeds</span><span style="font-size: 13px; color: #9AA1D0">about 1 min</span></li>
+<li class="st"><span class="mono" style="color: #9AA1D0">03</span><span>Confirm billing has stopped and log the action</span><span></span></li>
+</ol>
+</section>
+
+</div>
+
+<footer style="display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px; border-top: 1px solid #2A3063; background: #0B0D22">
+<div style="display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: #9AA1D0"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; border-radius: 50%; background: #34E0A1; transform: translateY(-2px)"></span><span><span style="color: #F2F3FF">Reversible.</span> Undo with one click for 10 minutes, or restart from the snapshot any time after that.</span></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" style="height: 36px; padding: 0 16px; border: 0; border-radius: 10px; background: linear-gradient(90deg, #4F5BFF, #8B4DFF); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 2px rgba(0,0,0,.18), 0 6px 18px -4px rgba(79,91,255,.35), 0 1px 2px rgba(2,3,15,.4); color: #fff; font: 500 14px/20px Geist, sans-serif; cursor: pointer">Snapshot &amp; stop</button>
+<button type="button" class="btn" style="height: 36px; padding: 0 16px">Cancel</button>
+<button type="button" aria-haspopup="menu" aria-label="More actions: snooze, dismiss, or mark this cluster as protected" style="margin-left: auto; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #F2F3FF; font: 500 14px/20px Geist, sans-serif; cursor: pointer">More</button>
+</div>
+</footer>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

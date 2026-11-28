@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+coverage
+storybook-static
+package-lock.json
+next-env.d.ts
+design
+plan
+research
+AGENTS.md
+CLAUDE.md
+.claude
+storybook-static
+debug-storybook.log
+tsconfig.tsbuildinfo

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cost Guardian, soft glow direction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#C9BEFF;text-decoration:none}a:hover{color:#FFFFFF}
+.d{aspect-ratio:1;border-radius:50%;background:#221F33}
+.d1{background:#2F2A4A}.d2{background:#4A3F8A}.d3{background:#8B6CF6}
+.dx{background:#FF7A2F;box-shadow:0 0 0 4px rgba(255,122,47,.18),0 0 18px 3px rgba(255,122,47,.7)}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1100px; box-sizing: border-box; background: #08070F; color: #FFFFFF; font-family: Outfit, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<nav aria-label="Main" style="display: flex; flex-direction: column; align-items: center; gap: 14px; flex: 0 0 96px; box-sizing: border-box; padding: 24px 0; background: #0B0A14; border-right: 1px solid #16141F">
+<span style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(150deg, #A78BFA, #5B3FD9); box-shadow: 0 10px 30px rgba(123,92,246,.45); margin-bottom: 26px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.500 4 8a4 4 0 0 1-8 0c0-1.500.600-2.500 1.500-3.500"></path><path d="M12 21a7 7 0 0 0 7-7"></path></svg></span>
+<a href="#" aria-label="Overview" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: #8F8AA8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="2"></rect><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"></rect><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"></rect><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"></rect></svg></a>
+<a href="#" aria-label="Instances" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: #8F8AA8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.500h.01M7 16.500h.01"></path></svg></a>
+<a href="#" aria-label="Cost Guardian" aria-current="page" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: #1B1830; border: 1px solid #2B2647; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"></path><path d="M9 12l2 2 4-4"></path></svg></a>
+<a href="#" aria-label="Billing" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: #8F8AA8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10.500h18M16 15h1.500"></path></svg></a>
+<a href="#" aria-label="Activity" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: #8F8AA8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700"></path><path d="M3 4v4h4M12 8v4l3 2"></path></svg></a>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 34px 40px 44px; display: flex; flex-direction: column; gap: 26px">
+
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.01em">Cost Guardian</h1>
+<span style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #131120; border: 1px solid #221F33; font-size: 14px; color: #B9B3D6"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5EE6A8; box-shadow: 0 0 10px #5EE6A8"></span>Watching 12 instances</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+<button type="button" aria-label="Notifications" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: #131120; border: 1px solid #221F33; color: #fff; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></button>
+<span style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 8px; border-radius: 14px; background: #131120; border: 1px solid #221F33; font-size: 15px"><span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: #2B2647; font-size: 13px; font-weight: 600">SM</span>llm-research</span>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start">
+
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px">
+<div style="position: relative; overflow: hidden; padding: 26px 28px; border-radius: 28px; background: radial-gradient(120% 130% at 0% 100%, #4A2410 0%, #1B1220 45%, #13111D 100%); border: 1px solid #2A2030">
+<div style="font-size: 18px; color: #E7E2F5">Wasted since Friday</div>
+<div style="display: flex; align-items: center; gap: 16px; margin-top: 18px">
+<span style="display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 15px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF9A5C" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.500 4 8a4 4 0 0 1-8 0c0-1.500.600-2.500 1.500-3.500"></path><path d="M5 14a7 7 0 0 0 14 0"></path></svg></span>
+<span style="font-size: 58px; line-height: 1; font-weight: 600; letter-spacing: -0.02em">$214</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; color: #FFB58A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></svg>+$8.97 every hour</div>
+<svg viewBox="0 0 200 110" style="position: absolute; right: 12px; bottom: 18px; width: 46%; height: auto" aria-hidden="true"><path d="M4 100 C 50 100, 60 62, 96 62 S 140 40, 150 30 S 176 16, 192 12" fill="none" stroke="#FF9A5C" stroke-width="2.500" stroke-linecap="round"></path><path d="M4 104H196" stroke="rgba(255,255,255,.14)" stroke-dasharray="2 5"></path><circle cx="96" cy="62" r="4" fill="#FFD2B3"></circle><circle cx="150" cy="30" r="4" fill="#FFD2B3"></circle></svg>
+</div>
+<div style="position: relative; overflow: hidden; padding: 26px 28px; border-radius: 28px; background: radial-gradient(120% 130% at 0% 100%, #2E1F6B 0%, #17132B 45%, #13111D 100%); border: 1px solid #26213D">
+<div style="font-size: 18px; color: #E7E2F5">Saved this month</div>
+<div style="display: flex; align-items: center; gap: 16px; margin-top: 18px">
+<span style="display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 15px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9BEFF" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
+<span style="font-size: 58px; line-height: 1; font-weight: 600; letter-spacing: -0.02em">$1,240</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; color: #C9BEFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"></path><path d="M15 7h5v5"></path></svg>14 actions, none undone</div>
+<svg viewBox="0 0 200 110" style="position: absolute; right: 12px; bottom: 18px; width: 40%; height: auto" aria-hidden="true"><path d="M4 100 C 60 100, 70 70, 100 70 S 150 76, 158 40 S 180 22, 194 20" fill="none" stroke="#A78BFA" stroke-width="2.500" stroke-linecap="round"></path><path d="M4 104H196" stroke="rgba(255,255,255,.14)" stroke-dasharray="2 5"></path><circle cx="100" cy="70" r="4" fill="#E4DBFF"></circle><circle cx="158" cy="40" r="4" fill="#E4DBFF"></circle></svg>
+</div>
+</div>
+
+<div style="position: relative; padding: 26px 28px 30px; border-radius: 28px; background: #12101C; border: 1px solid #1E1B2D">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 26px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 500">Idle watch</h2>
+<div style="margin-left: auto; display: flex; gap: 10px; font-size: 14px; color: #D8D2EE">
+<span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: #1A1727">All clusters<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+<span style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px; background: #1A1727"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Last 24 h<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 12px; max-width: 760px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="168"><div class="{{d.cls}}"></div></sc-for>
+</div>
+<div style="position: absolute; right: 28px; top: 96px; width: 330px; box-sizing: border-box; padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(160deg, rgba(42,36,70,.92), rgba(24,21,38,.94)); border: 1px solid rgba(167,139,250,.35); box-shadow: 0 30px 60px rgba(0,0,0,.55)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 15px; font-weight: 500">training-cluster-2</span>
+<span style="padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 12px; letter-spacing: 0.04em; color: #D8D2EE">3 × H100</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 16px">
+<div><div style="font-size: 24px; font-weight: 500; color: #FF9A5C">IDLE</div><div style="font-size: 13px; color: #A7A1C2">since Fri 19:10</div></div>
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg>
+<div><div style="font-size: 24px; font-weight: 500">STOP</div><div style="font-size: 13px; color: #A7A1C2">saves $86.11 a day</div></div>
+</div>
+<div style="display: flex; align-items: center; height: 26px; margin-top: 16px; border-radius: 8px; background: rgba(255,255,255,.07); overflow: hidden; font-size: 12px; color: #D8D2EE">
+<span style="align-self: stretch; width: 78%; border-radius: 8px; background: linear-gradient(90deg, #5B3FD9, #B9A4FF)"></span><span style="margin-left: auto; padding-right: 10px">61 h idle</span>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 16px">
+<button type="button" style="flex: 1; min-height: 46px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #A78BFA, #6D4FE0); color: #fff; font: 500 15px Outfit, sans-serif; cursor: pointer; box-shadow: 0 10px 24px rgba(123,92,246,.4)">Review &amp; fix</button>
+<button type="button" style="min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font: 400 15px Outfit, sans-serif; cursor: pointer">Snooze</button>
+</div>
+</div>
+</div>
+
+<div style="padding: 24px 28px 14px; border-radius: 28px; background: #12101C; border: 1px solid #1E1B2D">
+<div style="display: flex; align-items: center; margin-bottom: 14px"><h2 style="margin: 0; font-size: 20px; font-weight: 500">Recent activity</h2><a href="#" style="margin-left: auto; font-size: 14px">View all</a></div>
+<div style="border-radius: 18px; background: #0E0C17; border: 1px solid #1A1727; overflow-x: auto">
+<table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; text-align: left">
+<thead><tr style="color: #B9B3D6"><th style="padding: 16px 20px; font-weight: 400">When</th><th style="padding: 16px 12px; font-weight: 400">Who</th><th style="padding: 16px 12px; font-weight: 400">What happened</th><th style="padding: 16px 20px; font-weight: 400; text-align: right">Effect</th></tr></thead>
+<tbody style="color: #8F8AA8">
+<tr style="border-top: 1px solid #1A1727"><td style="padding: 15px 20px">Mon 08:12</td><td style="padding: 15px 12px; color: #E7E2F5">Guardian</td><td style="padding: 15px 12px">Proposed snapshot and stop</td><td style="padding: 15px 20px; text-align: right">$86.11 / day</td></tr>
+<tr style="border-top: 1px solid #1A1727"><td style="padding: 15px 20px">Sun 21:40</td><td style="padding: 15px 12px; color: #E7E2F5">Sam</td><td style="padding: 15px 12px">Approved pause rule at 95%</td><td style="padding: 15px 20px; text-align: right">Budget safe</td></tr>
+<tr style="border-top: 1px solid #1A1727"><td style="padding: 15px 20px">Sat 02:05</td><td style="padding: 15px 12px; color: #E7E2F5">Guardian</td><td style="padding: 15px 12px">Stopped eval-runner-4, undo unused</td><td style="padding: 15px 20px; text-align: right">$41.80 / day</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<div style="flex: 1 1 360px; max-width: 440px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+
+<div style="padding: 26px 28px 24px; border-radius: 28px; background: #12101C; border: 1px solid #1E1B2D">
+<div style="display: flex; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 500">Monthly budget</h2><span style="margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px; background: #1A1727; font-size: 14px; color: #D8D2EE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>November<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+<div style="display: flex; align-items: flex-end; margin-top: 18px"><span style="font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -0.02em">$412.00</span><span style="margin-left: auto; font-size: 14px; color: #8F8AA8">of $500 · 40 s ago</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: end; height: 250px; margin-top: 22px">
+<div style="height: 22%; border-radius: 14px; background: repeating-linear-gradient(135deg, rgba(255,255,255,.11) 0 2px, transparent 2px 8px)"></div>
+<div style="height: 44%; border-radius: 14px; background: repeating-linear-gradient(135deg, rgba(255,255,255,.11) 0 2px, transparent 2px 8px)"></div>
+<div style="height: 62%; border-radius: 14px; background: repeating-linear-gradient(135deg, rgba(255,255,255,.11) 0 2px, transparent 2px 8px)"></div>
+<div style="position: relative; height: 82%; border-radius: 14px; background: linear-gradient(180deg, #B9A4FF, #5B3FD9); box-shadow: 0 0 40px rgba(123,92,246,.45)"><span style="position: absolute; left: 50%; top: -34px; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: #8B6CF6; font-size: 12px; white-space: nowrap">82% used</span></div>
+<div style="height: 100%; border-radius: 14px; background: repeating-linear-gradient(135deg, rgba(255,154,92,.55) 0 2px, transparent 2px 8px); border: 1px dashed rgba(255,154,92,.5); box-sizing: border-box"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 14px; text-align: center; font-size: 14px; color: #8F8AA8"><span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span style="color: #fff">Now</span><span style="color: #FFB58A">Tonight</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 14px 16px; border-radius: 16px; background: rgba(255,154,92,.09); border: 1px solid rgba(255,154,92,.3); font-size: 14px; color: #FFD2B3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>You reach $500 at 2:40 AM tonight</div>
+</div>
+
+<div style="padding: 26px 28px 28px; border-radius: 28px; background: radial-gradient(130% 120% at 100% 0%, #3A2A7A 0%, #1B1733 40%, #13111D 100%); border: 1px solid #2B2647">
+<h2 style="margin: 0 0 20px; font-size: 20px; font-weight: 500">Guardian recommends</h2>
+<div style="padding: 22px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09)">
+<div style="display: flex; align-items: flex-start; gap: 14px">
+<div style="flex: 1"><div style="font-size: 21px; font-weight: 500">Snapshot, then stop</div><div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; color: #C9BEFF"><span style="width: 9px; height: 9px; border-radius: 50%; background: #A78BFA; box-shadow: 0 0 10px #A78BFA"></span>High confidence · 5 of 5</div></div>
+<svg width="74" height="74" viewBox="0 0 74 74" role="img" aria-label="5 of 5 signals agree"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"></circle><circle cx="37" cy="37" r="31" fill="none" stroke="#A78BFA" stroke-width="5" stroke-linecap="round" stroke-dasharray="180 195" transform="rotate(-90 37 37)"></circle><circle cx="37" cy="37" r="22" fill="rgba(255,255,255,.06)"></circle><path d="M37 28v9M31.500 31.500a8 8 0 1 0 11 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"></path></svg>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 18px">
+<div><div style="font-size: 22px; font-weight: 500">$8.97<span style="font-size: 14px; color: #A7A1C2"> per hour</span></div><div style="font-size: 13px; color: #A7A1C2">3 GPUs running</div></div>
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg>
+<div><div style="font-size: 22px; font-weight: 500">$0.02<span style="font-size: 14px; color: #A7A1C2"> per hour</span></div><div style="font-size: 13px; color: #A7A1C2">80 GB snapshot kept</div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 22px">
+<div style="flex: 1; font-size: 14px; color: #B9F0D4">Reversible<div style="font-size: 13px; color: #A7A1C2">Undo for 10 minutes</div></div>
+<button type="button" aria-label="Why am I seeing this" style="display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #fff; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"></path></svg></button>
+<button type="button" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #A78BFA, #6D4FE0); color: #fff; font: 500 15px Outfit, sans-serif; cursor: pointer; box-shadow: 0 10px 24px rgba(123,92,246,.4)">Approve</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+var idle = { 52: 1, 53: 1, 54: 1 };
+var dots = [];
+for (var i = 0; i < 168; i++) {
+var lvl = (i * 5 + (i % 7) * 4 + Math.floor(i / 24)) % 4;
+dots.push({ cls: 'd ' + (idle[i] ? 'dx' : (lvl === 0 ? '' : 'd' + lvl)) });
+}
+return { dots: dots };
+}
+}
+</script>
+</body>
+</html>

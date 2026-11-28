@@ -1,0 +1,37 @@
+/*
+ * Design tokens for Embercore.
+ *
+ * Each value here mirrors a Figma variable of the same name (collection
+ * "3. Mode", Dark). Components never use a raw color: they use the Tailwind
+ * utilities these tokens generate, for example `bg-background` or
+ * `text-muted-foreground`.
+ *
+ * The product is dark only. To add a light mode later, give these same
+ * names a second set of values; no component needs to change.
+ *
+ * Phase 0 defines only what the starter page needs. Phase 1 fills in the
+ * full set from Figma.
+ */
+:root {
+  --background: #070818; /* base/background */
+  --foreground: #f2f3ff; /* base/foreground */
+  --muted-foreground: #9aa1d0; /* base/muted-foreground */
+  --card: #10132c; /* base/card */
+  --border: #2a3063; /* base/border */
+}
+
+/*
+ * `@theme inline` tells Tailwind which utilities to create and points each
+ * one at a token above: `--color-card` produces `bg-card`, `text-card`,
+ * `border-card` and so on.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
