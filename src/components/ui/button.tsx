@@ -62,6 +62,16 @@ const buttonVariants = cva(
         icon: "size-9",
       },
     },
+    /*
+     * Figma draws the outline's 1px stroke inside the shape; CSS adds a
+     * border outside the padding. So the outline variant gets 1px less
+     * side padding, which keeps it the same width as every other variant.
+     */
+    compoundVariants: [
+      { variant: "outline", size: "default", className: "px-3.75" },
+      { variant: "outline", size: "sm", className: "px-2.75" },
+      { variant: "outline", size: "lg", className: "px-7.75" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

@@ -8,6 +8,13 @@ import "../src/app/globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+// Put the font variables on <html>, exactly as src/app/layout.tsx does.
+// Tooltips, dialogs and menus render at the end of <body>, outside any
+// story wrapper, so the variables must sit above everything to reach them.
+if (typeof document !== "undefined") {
+  document.documentElement.classList.add(geistSans.variable, geistMono.variable, "antialiased");
+}
+
 const preview: Preview = {
   parameters: {
     layout: "centered",
@@ -24,7 +31,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story) => (
-      <div className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <div className="font-sans">
         <Story />
       </div>
     ),

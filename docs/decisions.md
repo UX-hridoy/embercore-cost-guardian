@@ -108,3 +108,28 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `src/components/ui/icon.tsx` is the only way an icon is drawn. It sets `strokeWidth={1.5}`, defaults to 16px, and hides the icon from screen readers unless a `label` is given.
 **Why.** The stroke weight cannot be forgotten on a single icon, and the accessible default is the safe one: an icon beside text is decoration, and an icon standing alone must be given a name.
+
+## 22. A bordered component has 1px less padding than Figma shows
+
+**Decision.** When a Figma component has a 1px stroke, its padding in code is the Figma padding minus 1px on each bordered side. Example: a badge with 10px side padding in Figma is `px-2.25` (9px) plus a 1px border.
+**Why.** Figma draws a stroke inside the shape, so it takes no extra room. CSS puts a border outside the padding, so it adds 2px to the width. Without the correction every bordered component is 2px wider than its design. The Design System Engineer found this building Badge and spotted that Button's outline variant had the same fault; it was measured and fixed (all variants are now the same width for the same label).
+
+## 23. Toggle has 10px side padding everywhere
+
+**Decision.** A `Toggle` has 10px side padding at both sizes (9px plus the 1px border), alone or inside a `ToggleGroup`.
+**Why.** Figma disagrees with itself: the kit component says 6px (size sm) and 8px (default), while all 132 toggles on the screens override it to 10px. The first build followed the kit for a single toggle and the screens for a group. In review the owner found the single toggle's label too close to its edge and chose 10px for both, matching the screens. The kit's `lg` size is not built because nothing uses it.
+
+## 24. Test and Storybook setup for pop-up components
+
+**Decision.** Storybook puts the font variables on `<html>`, as the app's layout does. Unit tests get a do-nothing `ResizeObserver` from `vitest.setup.ts`.
+**Why.** Tooltips, menus and dialogs render at the end of `<body>`, outside any wrapper around a story, so variables set on a wrapper never reach them and they fall back to the system font. And the simulated browser used by unit tests lacks `ResizeObserver`, which these components use to measure themselves. Both were found with Tooltip and would have recurred with every pop-up component.
+
+## 25. Rules for using Tabs and Toggle Group on screens
+
+**Decision.** Every `TabsTrigger` has a matching `TabsContent`: when tabs filter a table, the table sits inside the `TabsContent`. A single-choice `ToggleGroup` that must always keep one option chosen ignores an empty value in its change handler.
+**Why.** A tab tells screen readers which panel it controls; with no panel that pointer leads nowhere. And the underlying library lets a second click on the chosen option clear it, which is wrong for the time range, where one period is always selected.
+
+## 26. Badge is 24px high, not the kit's 20px
+
+**Decision.** A badge is 24px: 12/16 text with 4px above and below (written as 3px plus the 1px border). The Figma kit's Badge component was changed to match.
+**Why.** At 20px the semibold text nearly filled the pill, and it looked cramped beside 26px chips and 32px small buttons. The findings table has 52px rows, so the density that shadcn's default is tuned for is not needed. 24 sits on the 4px grid.

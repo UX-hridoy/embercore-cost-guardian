@@ -707,3 +707,14 @@ Known gaps:
 - Verified through the connector on one layer and one component only; the rest use the same mechanism.
 - Notes describe intended behavior. They do not replace `plan/agent-behavior.md`, `plan/data-contract.md` and `plan/edge-cases.md`, which stay the source of truth. If a rule changes, both must change.
 - An unexpected frame named "Frame 1" sits in one of the sections. I did not create it and did not touch it.
+
+### Tabs hug their labels, 2026-11-28 (owner decision, from the Storybook review)
+The kit drew tabs as four equal 98px segments. In the built component the owner saw "Needs you · 2" sitting tighter than the others and asked for hugging tabs.
+- Code: each tab hugs its label with 12px on each side; the list hugs its tabs (`src/components/ui/tabs.tsx`).
+- Figma: all 35 Tabs instances on the screens (findings filter, Activity filter, and the dimmed copies) now have each trigger and the list set to Hug. Widths are 98, 112, 102, 83; the findings filter is 403 wide (was 400). The toolbar spacer absorbs the difference.
+- The kit's own Tabs component was not changed; only the instances on our screens.
+
+### Badge height 24px, 2026-11-28 (owner decision, from the Storybook review)
+The kit Badge was 20px (12/16 text, 2px above and below). The owner found it too tight. It is now 24px: the same text with 4px above and below; side padding unchanged at 10px.
+- Figma: the kit's own Badge component (`26:169`) was edited, all ten variants, because badges on our screens sit inside table cells where padding cannot be overridden. Top and bottom padding are linked to `spacing/1`. All 357 badge instances on the screens are 24px; none is crowded by its parent. This is the first deliberate edit to a kit component.
+- Code: `src/components/ui/badge.tsx` (`py-0.75`, which is 3px plus the 1px border).
