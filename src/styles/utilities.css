@@ -59,6 +59,51 @@
 }
 
 /*
+ * The quieter glow of a sunken card: the Stat Card. Figma: a radial
+ * gradient over the `surface/sunken` fill, centered a little below the
+ * middle (50% across, 62% down), 120% of the width and 70% of the height,
+ * data/secondary at 7% fading to nothing at its edge (Stat Card
+ * 28038:23380).
+ */
+@utility overlay-sunken-glow {
+  background-image: radial-gradient(
+    120% 70% at 50% 62%,
+    color-mix(in srgb, var(--data-secondary) 7%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+/*
+ * The dot texture of a Stat Card: soft dots, brightest at the top right,
+ * fading to nothing (Figma layer "Pixel Texture" in 28038:23380).
+ *
+ * It is a glow seen through a sheet of dots, not a picture of dots. The
+ * glow is two radial gradients of the `highlight` white (9% and 20%). The
+ * dots are one small image used as a mask: a mask only lets the layer show
+ * where the image has ink, so the glow appears as dots. Figma tiles the
+ * image every 127px, which is 31.75 steps of the 4px spacing scale. The
+ * image is the designer's export in design/assets, kept beside this file.
+ *
+ * Put it on an empty layer that covers the card, behind the content.
+ */
+@utility pixel-texture {
+  background-image:
+    radial-gradient(
+      60% 70% at 62% 30%,
+      color-mix(in srgb, var(--highlight) 9%, transparent) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      46% 34% at 86% 24%,
+      color-mix(in srgb, var(--highlight) 20%, transparent) 0%,
+      transparent 100%
+    );
+  mask-image: url("./pixel-texture.png");
+  mask-size: calc(var(--spacing) * 31.75);
+  mask-repeat: repeat;
+}
+
+/*
  * A row of ticks: 3px bars with 2px between them, repeated across the whole
  * element (Figma: a dashed line, dash 3, gap 2, on Tick Meter 28038:23322).
  * The ticks take the element's text color, so `text-data-track` draws the
@@ -70,6 +115,20 @@
     to right,
     currentColor 0 calc(var(--spacing) * 0.75),
     transparent calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.25)
+  );
+}
+
+/*
+ * An upright dashed line: 3px dashes with 3px between them, in the
+ * element's text color (Figma: the Warn and Pause markers of Threshold
+ * Track 28081:30905, a 1px line with dash 3, gap 3). Give the element a
+ * width of 1px and a height.
+ */
+@utility bg-dashes-y {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    currentColor 0 calc(var(--spacing) * 0.75),
+    transparent calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.5)
   );
 }
 

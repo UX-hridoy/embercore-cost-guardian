@@ -12,6 +12,13 @@ function fill(): HTMLElement {
 }
 
 describe("TickMeter", () => {
+  it("is hidden from screen readers when it has no label", () => {
+    const { container } = render(<TickMeter value={40} />);
+
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("is a meter from 0 to 100, named by its label", () => {
     render(<TickMeter value={82} label="Budget used" />);
 

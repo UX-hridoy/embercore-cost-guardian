@@ -226,7 +226,7 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 ## 45. Small data pictures: named when alone, hidden when the text beside them says it
 
-**Decision.** `GpuBars` and `SignalSparkline` take an optional `label`. With one, the drawing is a single image with that name ("3 of 3 GPUs idle"). Without one, it is hidden from screen readers. `TickMeter` keeps its required label, because it is the only place its value appears.
+**Decision.** `GpuBars` and `SignalSparkline` take an optional `label`. With one, the drawing is a single image with that name ("3 of 3 GPUs idle"). Without one, it is hidden from screen readers. `TickMeter` follows the same rule since Guardian batch 3: with a `label` it is a meter, without one it is hidden (a Resource Row prints the same share beside it).
 **Why.** A picture of numbers needs words for someone who cannot see it. But in a Resource Row or Evidence Row the same fact is written right beside the drawing, and a required label would make a screen reader say it twice. This is the same rule the `Icon` wrapper follows. The caller supplies the words, because the component knows percentages, not model names or time ranges.
 
 ## 46. Sparkline is ticks drawn from data, about 18 readings wide
@@ -243,3 +243,33 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** Three utilities build the Callout look: `fade-from-<color>` names the tone, `fade-fill` draws the fill and `fade-outline` draws the 1px ring that fades to the right. A Callout has no icon; its caps label names the tone in words. Only the danger tone is an alert (`role="alert"`).
 **Why.** Figma writes these gradient stops as raw colors because a stop cannot be linked to a variable there. Mixing each stop from the tone token keeps the tone defined once. A CSS border cannot be a gradient and follow rounded corners, so the ring is a masked layer. Danger callouts appear after a failed action and must be announced; warning and info are part of the page and are read in order.
+
+## 49. Card is the surface only, with two surfaces
+
+**Decision.** `Card` draws fill, glow, outline, 16px corners and the card shadow, and clips its content. It has no padding. `surface="card"` is the raised card; `surface="sunken"` is the darker well a Stat Card sits in (`surface-sunken` fill, `border-subtle` outline, its own glow and the dot texture).
+**Why.** Every card shares the corners, shadow and clipping, so they are written once; the two surfaces are the two recipes Figma actually uses. Padding differs from card to card, so it belongs to what is inside. Known difference from Figma: the card shadow includes a faint light line at the top edge, which Figma hides under the border and the browser shows just below it. It is kept, as on Dialog, Sheet and Toast, pending the owner's eye.
+
+## 50. Setting Row draws its own control
+
+**Decision.** `SettingRow` takes `control="switch" | "select" | "input" | "choice" | "button" | "none"` with that control's values and handlers, and renders the kit control itself. It generates the ids and connects the title (label), the description and the error (`aria-describedby`, `aria-invalid`, red message). Description and error are both shown when there is an error. The line under the last row of a group is removed by position.
+**Why.** The alternative, passing the control in as a child, leaves the wiring to each screen, and it cannot reach a Select's button two levels down. Drawing the control makes a wrongly labelled field impossible and fixes the designed sizes (180px fields, small toggles) once. The row holds no values of its own, so any form logic can sit above it.
+
+## 51. Resource and Evidence lists are tables to a screen reader
+
+**Decision.** `ResourceList` and `EvidenceList` use table roles on plain elements (`table`, `row`, `columnheader`, `rowheader`, `cell`), each with a header component. Header and rows use one exported column template (`resourceColumns`, `evidenceColumns`). A row that opens something takes a real button or link as its `control`; the row stretches that control's click area over itself and shows the focus look from board 06.2. A scrolling wrapper around such a list must not be given a `label`.
+**Why.** These are grids of figures under headings, so a screen reader should read "Use, 4%", which only table semantics give. One column template is decision 36 applied to these lists. Stretching a real control keeps the whole row clickable for a mouse while staying reachable by keyboard (decision 37). A named region between the table and its rows would break the table for assistive technology.
+
+## 52. Threshold Track is one meter placed from numbers
+
+**Decision.** Marker positions come from `spent`, `budget` and the optional `warn` and `pause` thresholds, clamped to the track, with the maths in `threshold-geometry.ts`. When two markers are close, the right label stays on its line and the left label slides left to keep 8px between them; equal thresholds draw one line with both labels. The caller passes one sentence (`valueText`) that states the facts; the visible labels are hidden from screen readers.
+**Why.** Figma draws fixed positions at 80% and 95%; real settings can be anything, including equal, at the ends, missing, or over budget. The close-label rule is ours, because no screen draws that case. One spoken sentence is clearer than a meter plus four loose labels.
+
+## 53. Cut-off text has one component
+
+**Decision.** `TruncatedText` shows text on one line with an ellipsis and, only when it is actually cut off, becomes a Tab stop that shows the full text in the kit Tooltip. Rows use it for names, values and amounts.
+**Why.** Board 06.2 sets this rule for every row, and three components in this batch needed it. `MetaChip` has an earlier private copy of the same logic and should move to this component when it is next touched.
+
+## 54. Activity Item
+
+**Decision.** `ActivityList` is an ordered list of `ActivityItem`s. The time is a `time` element with a machine-readable `dateTime`; the visible text arrives formatted. The actor (Guardian, system or a person) is named for screen readers. The connector under the last entry of a day is hidden by position.
+**Why.** Who did something is shown only by an icon or initials, which a screen reader cannot convey. The component's note in Figma says the last entry has no connector, while screen 05.1 draws one on every entry; a line that leads to nothing reads as a mistake, so the note was followed. This is one of the few places the note wins over the screen.

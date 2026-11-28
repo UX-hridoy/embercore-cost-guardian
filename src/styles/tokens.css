@@ -96,6 +96,14 @@
   --sidebar-border: #1c2146; /* base/sidebar-border */
   --sidebar-ring: #7c86ff; /* base/sidebar-ring */
 
+  /* ── Light on a surface ────────────────────────────────────────── */
+  /*
+   * Plain white, used only at low strength for light catching a surface:
+   * the Stat Card's icon badge (5% fill, 8% outline) and the glow behind
+   * its dot texture. Not a Figma variable: Figma writes these as raw white.
+   */
+  --highlight: #ffffff;
+
   /* ── Shadow ink ────────────────────────────────────────────────── */
   --shadow-ink: #02030f; /* the near-black used by every drop shadow */
 }

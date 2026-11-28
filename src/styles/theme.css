@@ -38,6 +38,9 @@
   --color-ring: var(--ring);
   --color-scrim: var(--scrim);
 
+  /* Light on a surface */
+  --color-highlight: var(--highlight);
+
   /* Brand and actions */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);

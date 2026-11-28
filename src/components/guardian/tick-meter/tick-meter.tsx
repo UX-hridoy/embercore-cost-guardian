@@ -25,9 +25,11 @@ type TickMeterProps = Omit<ComponentProps<"div">, "children" | "role"> & {
   tone?: TickMeterTone;
   /**
    * What is being measured, for screen readers, for example "Budget used".
-   * The ticks have no visible text of their own, so this is required.
+   * Leave it out only when text right beside the meter already states the
+   * same value (as the share in a Resource Row does); the meter is then
+   * decoration and hidden from screen readers, so nothing is read twice.
    */
-  label: string;
+  label?: string;
   /**
    * The value in words, for screen readers, for example "82% of budget
    * used". Left out, the rounded percentage is read: "82%".
@@ -54,7 +56,8 @@ function clampPercent(value: number): number {
  * width is the one inline style here, because it comes from data.
  *
  * To assistive technology it is a meter named by `label`, with the value
- * read as `valueText`. The ticks themselves are decoration.
+ * read as `valueText`. The ticks themselves are decoration. Without a
+ * `label` the whole meter is decoration.
  */
 function TickMeter({
   value,
@@ -70,12 +73,16 @@ function TickMeter({
     <div
       data-slot="tick-meter"
       data-tone={tone}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      aria-valuetext={valueText ?? `${Math.round(percent)}%`}
+      {...(label
+        ? {
+            role: "meter",
+            "aria-label": label,
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": percent,
+            "aria-valuetext": valueText ?? `${Math.round(percent)}%`,
+          }
+        : { "aria-hidden": true })}
       className={cn("bg-ticks text-data-track relative h-4.5 w-30 shrink-0", className)}
       {...props}
     >
