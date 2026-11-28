@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/theme.css";
 @import "../styles/typography.css";
+@import "../styles/utilities.css";
 
 /*
  * Global rules. Kept very small on purpose: almost everything is styled by

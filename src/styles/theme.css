@@ -36,10 +36,12 @@
   --color-border-subtle: var(--border-subtle);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
 
   /* Brand and actions */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-link: var(--link);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-border: var(--primary-border);
   --color-brand-gradient-start: var(--brand-gradient-start);
@@ -128,14 +130,26 @@
     0 24px 48px -12px color-mix(in srgb, var(--shadow-ink) 60%, transparent),
     0 0 40px -20px color-mix(in srgb, var(--primary) 20%, transparent),
     inset 0 1px 0 0 rgb(255 255 255 / 0.08);
-  /* glow/primary · the primary button */
+  /*
+   * Buttons. A raised button has two layers that Tailwind composes on its
+   * own: an outer glow (`shadow-*`) and an inner rim (`inset-shadow-*`).
+   * Keeping them apart lets the focus state drop the glow and keep the rim,
+   * as the Figma focus styles do.
+   */
+  /* shadow/xs · outline buttons and inputs */
+  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 13%, transparent);
+  /* glow/primary, outer part */
   --shadow-glow-primary:
     0 6px 18px -4px color-mix(in srgb, var(--primary) 20%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 40%, transparent),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.24), inset 0 -1px 2px 0 rgb(0 0 0 / 0.18);
-  /* glow/destructive · the destructive button */
+    0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 40%, transparent);
+  /* glow/destructive, outer part */
   --shadow-glow-destructive:
     0 6px 18px -4px rgb(220 37 71 / 0.3),
-    0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 40%, transparent),
+    0 1px 2px 0 color-mix(in srgb, var(--shadow-ink) 40%, transparent);
+  /* inner-shadow/primary and inner-shadow/destructive · the rim of a filled button */
+  --inset-shadow-raised:
     inset 0 1px 0 0 rgb(255 255 255 / 0.24), inset 0 -1px 2px 0 rgb(0 0 0 / 0.18);
+  /* inner-shadow/secondary · the quieter rim of a secondary button */
+  --inset-shadow-raised-soft:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07), inset 0 -1px 2px 0 rgb(0 0 0 / 0.14);
 }

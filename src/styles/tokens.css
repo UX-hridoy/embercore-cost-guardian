@@ -37,10 +37,17 @@
   --border-subtle: #1c2146; /* border/subtle · dividers, lines on the page */
   --input: #343b78; /* base/input · outline of inputs and outline buttons */
   --ring: #7c86ff; /* base/ring · keyboard focus ring */
+  --scrim: #070818; /* alpha/* · the page color, laid over a fill to darken it on hover */
 
   /* ── Brand and actions ─────────────────────────────────────────── */
   --primary: #4f5bff; /* base/primary */
   --primary-foreground: #ffffff; /* base/primary-foreground */
+  /*
+   * Text links. Not a Figma variable: the kit colors link text with
+   * base/primary, which is 3.7:1 on the page and fails AA for text.
+   * This is indigo/400 (the same value as base/ring), 6.3:1.
+   */
+  --link: #7c86ff;
   --primary-subtle: color-mix(in srgb, var(--primary) 18%, transparent); /* brand/primary-subtle */
   --primary-border: color-mix(in srgb, var(--primary) 50%, transparent); /* brand/primary-border */
   --brand-gradient-start: #4f5bff; /* brand/gradient-start */

@@ -88,3 +88,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** Font sizes, line heights and radius are written in rem, with the pixel value in a comment.
 **Why.** 1rem is the reader's browser font size, 16px by default. A person who has set a larger default for readability gets proportionally larger text. At the default the result is pixel-identical to Figma.
+
+## 18. shadcn is configured by hand and never runs `init`
+
+**Decision.** `components.json` was written by hand. Components are added with `npx shadcn@latest add <name>`. After each add, the generated file is reviewed and adjusted to the Figma spec before it is used.
+**Why.** `shadcn init` rewrites the global stylesheet with its own default tokens, which would replace ours. The `add` command only writes the component file and installs what it needs. Reviewing each file matters: the first one (Button) arrived importing a helper from an npm package the CLI had added on its own. We already have that helper in `src/lib/utils.ts`, so the package was removed.
+
+## 19. A kit component is adjusted to Figma, not accepted as generated
+
+**Decision.** Each kit component keeps shadcn's structure and accessibility behavior, while its variants, sizes and states are rewritten to match the Figma kit exactly. Variants or sizes that do not exist in Figma are removed.
+**Why.** The stock Button has a flat primary color, a 6px radius and eight sizes. Ours has a gradient with a glow and an inner rim, a 10px radius and four sizes. A component with options nobody designed invites screens nobody designed.
+
+## 20. Link text uses `link`, not `primary`
+
+**Decision.** A `link` color token (indigo/400, `#7C86FF`) colors text links and the Button's link variant. It is not a Figma variable.
+**Why.** The Figma kit colors link text with `base/primary`, which is 3.7:1 on the page background and fails the AA requirement for text. The story accessibility test caught it. No screen uses this variant yet, which is why the Figma contrast pass did not. The Figma kit should be updated to match.
+
+## 21. Icons go through one wrapper
+
+**Decision.** `src/components/ui/icon.tsx` is the only way an icon is drawn. It sets `strokeWidth={1.5}`, defaults to 16px, and hides the icon from screen readers unless a `label` is given.
+**Why.** The stroke weight cannot be forgotten on a single icon, and the accessible default is the safe one: an icon beside text is decoration, and an icon standing alone must be given a name.

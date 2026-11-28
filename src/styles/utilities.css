@@ -1,0 +1,44 @@
+/*
+ * Small custom utilities built from tokens.
+ *
+ * These exist because the effect cannot be written with one of Tailwind's
+ * own utilities. Each is used by more than one component.
+ */
+
+/* The brand gradient, left to right. Figma: brand/gradient-start → brand/gradient-end. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--brand-gradient-start),
+    var(--brand-gradient-end)
+  );
+}
+
+/*
+ * Hover on a filled control. Figma lays the page color over the fill at
+ * 10% or 20% to darken it. An overlay is drawn as a second background
+ * layer, so it works on any fill color.
+ */
+@utility overlay-scrim-10 {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--scrim) 10%, transparent),
+    color-mix(in srgb, var(--scrim) 10%, transparent)
+  );
+}
+
+@utility overlay-scrim-20 {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--scrim) 20%, transparent),
+    color-mix(in srgb, var(--scrim) 20%, transparent)
+  );
+}
+
+/* The brand gradient with the 10% hover overlay on top. */
+@utility bg-brand-gradient-hover {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--scrim) 10%, transparent),
+      color-mix(in srgb, var(--scrim) 10%, transparent)
+    ),
+    linear-gradient(to right, var(--brand-gradient-start), var(--brand-gradient-end));
+}
