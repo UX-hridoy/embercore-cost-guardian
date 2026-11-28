@@ -15,3 +15,10 @@ class ResizeObserverStub implements ResizeObserver {
 }
 
 globalThis.ResizeObserver ??= ResizeObserverStub;
+
+/**
+ * jsdom has no `scrollIntoView` either. Select calls it when its list opens,
+ * to bring the chosen option into view. Nothing scrolls in a unit test, so a
+ * do-nothing stand-in is enough.
+ */
+Element.prototype.scrollIntoView ??= function scrollIntoView(): void {};

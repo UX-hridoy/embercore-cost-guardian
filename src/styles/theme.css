@@ -99,9 +99,10 @@
    * defaults, which use different sizes for the same names.
    */
   --radius-xs: 0.125rem; /* 2px */
+  --radius-checkbox: 0.25rem; /* 4px · the checkbox box. A plain 4 in Figma, not linked to a variable */
   --radius-sm: 0.375rem; /* 6px */
-  --radius-md: 0.5rem; /* 8px · icon tiles, callouts */
-  --radius-lg: 0.625rem; /* 10px · buttons, inputs, toast */
+  --radius-md: 0.5rem; /* 8px · inputs, selects, menus, icon tiles, callouts */
+  --radius-lg: 0.625rem; /* 10px · buttons, toast */
   --radius-xl: 1rem; /* 16px · cards, side panel, dialogs */
   --radius-2xl: 1.25rem; /* 20px */
   --radius-3xl: 1.5rem; /* 24px */

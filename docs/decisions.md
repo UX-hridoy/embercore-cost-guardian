@@ -106,8 +106,8 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 ## 21. Icons go through one wrapper
 
-**Decision.** `src/components/ui/icon.tsx` is the only way an icon is drawn. It sets `strokeWidth={1.5}`, defaults to 16px, and hides the icon from screen readers unless a `label` is given.
-**Why.** The stroke weight cannot be forgotten on a single icon, and the accessible default is the safe one: an icon beside text is decoration, and an icon standing alone must be given a name.
+**Decision.** `src/components/ui/icon.tsx` is the only way an icon is drawn. It sets `strokeWidth={1.5}` with `vector-effect: non-scaling-stroke`, defaults to 16px, and hides the icon from screen readers unless a `label` is given.
+**Why.** The stroke weight cannot be forgotten on a single icon, and the accessible default is the safe one: an icon beside text is decoration, and an icon standing alone must be given a name. The `vector-effect` line was added with kit batch 2: the icon library draws on a 24px grid and scales down, so a 1.5 stroke came out 1px at 16px and 0.9px on the 14px checkbox tick, thinner than Figma's 1.5. With it the line is 1.5px on screen at every icon size.
 
 ## 22. A bordered component has 1px less padding than Figma shows
 
@@ -121,7 +121,7 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 ## 24. Test and Storybook setup for pop-up components
 
-**Decision.** Storybook puts the font variables on `<html>`, as the app's layout does. Unit tests get a do-nothing `ResizeObserver` from `vitest.setup.ts`.
+**Decision.** Storybook puts the font variables on `<html>`, as the app's layout does. Unit tests get a do-nothing `ResizeObserver` and `scrollIntoView` from `vitest.setup.ts`.
 **Why.** Tooltips, menus and dialogs render at the end of `<body>`, outside any wrapper around a story, so variables set on a wrapper never reach them and they fall back to the system font. And the simulated browser used by unit tests lacks `ResizeObserver`, which these components use to measure themselves. Both were found with Tooltip and would have recurred with every pop-up component.
 
 ## 25. Rules for using Tabs and Toggle Group on screens
@@ -133,3 +133,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** A badge is 24px: 12/16 text with 4px above and below (written as 3px plus the 1px border). The Figma kit's Badge component was changed to match.
 **Why.** At 20px the semibold text nearly filled the pill, and it looked cramped beside 26px chips and 32px small buttons. The findings table has 52px rows, so the density that shadcn's default is tuned for is not needed. 24 sits on the 4px grid.
+
+## 27. Which form controls carry their own label
+
+**Decision.** `Checkbox` and `RadioGroupItem` take `label` and `description` props and draw the whole row. `Input`, `Select` and `Switch` are bare boxes; the screen places a `Label` and links any help or error text with `aria-describedby`. A new `Label` component exists for that.
+**Why.** This follows the screens. A checkbox or radio is always drawn as a row with its text, and the row has details (8px or 12px gap, a 1px nudge, the label dimming when disabled) that should exist once. Inputs, selects and switches sit inside a Setting Row or under a dialog heading, which already own the title and the help line; a label built into the control would duplicate them.
+
+## 28. Select's button leaves the Tab order while its list is open
+
+**Decision.** `Select` tracks whether it is open and gives its trigger `tabIndex={-1}` for that time.
+**Why.** While the list is open the library hides the rest of the page from screen readers, and the trigger is part of that hidden page yet still a Tab stop. The accessibility test rightly fails on a focusable control inside a hidden region. Taking it out of the Tab order fixes the cause, so no test rule had to be switched off. Focus still returns to the trigger when the list closes.
+
+## 29. Checkbox has its own 4px corner token
+
+**Decision.** `--radius-checkbox` (4px) in `theme.css`, used only by the checkbox box.
+**Why.** Figma gives the box a plain 4px corner that is not linked to a variable, and the radius scale goes from 2 to 6. A named token keeps the value out of the component without bending the scale for one case.
+
+## 30. An input's error message is red
+
+**Decision.** The message under an invalid input uses `text-destructive`; a normal help line stays `text-muted-foreground`. The value the person typed stays in the main text color. Screen `04.2` in Figma was updated to match.
+**Why.** The first design had only a 1px red outline, with the message in the same grey as a help line, which is easy to miss. Red text (6.3:1 on a card, so it passes AA) makes the error noticeable, and the wording still carries the meaning for anyone who cannot see the color. The owner chose this in review of kit batch 2. `Input` stays a bare box, so the Setting Row and dialogs apply this class to the message they place.

@@ -16,9 +16,13 @@ type IconProps = Omit<LucideProps, "ref"> & {
 /**
  * The one way icons are drawn in Embercore.
  *
- * It fixes the stroke weight at 1.5, the product's icon weight, so no
+ * It fixes the stroke weight at 1.5px, the product's icon weight, so no
  * single icon can drift. Size comes from a `size-*` class and defaults to
  * 16px; color follows the surrounding text.
+ *
+ * Lucide draws every icon on a 24px grid and scales it down, which would
+ * thin a 1.5 stroke to 1px at 16px. `vector-effect: non-scaling-stroke`
+ * keeps the line 1.5px on screen at any icon size, as Figma draws it.
  */
 export function Icon({ icon: LucideGlyph, label, className, ...props }: IconProps) {
   return (
@@ -27,7 +31,7 @@ export function Icon({ icon: LucideGlyph, label, className, ...props }: IconProp
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? "img" : undefined}
-      className={cn("size-4 shrink-0", className)}
+      className={cn("size-4 shrink-0 *:[vector-effect:non-scaling-stroke]", className)}
       {...props}
     />
   );
