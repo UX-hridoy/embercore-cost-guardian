@@ -298,3 +298,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `MetricStrip` is a `Card` with the new `surface="well"` (sunken fill, soft outline, no glow, no shadow) holding one description list; each figure is a `Metric` rendered with `as="div"` as an entry in it. When figures do not fit, the last ones wrap to a second row. It is used on the review panels; the dashboard zone cards hold bare Metrics.
 **Why.** Three one-entry lists are announced as three lists; one list of three is what the eye sees. A well sits inside a panel, so it has no shadow, unlike the Stat Card's sunken surface. Both changes to earlier components (`Card` surface, `Metric` `as`) were requested by the engineer and made in review.
+
+## 60. Charts are inline SVG drawn from data, with no chart library
+
+**Decision.** `IdleTimelineChart` and `SpendChart` draw an inline SVG from typed points. All scales, positions and hover regions come from pure functions (`idle-timeline-geometry.ts`, `spend-chart-geometry.ts`) with their own tests. The SVG uses the measured pixel width, strokes keep their width at any size, and labels are HTML laid over it so text stays its designed size. Recorded spend is solid; the forecast is a dashed outline under the word "Forecast". A missing reading leaves a gap. The charts draw only what the screens draw: the budget pace line, not separate warn and pause lines (those appear as text in the card).
+**Why.** Two specific charts with a specific look are smaller and easier to match to Figma by hand than through a library, and add no dependency. Keeping the maths separate means the edge cases (no data, one point, equal values, over budget, a forecast that runs past the month) are tested with plain numbers. A forecast drawn like recorded data would present a guess as a fact.
+
+## 61. Charts are readable without sight, and by keyboard
+
+**Decision.** A shared `ChartFrame` gives each chart a required `label` and `summary` (`role="img"` with `aria-label` and `aria-describedby`), a visually hidden table of every point, and keyboard exploration: the chart is one Tab stop, Left and Right move one point, Home and End jump to the ends, Escape hides the tooltip. A polite live region speaks one sentence for the focused point, only after a key press.
+**Why.** A chart is a picture of numbers. The summary says what it shows; the table gives every value; the keyboard gives the same hover detail a mouse gets. One sentence per key press informs without talking constantly. Building this once in `ChartFrame` means both charts, and any later one, behave the same.
+
+## 62. Chart Tooltip is dark and stays inside the chart
+
+**Decision.** `ChartTooltip` uses the `popover` surface, not the kit's indigo `Tooltip`. `placeTooltip` puts it to the right of the point, or to the left when there is no room, or over it when neither fits, and always keeps it inside the chart. Its vertical position follows that rule, not the exact offsets on board 06.2 (which put one tooltip above the chart's top edge).
+**Why.** Text tooltips use brand indigo and chart tooltips are dark: an owner decision. A tooltip that leaves the chart can be clipped by the card around it, so the rule wins over the specimen's position.
+
+## 63. What the data layer must add for the charts
+
+**Decision.** Phase 4 extends `plan/data-contract.md` with: daily spend amounts plus the period's start date and length; how forecast days are worked out (the current burn rate times 24 hours, labelled "around"); an `idleSince` time on an idle finding, separate from `detectedAt`; and one combined reading per time step for a cluster, with its cost.
+**Why.** Found while building the charts. The contract has only a month-to-date total, and its `detectedAt` is when the agent noticed (19:10), not when the job ended (08:10), which is what the timeline marks. Writing these down before Phase 4 keeps the mock data and a future real backend in step.
