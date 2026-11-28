@@ -223,3 +223,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `Skeleton` stays invisible for its first 200ms, then shows a soft highlight sweeping every 1.6s; under reduced motion it appears without the sweep. It is hidden from screen readers; the region that is loading announces itself. `AgentStatus` is a polite live region, so its label must change only on a state change or a coarse step (each minute), never every second.
 **Why.** A load that finishes quickly should not flash grey shapes. The delay is done in CSS, so the component needs no timer. A live region reads every change aloud; a label ticking each second would make a screen reader talk constantly.
+
+## 45. Small data pictures: named when alone, hidden when the text beside them says it
+
+**Decision.** `GpuBars` and `SignalSparkline` take an optional `label`. With one, the drawing is a single image with that name ("3 of 3 GPUs idle"). Without one, it is hidden from screen readers. `TickMeter` keeps its required label, because it is the only place its value appears.
+**Why.** A picture of numbers needs words for someone who cannot see it. But in a Resource Row or Evidence Row the same fact is written right beside the drawing, and a required label would make a screen reader say it twice. This is the same rule the `Icon` wrapper follows. The caller supplies the words, because the component knows percentages, not model names or time ranges.
+
+## 46. Sparkline is ticks drawn from data, about 18 readings wide
+
+**Decision.** `SignalSparkline` draws one upright tick per reading (2px wide, 2px apart), as Figma does, from a list of numbers. The maths lives in `sparkline-geometry.ts` with its own tests. A missing reading leaves a gap; equal readings draw level ticks; an empty list draws nothing. `max` fixes the top of the scale (pass 100 for percentages). Whether the signal "dropped" is passed in, not worked out here.
+**Why.** Keeping the maths in a plain function means it can be tested with numbers alone. At the designed 72px there is room for 18 ticks, so the data layer (Phase 4) must supply about 18 readings per signal; more would merge into a block. Whether a drop counts as idle is the agent's rule and belongs with the data, not in a drawing.
+
+## 47. Lists are real lists, with small wrappers
+
+**Decision.** `Steps` (an `ol`) wraps `StepRow` (`li`); `KeyValueList` (a `dl`) wraps `KeyValueRow`. The running step carries `aria-current="step"` and is styled from it. The connector under the last step and the divider above the first row are removed by position, not by a prop. Each step state has a word for screen readers ("Done", "Failed", "Not started"), added silently when the visible note says something else ("Cancelled, Busy again").
+**Why.** A screen reader announces "list, 4 items" and the current step only if the HTML says so. Deciding the first and last by position removes a prop that every screen would otherwise have to remember to set.
+
+## 48. Callout: fading fill and outline from one tone token
+
+**Decision.** Three utilities build the Callout look: `fade-from-<color>` names the tone, `fade-fill` draws the fill and `fade-outline` draws the 1px ring that fades to the right. A Callout has no icon; its caps label names the tone in words. Only the danger tone is an alert (`role="alert"`).
+**Why.** Figma writes these gradient stops as raw colors because a stop cannot be linked to a variable there. Mixing each stop from the tone token keeps the tone defined once. A CSS border cannot be a gradient and follow rounded corners, so the ring is a masked layer. Danger callouts appear after a failed action and must be announced; warning and info are part of the page and are read in order.
