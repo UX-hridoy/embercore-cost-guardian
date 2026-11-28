@@ -1,5 +1,41 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * The merger has to know which of our own token names are what kind of
+ * thing. Tailwind's `text-` prefix is used for both size and color, so
+ * without this list `text-title-md` would be taken for a color and dropped
+ * whenever a real color such as `text-foreground` followed it.
+ *
+ * Keep these lists in step with the files they come from. A missing name
+ * does not break the build: the class is silently lost or not overridden,
+ * which is much harder to notice.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      /* The text styles in src/styles/typography.css */
+      text: [
+        "label-caps",
+        "axis",
+        "caption",
+        "mono-sm",
+        "title-md",
+        "title-lg",
+        "figure-lg",
+        "metric-xs",
+        "metric-sm",
+        "metric-md",
+        "metric-lg",
+        "metric-xl",
+      ],
+      /* The named shadows and corner sizes in src/styles/theme.css */
+      shadow: ["card", "overlay", "glow-primary", "glow-destructive"],
+      "inset-shadow": ["raised", "raised-soft"],
+      radius: ["checkbox"],
+    },
+  },
+});
 
 /**
  * Joins class names and resolves Tailwind conflicts, keeping the last one.

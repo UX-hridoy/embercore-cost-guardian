@@ -153,4 +153,38 @@
   /* inner-shadow/secondary · the quieter rim of a secondary button */
   --inset-shadow-raised-soft:
     inset 0 1px 0 0 rgb(255 255 255 / 0.07), inset 0 -1px 2px 0 rgb(0 0 0 / 0.14);
+
+  /*
+   * Motion for surfaces that open over the page. Short and quiet: a fade,
+   * plus a 16px slide for the side panel. Leaving is quicker than arriving,
+   * so the page feels responsive. Components add `motion-reduce:animate-none`
+   * so people who ask their system for less motion get none.
+   */
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-fade-out: fade-out 100ms ease-in;
+  --animate-sheet-in: sheet-in 200ms ease-out;
+  --animate-sheet-out: sheet-out 150ms ease-in;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateX(1rem);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+      transform: translateX(1rem);
+    }
+  }
 }

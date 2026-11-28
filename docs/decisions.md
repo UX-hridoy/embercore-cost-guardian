@@ -121,7 +121,7 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 ## 24. Test and Storybook setup for pop-up components
 
-**Decision.** Storybook puts the font variables on `<html>`, as the app's layout does. Unit tests get a do-nothing `ResizeObserver` and `scrollIntoView` from `vitest.setup.ts`.
+**Decision.** Storybook puts the font variables on `<html>`, as the app's layout does. Unit tests get do-nothing stand-ins for `ResizeObserver`, `scrollIntoView` and pointer capture from `vitest.setup.ts`.
 **Why.** Tooltips, menus and dialogs render at the end of `<body>`, outside any wrapper around a story, so variables set on a wrapper never reach them and they fall back to the system font. And the simulated browser used by unit tests lacks `ResizeObserver`, which these components use to measure themselves. Both were found with Tooltip and would have recurred with every pop-up component.
 
 ## 25. Rules for using Tabs and Toggle Group on screens
@@ -153,3 +153,28 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** The message under an invalid input uses `text-destructive`; a normal help line stays `text-muted-foreground`. The value the person typed stays in the main text color. Screen `04.2` in Figma was updated to match.
 **Why.** The first design had only a 1px red outline, with the message in the same grey as a help line, which is easy to miss. Red text (6.3:1 on a card, so it passes AA) makes the error noticeable, and the wording still carries the meaning for anyone who cannot see the color. The owner chose this in review of kit batch 2. `Input` stays a bare box, so the Setting Row and dialogs apply this class to the message they place.
+
+## 31. The class merger knows our token names
+
+**Decision.** `cn` in `src/lib/utils.ts` is told which of our own names are text styles (`text-title-md` and the rest), shadows (`shadow-overlay`, `shadow-card`, the glows), inner shadows and corner sizes. Tests in `utils.test.ts` hold this in place. When a text style, shadow or radius token is added, add its name there too.
+**Why.** `cn` removes a class when a later one conflicts with it. Tailwind uses the `text-` prefix for both size and color, and the merger guessed that our unknown names were colors, so `text-title-md text-foreground` silently lost the title style. The dialog title rendered at 16px instead of 18px until it was measured. Nothing fails loudly when this happens, which is why it is fixed at the source instead of worked around in each component.
+
+## 32. Open and close motion is written in our own CSS
+
+**Decision.** Four animations live in `theme.css`: `fade-in` (150ms), `fade-out` (100ms), `sheet-in` (200ms) and `sheet-out` (150ms, a 16px slide with a fade). Dialog, the dimmed layer, Dropdown Menu, Popover and Select fade; Sheet slides. Every use adds `motion-reduce:animate-none`. Toasts use the motion built into the toast library, which also respects reduced motion.
+**Why.** The generated shadcn code expects an animation package (`tw-animate-css`) for about a dozen class names. We need two effects, so four keyframes of our own are smaller, readable in one place and one dependency fewer. Leaving is faster than arriving so the page feels responsive when something is dismissed.
+
+## 33. Dialog, Sheet and menus follow the screens, not the kit
+
+**Decision.** A dialog is 460px wide with 16px corners on the `popover` fill and has no corner close button: it closes with Cancel, Escape or a click on the dimmed page. A sheet is 560px wide, floats 12px inside the window, and has a 32px outline close button. `Sheet` is built on `Dialog`, so both share one behavior and one dimmed layer (the page color at 80% with an 8px blur). Menus and popovers open 6px from their trigger. Their triggers leave the Tab order while open, as in decision 28.
+**Why.** The kit's versions are the stock shadcn look (425px, 10px corners, a bare X, a black dimmed layer); every one of our screens overrides it. None of the five designed dialogs shows an X, and each has an explicit Cancel, so adding one would be a second way to do the same thing. A side panel is a dialog in every way but its shape, so sharing the code means focus handling is written and tested once.
+
+## 34. Toast defaults
+
+**Decision.** `Toaster` shows one toast at a time for about 5 seconds, bottom right, 24px from the edges, 440px wide, on the `secondary` fill with the indigo `primary-border` outline and the soft top glow (`overlay-surface-glow`, also used by the sheet). The toast library's own styling is switched off and replaced with token classes. App code imports `toast` from `@/components/ui/sonner`, never from the library.
+**Why.** These values come from the Figma Toast and its notes, including the indigo outline chosen earlier so the toast separates from the page. They can only be set on the `Toaster`, so they belong to the kit. Importing `toast` through our file keeps the library replaceable in one place.
+
+## 35. The browser is told the product is dark
+
+**Decision.** `globals.css` sets `color-scheme: dark` and `scrollbar-color` (an `input`-colored thumb on a see-through track) on the root.
+**Why.** Our colors only style what we draw. The parts the browser draws itself (scrollbars, the text cursor, date pickers, autofill) follow `color-scheme`, and without it they stay light: the owner spotted a white scrollbar in the side panel. Setting it once at the root fixes every scrolling area, present and future. The Scroll Area component (batch 3b) is for places that need a designed scrollbar; this is the safe default everywhere else.

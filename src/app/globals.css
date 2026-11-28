@@ -13,3 +13,18 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/*
+ * Tell the browser this product is dark. Everything the browser draws by
+ * itself (scrollbars, the text cursor, date pickers, autofill) then uses
+ * its dark look. Without it they stay light, like a white scrollbar on a
+ * dark panel. If a light mode is added, this moves beside its tokens.
+ *
+ * `scrollbar-color` then tints every scrollbar with our own tokens: an
+ * `input`-colored thumb on a see-through track, so it sits quietly on any
+ * surface. It is inherited, so it reaches panels, menus and dialogs.
+ */
+:root {
+  color-scheme: dark;
+  scrollbar-color: var(--input) transparent;
+}

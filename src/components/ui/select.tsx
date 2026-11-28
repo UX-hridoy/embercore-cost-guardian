@@ -120,8 +120,8 @@ function SelectTrigger({
  * corners, the medium shadow and 4px of padding around the options.
  *
  * It opens under the trigger, 4px away, at least as wide as the trigger,
- * and flips above when there is no room. It appears without animation, so
- * there is nothing to switch off for `prefers-reduced-motion`.
+ * and flips above when there is no room. It fades in and out quickly; the
+ * fade is skipped for people who ask their system for reduced motion.
  *
  * - `sideOffset`: distance from the trigger, in pixels. 4 by default.
  * - `align`: "start" (default), "center" or "end" of the trigger.
@@ -143,6 +143,7 @@ function SelectContent({
         className={cn(
           "border-border bg-popover text-popover-foreground relative z-50 overflow-x-hidden overflow-y-auto rounded-md border shadow-md",
           "max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)",
+          "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out motion-reduce:animate-none",
           className,
         )}
         {...props}

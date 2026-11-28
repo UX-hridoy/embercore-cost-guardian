@@ -22,3 +22,14 @@ globalThis.ResizeObserver ??= ResizeObserverStub;
  * do-nothing stand-in is enough.
  */
 Element.prototype.scrollIntoView ??= function scrollIntoView(): void {};
+
+/**
+ * jsdom has no pointer capture. Sonner captures the pointer when a toast is
+ * pressed, so that a swipe keeps following the finger. Unit tests only click,
+ * so do-nothing stand-ins are enough.
+ */
+Element.prototype.setPointerCapture ??= function setPointerCapture(): void {};
+Element.prototype.releasePointerCapture ??= function releasePointerCapture(): void {};
+Element.prototype.hasPointerCapture ??= function hasPointerCapture(): boolean {
+  return false;
+};
