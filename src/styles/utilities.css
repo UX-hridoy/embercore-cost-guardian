@@ -85,9 +85,13 @@
  * image is the designer's export in design/assets, kept beside this file.
  *
  * Put it on an empty layer that covers the card, behind the content.
+ *
+ * The glow is read from `--pixel-texture-glow` when a second utility sets
+ * it (see `pixel-texture-strip` below); left alone, it is the Stat Card's.
  */
 @utility pixel-texture {
-  background-image:
+  background-image: var(
+    --pixel-texture-glow,
     radial-gradient(
       60% 70% at 62% 30%,
       color-mix(in srgb, var(--highlight) 9%, transparent) 0%,
@@ -97,10 +101,40 @@
       46% 34% at 86% 24%,
       color-mix(in srgb, var(--highlight) 20%, transparent) 0%,
       transparent 100%
-    );
+    )
+  );
   mask-image: url("./pixel-texture.png");
   mask-size: calc(var(--spacing) * 31.75);
   mask-repeat: repeat;
+}
+
+/*
+ * The glow behind the dots of a Metric Strip, used together with
+ * `pixel-texture` (Figma layer "Glow" in the frame "Metric Strip",
+ * 28124:16906). It replaces the Stat Card's white glow and keeps the same
+ * sheet of dots.
+ *
+ * Two layers, the first on top:
+ * - a faint `highlight` white (22%) spreading in from beyond the left edge,
+ *   71% of the way down, 83% of the width and 36% of the height
+ * - the indigo `data/primary`, strongest at the right edge (62%) and fading
+ *   to nothing at the left (20% at 45% of the way, 3% at 85%), so the first
+ *   figure sits on a clean background
+ */
+@utility pixel-texture-strip {
+  --pixel-texture-glow:
+    radial-gradient(
+      83.33% 35.71% at -8.33% 71.43%,
+      color-mix(in srgb, var(--highlight) 22%, transparent) 0%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to left,
+      color-mix(in srgb, var(--data-primary) 62%, transparent) 0%,
+      color-mix(in srgb, var(--data-primary) 20%, transparent) 45%,
+      color-mix(in srgb, var(--data-primary) 3%, transparent) 85%,
+      transparent 100%
+    );
 }
 
 /*
@@ -172,6 +206,20 @@
     color-mix(in srgb, var(--fade-color) 16%, transparent) 0%,
     color-mix(in srgb, var(--fade-color) 4.5%, transparent) 55%,
     color-mix(in srgb, var(--fade-color) 1.9%, transparent) 100%
+  );
+}
+
+/*
+ * The stronger fill of a Page Banner (Figma 28080:30840): the tone at 20%,
+ * 5.6% at 55% of the width, 2.4% at the right edge. Same shape as
+ * `fade-fill`, a quarter stronger. The outline is the same `fade-outline`.
+ */
+@utility fade-fill-strong {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--fade-color) 20%, transparent) 0%,
+    color-mix(in srgb, var(--fade-color) 5.6%, transparent) 55%,
+    color-mix(in srgb, var(--fade-color) 2.4%, transparent) 100%
   );
 }
 

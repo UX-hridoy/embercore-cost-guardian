@@ -273,3 +273,28 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `ActivityList` is an ordered list of `ActivityItem`s. The time is a `time` element with a machine-readable `dateTime`; the visible text arrives formatted. The actor (Guardian, system or a person) is named for screen readers. The connector under the last entry of a day is hidden by position.
 **Why.** Who did something is shown only by an icon or initials, which a screen reader cannot convey. The component's note in Figma says the last entry has no connector, while screen 05.1 draws one on every entry; a line that leads to nothing reads as a mistake, so the note was followed. This is one of the few places the note wins over the screen.
+
+## 55. Dialogs and sheets return focus to whatever opened them
+
+**Decision.** `DialogContent` and `SheetContent` share a small hook, `useReturnFocus`, that remembers the element that had focus when the surface opened and focuses it again on close, if it is still on the page. A caller that handles close focus itself (by calling `preventDefault()`) is left alone.
+**Why.** The library returns focus only to its own trigger button. Our main flow opens the review panel from a table row's button by setting `open` from outside, with no trigger; on close, focus fell to the top of the page and a keyboard user lost their place in the table. Found while building Confirm Dialog and fixed in the kit so every dialog and the sheet get it.
+
+## 56. Confirm Dialog
+
+**Decision.** `ConfirmDialog` is built from props (title, description, rows, labels, handlers), not children. It is an `alertdialog`. Focus starts on Cancel. The confirming button is the destructive variant and says the action in words. While `loading`, Escape, a click outside and Cancel do nothing. It draws a line above its first row, as Figma does.
+**Why.** With props, a confirmation without Cancel or with a vague "OK" cannot be built. Focus on the safe choice means a reflex Enter cancels. Blocking dismissal while the action runs prevents closing the dialog without knowing whether it went through. Only the destructive version is designed; a neutral one needs a design first.
+
+## 57. Toast
+
+**Decision.** App code calls `showToast({ title, detail, undo? })` from `guardian/toast`; it never imports the toast library. A toast with an undo window shows a countdown that reads the real clock against the deadline each second, and closes itself when the window ends. Hovering does not pause it. Screen readers hear one fixed sentence about the undo window; the ticking text and the meter are hidden. Undo runs once. There is one tone (success, polite); no error toast exists.
+**Why.** A typed helper means an off-design toast cannot be built. The undo window is real time on the server, so a countdown that paused on hover would show time that is not there; reading the clock also keeps it right if the browser throttles timers in a background tab. A sentence that changed every second would make a screen reader talk constantly. A toast must never be the only place something important is said.
+
+## 58. Page Banner and State Message
+
+**Decision.** `PageBanner` takes a tone, a required icon, a message, an optional primary action and `announce` (`polite`, `assertive`, `off`), which defaults from the tone: danger interrupts, the others are polite; `off` is for a banner that is on the page from the start. Its fill is `fade-fill-strong`, a quarter stronger than the Callout's. `StateMessage` takes a tone, a title as a real heading with a `level`, a line of detail and an optional action, always primary.
+**Why.** `announce` names the intent; the component turns it into the right role, so a screen cannot make static content an alert by accident. The banner's icon is required because it pictures the specific situation (a clock, a pause), and a default would make a wrong one easy. The State Message action follows the screen (primary), where the component drew an outline button.
+
+## 59. Metric Strip is one list in a plain well
+
+**Decision.** `MetricStrip` is a `Card` with the new `surface="well"` (sunken fill, soft outline, no glow, no shadow) holding one description list; each figure is a `Metric` rendered with `as="div"` as an entry in it. When figures do not fit, the last ones wrap to a second row. It is used on the review panels; the dashboard zone cards hold bare Metrics.
+**Why.** Three one-entry lists are announced as three lists; one list of three is what the eye sees. A well sits inside a panel, so it has no shadow, unlike the Stat Card's sunken surface. Both changes to earlier components (`Card` surface, `Metric` `as`) were requested by the engineer and made in review.

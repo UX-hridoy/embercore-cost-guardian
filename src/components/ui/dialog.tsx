@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { createContext, useContext, useState, type ComponentProps } from "react";
+import { createContext, useContext, useRef, useState, type ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -92,6 +92,48 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
   );
 }
 
+type DialogFocusHandlers = Pick<
+  ComponentProps<typeof DialogPrimitive.Content>,
+  "onOpenAutoFocus" | "onCloseAutoFocus"
+>;
+
+/**
+ * Sends keyboard focus back to whatever opened a dialog or sheet.
+ *
+ * The library does this by itself only for its own trigger button. A dialog
+ * opened from outside (`open` set by a table row's button or a menu item)
+ * would drop focus to the top of the page on close, and a keyboard user
+ * would lose their place. So the element that had focus is remembered as
+ * the dialog opens and focused again as it closes, if it is still on the
+ * page.
+ *
+ * The caller's own handlers run too. One that calls `preventDefault()` on
+ * close has taken charge of focus, and is left alone.
+ */
+function useReturnFocus({
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+}: DialogFocusHandlers): Required<DialogFocusHandlers> {
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  return {
+    onOpenAutoFocus: (event) => {
+      openerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      onOpenAutoFocus?.(event);
+    },
+    onCloseAutoFocus: (event) => {
+      onCloseAutoFocus?.(event);
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (!event.defaultPrevented && opener?.isConnected) {
+        event.preventDefault();
+        opener.focus();
+      }
+    },
+  };
+}
+
 /**
  * The dialog surface, as drawn on board 06.1: 460px wide, 16px corners,
  * the `popover` fill, a soft `border` outline, the overlay shadow, 24px of
@@ -110,8 +152,12 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
 function DialogContent({
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content>) {
+  const focusHandlers = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
+
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
@@ -124,6 +170,7 @@ function DialogContent({
           className,
         )}
         {...props}
+        {...focusHandlers}
       >
         {children}
       </DialogPrimitive.Content>
@@ -192,4 +239,5 @@ export {
   DialogOverlay,
   DialogTitle,
   DialogTrigger,
+  useReturnFocus,
 };

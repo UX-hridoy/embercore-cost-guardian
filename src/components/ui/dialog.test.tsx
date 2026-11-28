@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 
 import {
   Dialog,
@@ -164,6 +164,36 @@ describe("Dialog", () => {
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
     // Still open: the owner of `open` decides.
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("returns focus to an outside button that opened it, when there is no trigger", async () => {
+    const user = userEvent.setup();
+
+    function OpenedFromOutside() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Review
+          </button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent>
+              <DialogTitle>3 H100s look idle</DialogTitle>
+              <DialogClose>Cancel</DialogClose>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+
+    render(<OpenedFromOutside />);
+    const opener = screen.getByRole("button", { name: "Review" });
+
+    await user.click(opener);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(opener).toHaveFocus());
   });
 
   it("keeps a visually hidden title as the dialog's name", () => {

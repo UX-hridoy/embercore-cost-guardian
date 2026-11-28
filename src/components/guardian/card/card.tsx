@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /** Which surface the card is made of. It decides fill, outline and glow together. */
-type CardSurface = "card" | "sunken";
+type CardSurface = "card" | "sunken" | "well";
 
 const surfaceClass: Record<CardSurface, string> = {
   /**
@@ -19,10 +19,19 @@ const surfaceClass: Record<CardSurface, string> = {
    * Used by Stat Card.
    */
   sunken: "border-border-subtle bg-surface-sunken overlay-sunken-glow",
+  /**
+   * A plain well set into a panel: the `surface-sunken` fill and the softer
+   * outline, with no glow and no shadow, because it sits inside a surface
+   * instead of floating over the page. Used by Metric Strip.
+   */
+  well: "border-border-subtle bg-surface-sunken shadow-none",
 };
 
 type CardProps = ComponentProps<"div"> & {
-  /** "card" (default) for a card on the page, "sunken" for the darker Stat Card surface. */
+  /**
+   * "card" (default) for a card on the page, "sunken" for the darker Stat
+   * Card surface, "well" for a flat well inside a panel.
+   */
   surface?: CardSurface;
   /**
    * Put the card's look on the child element instead of a `<div>`. Use it

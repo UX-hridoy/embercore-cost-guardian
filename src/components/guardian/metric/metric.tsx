@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { HTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,14 @@ const toneClass: Record<MetricTone, string> = {
   danger: "text-status-danger",
 };
 
-type MetricProps = Omit<ComponentProps<"dl">, "children"> & {
+type MetricProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  /**
+   * "dl" (default): the metric is a small list of its own. "div": the
+   * metric is one entry inside a list that a parent provides, as Metric
+   * Strip does, so a row of figures is read as one list of three and not
+   * as three lists of one.
+   */
+  as?: "dl" | "div";
   /** The small caps line above the figure, for example "Wasted so far". */
   label: string;
   /**
@@ -43,9 +50,17 @@ type MetricProps = Omit<ComponentProps<"dl">, "children"> & {
  * one-entry description list, so a screen reader reads the label first and
  * then the value, as one item.
  */
-function Metric({ label, value, suffix, tone = "neutral", className, ...props }: MetricProps) {
+function Metric({
+  as: Root = "dl",
+  label,
+  value,
+  suffix,
+  tone = "neutral",
+  className,
+  ...props
+}: MetricProps) {
   return (
-    <dl
+    <Root
       data-slot="metric"
       data-tone={tone}
       className={cn("flex w-fit flex-col gap-1.5 whitespace-nowrap", className)}
@@ -62,7 +77,7 @@ function Metric({ label, value, suffix, tone = "neutral", className, ...props }:
           </span>
         ) : null}
       </dd>
-    </dl>
+    </Root>
   );
 }
 

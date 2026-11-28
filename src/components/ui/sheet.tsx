@@ -5,7 +5,13 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogOverlay, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogOverlay,
+  DialogTrigger,
+  useReturnFocus,
+} from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -54,8 +60,12 @@ function SheetClose(props: ComponentProps<typeof DialogClose>) {
 function SheetContent({
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content>) {
+  const focusHandlers = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
+
   return (
     <SheetPrimitive.Portal>
       <DialogOverlay data-slot="sheet-overlay" />
@@ -67,6 +77,7 @@ function SheetContent({
           className,
         )}
         {...props}
+        {...focusHandlers}
       >
         {children}
         <SheetPrimitive.Close asChild>
