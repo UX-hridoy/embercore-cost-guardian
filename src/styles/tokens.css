@@ -1,37 +1,94 @@
 /*
- * Design tokens for Embercore.
+ * Design tokens for Embercore: the values.
  *
- * Each value here mirrors a Figma variable of the same name (collection
- * "3. Mode", Dark). Components never use a raw color: they use the Tailwind
- * utilities these tokens generate, for example `bg-background` or
- * `text-muted-foreground`.
+ * Every variable mirrors a Figma variable (collection "3. Mode", Dark mode).
+ * The Figma name is in the comment beside it. Components never read these
+ * directly; they use the Tailwind utilities that theme.css builds from them,
+ * for example `bg-card` or `text-muted-foreground`.
  *
  * The product is dark only. To add a light mode later, give these same
- * names a second set of values; no component needs to change.
+ * names a second set of values under a `.light` selector; no component
+ * needs to change.
  *
- * Phase 0 defines only what the starter page needs. Phase 1 fills in the
- * full set from Figma.
+ * Tinted colors (subtle fills, soft borders) are derived from their base
+ * color with color-mix, so a tone is defined once. The percentages are the
+ * transparency values set in Figma.
  */
 :root {
-  --background: #070818; /* base/background */
+  /* ── Surfaces, darkest to lightest ─────────────────────────────── */
+  --background: #070818; /* base/background · page */
+  --surface-sunken: #0b0d22; /* surface/sunken · wells set into a card */
+  --card: #10132c; /* base/card · cards and the side panel */
+  --popover: #161a38; /* base/popover · menus, dialogs, tooltips */
+  --secondary: #1c2146; /* base/secondary · toast, secondary buttons */
+  --muted: #161a38; /* base/muted · hover fills */
+  --accent: #242a57; /* base/accent · selected and active fills */
+
+  /* ── Text ──────────────────────────────────────────────────────── */
   --foreground: #f2f3ff; /* base/foreground */
   --muted-foreground: #9aa1d0; /* base/muted-foreground */
-  --card: #10132c; /* base/card */
-  --border: #2a3063; /* base/border */
-}
+  --card-foreground: #f2f3ff; /* base/card-foreground */
+  --popover-foreground: #f2f3ff; /* base/popover-foreground */
+  --secondary-foreground: #f2f3ff; /* base/secondary-foreground */
+  --accent-foreground: #f2f3ff; /* base/accent-foreground */
 
-/*
- * `@theme inline` tells Tailwind which utilities to create and points each
- * one at a token above: `--color-card` produces `bg-card`, `text-card`,
- * `border-card` and so on.
- */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-card: var(--card);
-  --color-border: var(--border);
+  /* ── Lines ─────────────────────────────────────────────────────── */
+  --border: #2a3063; /* base/border · outline of raised surfaces */
+  --border-subtle: #1c2146; /* border/subtle · dividers, lines on the page */
+  --input: #343b78; /* base/input · outline of inputs and outline buttons */
+  --ring: #7c86ff; /* base/ring · keyboard focus ring */
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ── Brand and actions ─────────────────────────────────────────── */
+  --primary: #4f5bff; /* base/primary */
+  --primary-foreground: #ffffff; /* base/primary-foreground */
+  --primary-subtle: color-mix(in srgb, var(--primary) 18%, transparent); /* brand/primary-subtle */
+  --primary-border: color-mix(in srgb, var(--primary) 50%, transparent); /* brand/primary-border */
+  --brand-gradient-start: #4f5bff; /* brand/gradient-start */
+  --brand-gradient-end: #8b4dff; /* brand/gradient-end */
+  --brand-glow: color-mix(in srgb, var(--primary) 35%, transparent); /* brand/glow */
+  --brand-ember: #ff6b1a; /* brand/ember · the logo mark */
+  --brand-ember-subtle: color-mix(in srgb, var(--brand-ember) 14%, transparent);
+  --destructive: #ff5c7a; /* base/destructive */
+  --destructive-foreground: #ffffff; /* base/destructive-foreground */
+
+  /* ── Data marks (charts, meters, sparklines) ───────────────────── */
+  --data-primary: #7c86ff; /* data/primary · the value being shown */
+  --data-secondary: #a5acff; /* data/secondary · icons and accents on data */
+  --data-muted: #555da3; /* data/muted · past or context data, 3:1 on cards */
+  --data-track: #1c2146; /* data/track · the empty part of a meter */
+
+  /* ── Money ─────────────────────────────────────────────────────── */
+  --money-wasted: #ff8a3d; /* money/wasted · ember, only for waste */
+  --money-wasted-subtle: color-mix(in srgb, var(--money-wasted) 14%, transparent);
+  --money-wasted-border: color-mix(in srgb, var(--money-wasted) 45%, transparent);
+  --money-saved: #34e0a1; /* money/saved */
+  --money-saved-subtle: color-mix(in srgb, var(--money-saved) 14%, transparent);
+  --money-saved-border: color-mix(in srgb, var(--money-saved) 40%, transparent);
+
+  /* ── Status ────────────────────────────────────────────────────── */
+  --status-success: #34e0a1; /* status/success · mint: done, kept, live */
+  --status-success-subtle: color-mix(in srgb, var(--status-success) 14%, transparent);
+  --status-success-border: color-mix(in srgb, var(--status-success) 40%, transparent);
+  --status-warning: #ffb020; /* status/warning · amber: the one caution */
+  --status-warning-subtle: color-mix(in srgb, var(--status-warning) 14%, transparent);
+  --status-warning-border: color-mix(in srgb, var(--status-warning) 40%, transparent);
+  --status-danger: #ff5c7a; /* status/danger · red: failure only */
+  --status-danger-subtle: color-mix(in srgb, var(--status-danger) 14%, transparent);
+  --status-danger-border: color-mix(in srgb, var(--status-danger) 40%, transparent);
+  --status-info: #38bdf8; /* status/info · kit value; our Info tone uses the brand indigo */
+  --status-info-subtle: color-mix(in srgb, var(--status-info) 14%, transparent);
+  --status-info-border: color-mix(in srgb, var(--status-info) 40%, transparent);
+
+  /* ── Sidebar ───────────────────────────────────────────────────── */
+  --sidebar: #0b0d22; /* base/sidebar-background */
+  --sidebar-foreground: #daddf5; /* base/sidebar-foreground */
+  --sidebar-primary: #4f5bff; /* base/sidebar-primary */
+  --sidebar-primary-foreground: #ffffff; /* base/sidebar-primary-foreground */
+  --sidebar-accent: #1c2146; /* base/sidebar-accent */
+  --sidebar-accent-foreground: #f2f3ff; /* base/sidebar-accent-foreground */
+  --sidebar-border: #1c2146; /* base/sidebar-border */
+  --sidebar-ring: #7c86ff; /* base/sidebar-ring */
+
+  /* ── Shadow ink ────────────────────────────────────────────────── */
+  --shadow-ink: #02030f; /* the near-black used by every drop shadow */
 }

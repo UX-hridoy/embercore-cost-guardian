@@ -68,3 +68,23 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** `npm run typecheck` is `next typegen && tsc --noEmit`.
 **Why.** Next.js 16 generates helper types such as `LayoutProps` from the routes. Without generating them first, a fresh checkout fails the type check on a type that does not exist yet.
+
+## 14. Tokens live in three small files
+
+**Decision.** `src/styles/tokens.css` holds the values, `theme.css` maps them to Tailwind utilities, and `typography.css` defines the text styles. Each value carries its Figma variable name in a comment.
+**Why.** Values, mapping and text styles change for different reasons and at different times. Keeping them apart means a designer changing a color opens one short file of plain values and nothing else.
+
+## 15. Tailwind's built-in palette is switched off
+
+**Decision.** `theme.css` starts with `--color-*: initial`, which removes Tailwind's default colors (`red-500`, `blue-200` and so on).
+**Why.** "Semantic tokens only" stops being a rule people must remember and becomes something the tool enforces: a color that is not an Embercore token does not exist, so it cannot be used by accident.
+
+## 16. Tinted colors are derived, not repeated
+
+**Decision.** Subtle fills and soft borders (`status-success-subtle`, `primary-border` and the rest) are written as `color-mix(in srgb, <base> N%, transparent)`, using the transparency set in Figma.
+**Why.** Each tone is defined once. Changing `status-warning` updates its fill and its border with it, exactly as the Figma variables behave. Mixing in sRGB gives the same result as Figma's opacity, which was verified value by value.
+
+## 17. Sizes are in rem
+
+**Decision.** Font sizes, line heights and radius are written in rem, with the pixel value in a comment.
+**Why.** 1rem is the reader's browser font size, 16px by default. A person who has set a larger default for readability gets proportionally larger text. At the default the result is pixel-identical to Figma.

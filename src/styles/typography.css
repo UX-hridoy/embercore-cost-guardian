@@ -1,0 +1,120 @@
+/*
+ * Text styles for Embercore.
+ *
+ * Each utility is one Figma text style under "custom/". Using
+ * `text-label-caps` sets family, weight, size, line height, letter spacing
+ * and case together, exactly as applying the Figma style does.
+ *
+ * The kit's own sizes need nothing here: `text-xs` (12/16), `text-sm`
+ * (14/20) and `text-base` (16/24) are Tailwind's defaults and already match
+ * Figma's text-xs, text-sm and text-base styles. Add `font-medium` or
+ * `font-semibold` for the weights.
+ *
+ * Sizes are in rem so text follows the reader's browser font size.
+ * 1rem = 16px.
+ */
+
+/* custom/label-caps · small caps labels above figures and in table heads */
+@utility text-label-caps {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.6875rem; /* 11px */
+  line-height: 1rem; /* 16px */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* custom/axis · chart axis labels and the number in a waiting step */
+@utility text-axis {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.625rem; /* 10px */
+  line-height: 0.875rem; /* 14px */
+  letter-spacing: 0.06em;
+}
+
+/* custom/caption · secondary lines under a title */
+@utility text-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.125rem; /* 18px */
+  letter-spacing: 0;
+}
+
+/* custom/mono-sm · amounts and times in lists */
+@utility text-mono-sm {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.25rem; /* 20px */
+  letter-spacing: 0;
+}
+
+/* custom/title-md · card and section titles */
+@utility text-title-md {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.5rem; /* 24px */
+  letter-spacing: -0.02em;
+}
+
+/* custom/title-lg · page titles and panel headlines */
+@utility text-title-lg {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.375rem; /* 22px */
+  line-height: 1.75rem; /* 28px */
+  letter-spacing: -0.02em;
+}
+
+/* custom/figure-lg · the big figures in stat cards and metrics */
+@utility text-figure-lg {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.625rem; /* 26px */
+  line-height: 1.875rem; /* 30px */
+  letter-spacing: -0.03em;
+}
+
+/* custom/metric-* · monospaced figures */
+@utility text-metric-xs {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.625rem; /* 10px */
+  line-height: 0.75rem; /* 12px */
+  letter-spacing: 0.02em;
+}
+
+@utility text-metric-sm {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  letter-spacing: 0;
+}
+
+@utility text-metric-md {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1rem; /* 16px */
+  line-height: 1.25rem; /* 20px */
+  letter-spacing: 0;
+}
+
+@utility text-metric-lg {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1.5rem; /* 24px */
+  line-height: 1.75rem; /* 28px */
+  letter-spacing: -0.01em;
+}
+
+@utility text-metric-xl {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 2rem; /* 32px */
+  line-height: 2.25rem; /* 36px */
+  letter-spacing: -0.02em;
+}
