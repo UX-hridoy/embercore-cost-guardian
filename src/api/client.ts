@@ -30,6 +30,7 @@ import {
   instanceSchema,
   readingsWindowSchema,
   resourceReadingsSchema,
+  runActionRequestSchema,
   setProtectedRequestSchema,
   snoozeRequestSchema,
   updateAutonomyRequestSchema,
@@ -53,6 +54,7 @@ import {
   type InstanceMetrics,
   type ReadingsWindow,
   type ResourceReadings,
+  type RunActionRequest,
   type UpdateBudgetRequest,
   type UpdateGuardianSettingsRequest,
 } from "./schemas";
@@ -183,18 +185,25 @@ export function createApiClient(transport: Transport) {
       return send({ method: "GET", path: `/actions/${segment(id)}` }, actionSchema);
     },
 
-    /** Approves a proposed action. The agent re-checks before it acts. */
-    async approveAction(id: string): Promise<Action> {
-      return send({ method: "POST", path: `/actions/${segment(id)}/approve` }, actionSchema);
+    /**
+     * Approves a proposed action. The agent re-checks before it acts.
+     * `{ withoutSnapshot: true }` runs a snapshot & stop without its
+     * snapshot, after the person confirmed it a second time (edge case B5).
+     */
+    async approveAction(id: string, options: RunActionRequest = {}): Promise<Action> {
+      const body = validateRequest(runActionRequestSchema, options);
+      return send({ method: "POST", path: `/actions/${segment(id)}/approve`, body }, actionSchema);
     },
 
     /**
      * Runs a failed action again. It starts again at the re-check; after a
      * failed stop the snapshot step is skipped, because the snapshot exists.
-     * A failed restart is retried with `undoAction` instead.
+     * `{ withoutSnapshot: true }` retries a failed snapshot as a stop
+     * without one (B5). A failed restart is retried with `undoAction` instead.
      */
-    async retryAction(id: string): Promise<Action> {
-      return send({ method: "POST", path: `/actions/${segment(id)}/retry` }, actionSchema);
+    async retryAction(id: string, options: RunActionRequest = {}): Promise<Action> {
+      const body = validateRequest(runActionRequestSchema, options);
+      return send({ method: "POST", path: `/actions/${segment(id)}/retry`, body }, actionSchema);
     },
 
     /**

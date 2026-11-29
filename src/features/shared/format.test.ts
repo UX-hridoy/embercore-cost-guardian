@@ -16,6 +16,19 @@ import {
   formatRate,
   formatRelative,
   formatUpTo,
+  formatWholeMoney,
+  formatWeekday,
+  formatMonth,
+  formatMonthDay,
+  formatDayHalf,
+  formatCountWord,
+  formatCount,
+  formatGpuModel,
+  formatFirstName,
+  formatNumber,
+  formatDate,
+  formatAge,
+  formatDayName,
 } from "./format";
 
 const NOW = Date.UTC(2025, 10, 24, 8, 4);
@@ -171,5 +184,66 @@ describe("rates and sizes of data", () => {
     expect(formatGigabytes(80)).toBe("80 GB");
     expect(formatGigabytes(Number.NaN)).toBe(NO_VALUE);
     expect(formatMegabytesPerSecond(Number.POSITIVE_INFINITY)).toBe(NO_VALUE);
+  });
+});
+
+describe("dashboard formats", () => {
+  it("writes whole-dollar limits without cents", () => {
+    expect(formatWholeMoney(10000)).toBe("$10,000");
+    expect(formatWholeMoney(9512.5)).toBe("$9,512.50");
+    expect(formatWholeMoney(Number.NaN)).toBe(NO_VALUE);
+  });
+
+  it("writes weekdays, months and reset dates", () => {
+    expect(formatWeekday("2025-11-23T08:10:00Z")).toBe("Sunday");
+    expect(formatMonth("2025-11-01T00:00:00Z")).toBe("November");
+    expect(formatMonthDay("2025-12-01T00:00:00Z")).toBe("Dec 1");
+    expect(formatMonthDay("nonsense")).toBe(NO_VALUE);
+  });
+
+  it("writes a forecast as a weekday and half a day", () => {
+    expect(formatDayHalf("2025-11-26T16:30:00Z")).toBe("Wed PM");
+    expect(formatDayHalf("2025-11-27T02:40:00Z")).toBe("Thu AM");
+  });
+
+  it("writes small counts in words and counts with nouns", () => {
+    expect(formatCountWord(4.3)).toBe("four");
+    expect(formatCountWord(12)).toBe("12");
+    expect(formatCount(1, "action")).toBe("1 action");
+    expect(formatCount(12, "GPU")).toBe("12 GPUs");
+  });
+
+  it("shortens GPU models and finds first names", () => {
+    expect(formatGpuModel("A100-80GB")).toBe("A100");
+    expect(formatGpuModel("H100")).toBe("H100");
+    expect(formatFirstName("sam@acme.ai")).toBe("Sam");
+    expect(formatFirstName("maya.lee@acme.ai")).toBe("Maya");
+  });
+});
+
+describe("formats added for the dashboard states and the findings page", () => {
+  it("writes counts with thousands separators", () => {
+    expect(formatNumber(1217)).toBe("1,217");
+    expect(formatNumber(5)).toBe("5");
+    expect(formatNumber(Number.NaN)).toBe(NO_VALUE);
+  });
+
+  it("writes a date day first", () => {
+    expect(formatDate("2025-12-01T07:40:00Z")).toBe("1 Dec");
+    expect(formatDate("2025-11-15T08:40:00Z")).toBe("15 Nov");
+    expect(formatDate("nonsense")).toBe(NO_VALUE);
+  });
+
+  it("writes an age in full words", () => {
+    expect(formatAge(12 * MINUTE + 20 * SECOND)).toBe("12 minutes");
+    expect(formatAge(MINUTE)).toBe("1 minute");
+    expect(formatAge(40 * SECOND)).toBe("40 seconds");
+    expect(formatAge(3 * HOUR)).toBe("3 hours");
+  });
+
+  it("names a day by its weekday within the week, otherwise by its date", () => {
+    expect(formatDayName("2025-11-27T15:14:00Z", NOW)).toBe("Thursday");
+    expect(formatDayName("2025-11-27T15:14:00Z", NOW, "short")).toBe("Thu");
+    expect(formatDayName("2025-12-03T09:00:00Z", NOW)).toBe("3 Dec");
   });
 });

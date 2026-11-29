@@ -312,3 +312,42 @@ export const NarrowContainer: Story = {
     </div>
   ),
 };
+
+/**
+ * A narrow container whose last column has a visually hidden heading
+ * ("Action", read by screen readers only). The hidden text stays inside
+ * the table's scrolling frame, so only the frame scrolls sideways: the
+ * story canvas never gets a horizontal scrollbar. Scroll the table to the
+ * end to check.
+ */
+export const HiddenHeadingInNarrowContainer: Story = {
+  render: () => (
+    <div className="w-100">
+      <Table className="min-w-150">
+        <TableCaption>Guardian findings</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Finding</TableHead>
+            <TableHead className="w-30" align="right">
+              At stake
+            </TableHead>
+            <TableHead className="w-24">
+              <span className="sr-only">Action</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {findings.slice(0, 3).map((finding) => (
+            <TableRow key={finding.title}>
+              <TableCell>{finding.title}</TableCell>
+              <TableCell align="right">{finding.atStake}</TableCell>
+              <TableCell>
+                <RowAction finding={finding} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};

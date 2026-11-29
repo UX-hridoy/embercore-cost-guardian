@@ -9,6 +9,7 @@
 import { statusFromKind } from "../errors";
 import {
   dismissRequestSchema,
+  runActionRequestSchema,
   setProtectedRequestSchema,
   snoozeRequestSchema,
   updateAutonomyRequestSchema,
@@ -177,12 +178,14 @@ const routes: Route[] = [
   {
     method: "POST",
     pattern: /^\/actions\/([^/]+)\/approve$/,
-    run: (state, now, [id]) => approve(state, now, id ?? ""),
+    run: (state, now, [id], request) =>
+      approve(state, now, id ?? "", body(runActionRequestSchema, request.body ?? {})),
   },
   {
     method: "POST",
     pattern: /^\/actions\/([^/]+)\/retry$/,
-    run: (state, now, [id]) => retry(state, now, id ?? ""),
+    run: (state, now, [id], request) =>
+      retry(state, now, id ?? "", body(runActionRequestSchema, request.body ?? {})),
   },
   {
     method: "POST",

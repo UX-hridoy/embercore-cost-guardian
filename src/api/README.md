@@ -13,6 +13,7 @@ screen ──> api (client.ts) ──> Transport (the door) ──> mock backend
 | File                | What it does                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `index.ts`          | The only import path for screens: `api`, `ApiError`, the derived figures, the scenario controls, the types         |
+| `clock.ts`          | `currentTime()`: the one "now" for screens (the mock's demo clock, or the real time with a real backend)           |
 | `client.ts`         | The contract's functions. Checks request bodies, sends them, parses every response                                 |
 | `errors.ts`         | `ApiError` and its kinds: network, invalid-response, invalid-request, not-found, conflict, blocked-by-rule, server |
 | `transport.ts`      | The `Transport` interface and the mock/http switch                                                                 |
@@ -43,6 +44,13 @@ The mock backend, in `mock/`:
 | `mock-transport.ts`         | The Transport over the mock: one per tab, a reload restarts the scenario, ~300 ms latency     |
 | `testing.ts`                | `createTestApi(scenarioId)`: an API over a fresh scenario and a fake clock                    |
 | `scenarios/`                | One file per scenario, plus `index.ts` that lists them                                        |
+
+Stop without snapshot (edge case B5, screen 02.17): `approveAction(id, { withoutSnapshot: true })`
+runs a Snapshot & stop with no snapshot step (three steps: re-check, stop, confirm). The action then
+has `withoutSnapshot: true`, no storage cost and the full saving ($215.28 a day for the hero), and the
+log says "Sam approved: stop without snapshot". `retryAction(id, { withoutSnapshot: true })` does the
+same after a failed snapshot. Refused for anything but a Snapshot & stop, once a snapshot exists, and
+by every rule an approval obeys (stale data, protected and the rest). Guardian never chooses it.
 
 An action's status runs: `proposed` → `running` → `completed` (or `failed`, or `cancelled` when the
 re-check finds a reason not to act). `retryAction` runs a failed action again from the re-check, with
@@ -85,13 +93,24 @@ pauses Guardian. The idle rule changes the agent: a dismissal mutes for `muteDay
 `staleAfterMinutes` is stale (no approvals, no proposals, status `stale`), and a proposal after an
 undo waits `idleForHours`.
 
-Header: `api.getGuardianStatus()` returns `state` (`live`, `stale`, `paused`), `dataUpdatedAt` and
-`lastCheckAt`. When the backend cannot be reached (`load-error`) it fails with a `network` error like
+Header: `api.getGuardianStatus()` returns `state` (`live`, `stale`, `paused`), `dataUpdatedAt`,
+`lastCheckAt`, and `switchedOnAt`, `switchedOnBy` and `firstCheckAt` (switch-on plus `idleForHours`):
+before `firstCheckAt` Guardian has too few measurements to call anything idle (first use, 01.2). When the backend cannot be reached (`load-error`) it fails with a `network` error like
 every read; the screen shows the `offline` tone for that.
 
 Budget: with no budget set, `getBudget` answers with `limit`, the thresholds and the forecast `null`,
 and spend filled. Check `hasBudgetLimit(budget)` before `percentUsed`, `paceMultiple` and the rest;
 `updateBudget(scope, { limit })` creates the budget with the drawn thresholds (80% and 95%).
+
+Time: `currentTime()` is "now" on the data layer's clock. Screens never call `Date.now()`.
+
+Done findings: every resolved, dismissed or muted finding has `closedAt`, when it left "open" or
+"watching" (null otherwise; the Done tab sorts by it, newest first). It is stamped when a stop
+completes, a re-check closes the finding, or someone dismisses or mutes it, and cleared when an undo
+puts the finding back to Watching. A budget finding closed by raising the budget has `limitBefore` ("$8,000 limit").
+A budget action names the job it would pause in `targetResourceId` ("· pause target"); other
+actions have null. The activity summary has `savedPreviousPeriod` (October, "+18% vs October"),
+null when there was no previous period.
 
 Activity: each row has `message`, a second line `detail` and an `amount` (`{ usd, per, effect }`,
 formatted by the screen). `api.getActivitySummary()` gives the "This month" card of 05.1.
@@ -128,6 +147,8 @@ Every scenario starts on Monday 24 Nov 2025 at 08:04. Choose one with `selectSce
 | `over-budget`              | $10,012.40 of $10,000, hard stop off, nothing stopped                              | 01.10        |
 | `on-track`                 | Budget raised to $14,000: 59%, no forecast to reach it                             | 01.10, 04.3  |
 | `no-budget`                | No limit: spend filled, no pace or forecast; `updateBudget` with a limit sets one  | 01.10        |
+| `first-use`                | Switched on at 07:34: no findings until 09:34, no budget, nothing saved yet        | 01.2         |
+| `stress-test`              | 50-character names, $150,000 budget, 8 clusters per list, 1,217 findings           | 01.11        |
 
 The action screens (02.2 to 02.7) are reached from `monday-morning` by approving `act_55` and
 waiting: about 3 minutes to Done, then `undoAction` within 10 minutes for 02.5 and 02.6 (1 min 40 s

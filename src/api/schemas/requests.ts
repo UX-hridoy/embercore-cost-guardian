@@ -59,6 +59,13 @@ export const updateBudgetRequestSchema = z
     message: "Nothing to change.",
   });
 
+/**
+ * Options when approving or retrying an action. `withoutSnapshot` runs a
+ * snapshot & stop without its snapshot (edge case B5, after the second
+ * confirmation of screen 02.17). Left out: the normal steps.
+ */
+export const runActionRequestSchema = z.object({ withoutSnapshot: z.boolean().optional() });
+
 export const setProtectedRequestSchema = z.object({ protected: z.boolean() });
 
 export const updateAutonomyRequestSchema = z.object({ level: autonomyLevelSchema });
@@ -73,5 +80,6 @@ export type InsightFilter = z.infer<typeof insightFilterSchema>;
 export type ActivityFilter = z.infer<typeof activityFilterSchema>;
 export type ReadingsWindow = z.infer<typeof readingsWindowSchema>;
 export type DismissReason = z.infer<typeof dismissReasonSchema>;
+export type RunActionRequest = z.infer<typeof runActionRequestSchema>;
 export type UpdateBudgetRequest = z.infer<typeof updateBudgetRequestSchema>;
 export type InsightDetail = z.infer<typeof insightDetailSchema>;

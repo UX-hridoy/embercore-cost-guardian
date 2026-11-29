@@ -17,6 +17,7 @@ export const api = createApiClient({
 });
 
 export type { ApiClient } from "./client";
+export { currentTime } from "./clock";
 export { ApiError, isApiError, type ApiErrorKind } from "./errors";
 export {
   agreeingSignals,

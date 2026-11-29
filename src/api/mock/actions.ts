@@ -2,7 +2,7 @@
  * Approve, retry, undo and cancel, with the agent's rules enforced. A
  * refusal names the rule in plain English, so the screen can show it as it is.
  */
-import type { Action } from "../schemas";
+import type { Action, RunActionRequest } from "../schemas";
 import { staleMessage, undoTimelineFor } from "./agent";
 import { stopBilling } from "./billing";
 import { approvedRow, retriedRow, settingRow } from "./log-rows";
@@ -95,7 +95,12 @@ function triggerReached(state: MockState, record: ActionRecord, now: number): bo
  * A budget rule whose trigger spend is not reached waits as "approved"
  * (screen 03.3); otherwise the action starts at once.
  */
-export function approve(state: MockState, now: number, id: string): Action {
+export function approve(
+  state: MockState,
+  now: number,
+  id: string,
+  options: RunActionRequest = {},
+): Action {
   const record = findAction(state, id);
   const current = actionView(state, record, now);
   if (current.status === "cancelled") refuse("conflict", "This proposal was withdrawn.");
@@ -103,7 +108,9 @@ export function approve(state: MockState, now: number, id: string): Action {
     refuse("conflict", "This action was already approved. Its progress is shown here.");
   }
   enforceRules(state, record, now);
+  if (options.withoutSnapshot) enforceCanSkipSnapshot(record);
 
+  record.withoutSnapshot = options.withoutSnapshot === true;
   record.approvedAt = now;
   record.attemptStartedAt = now;
   record.approvedBy = state.currentUser;
@@ -119,7 +126,11 @@ export function approve(state: MockState, now: number, id: string): Action {
     });
 
   const type =
-    record.action.type === "graceful-stop-job" ? "graceful-stop-job" : "snapshot-and-stop";
+    record.action.type === "graceful-stop-job"
+      ? "graceful-stop-job"
+      : record.withoutSnapshot
+        ? "stop-without-snapshot"
+        : "snapshot-and-stop";
   logEvent(state, {
     ...approvedRow(state.currentUser, type, machinesOf(state, record), refsOf(record)),
     at: now,
@@ -133,7 +144,12 @@ export function approve(state: MockState, now: number, id: string): Action {
  * the snapshot exists, so that step is skipped (B8). The same rules as an
  * approval apply. A failed undo is retried with `undo` instead (B10).
  */
-export function retry(state: MockState, now: number, id: string): Action {
+export function retry(
+  state: MockState,
+  now: number,
+  id: string,
+  options: RunActionRequest = {},
+): Action {
   const record = findAction(state, id);
   const current = actionView(state, record, now);
   if (current.status !== "failed") refuse("conflict", "Only a failed action can be retried.");
@@ -141,16 +157,38 @@ export function retry(state: MockState, now: number, id: string): Action {
     refuse("conflict", "The restart failed, not the stop. Use Retry restart.");
   }
   enforceRules(state, record, now);
+  if (options.withoutSnapshot) enforceCanSkipSnapshot(record);
 
   const outcome = timelineOf(state, record)?.outcome;
   const failedStep = outcome?.kind === "failed" ? outcome.step : null;
   record.skipSnapshot =
     record.skipSnapshot || (record.action.type === "snapshot-and-stop" && failedStep === 2);
+  record.withoutSnapshot = record.withoutSnapshot || options.withoutSnapshot === true;
   record.attempt += 1;
   record.attemptStartedAt = now;
   record.recheckResult = null;
-  logEvent(state, { ...retriedRow(state.currentUser, record.attempt, refsOf(record)), at: now });
+  // The person who chose to go on without a snapshot is the one who approved this attempt.
+  if (options.withoutSnapshot) record.approvedBy = state.currentUser;
+  logEvent(state, {
+    ...retriedRow(state.currentUser, record.attempt, refsOf(record), record.withoutSnapshot),
+    at: now,
+  });
   return actionView(state, record, now);
+}
+
+/**
+ * Refuses "stop without snapshot" for anything but a snapshot & stop, and
+ * once a snapshot already exists (it is never thrown away). Only a person
+ * can ask for it; Guardian never skips the snapshot by itself (agent
+ * rules, section 6).
+ */
+function enforceCanSkipSnapshot(record: ActionRecord): void {
+  if (record.action.type !== "snapshot-and-stop") {
+    refuse("blocked-by-rule", "Only a snapshot & stop can run without its snapshot.");
+  }
+  if (record.skipSnapshot) {
+    refuse("conflict", "The snapshot already exists, so it is kept. Use Retry stop.");
+  }
 }
 
 /**

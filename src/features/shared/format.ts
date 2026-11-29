@@ -256,3 +256,115 @@ export function formatGigabytes(value: number): string {
   const size = Math.max(0, value);
   return size < 10 ? `${Math.round(size * 10) / 10} GB` : `${Math.round(size)} GB`;
 }
+
+/**
+ * A budget limit or another whole-dollar amount: "$10,000". Cents are kept
+ * when there are any ("$9,512.50"), so nothing is rounded away.
+ */
+export function formatWholeMoney(amount: number): string {
+  if (!Number.isFinite(amount)) return NO_VALUE;
+  const cents = Math.round(amount * 100);
+  return cents % 100 === 0 ? usdWhole.format(cents / 100) : formatMoney(amount);
+}
+
+const monthLong = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+
+/** A weekday in full: "Sunday". */
+export function formatWeekday(moment: Moment): string {
+  const time = toTime(moment);
+  return readable(time) ? weekdayLong.format(time) : NO_VALUE;
+}
+
+/** A month in full: "November". */
+export function formatMonth(moment: Moment): string {
+  const time = toTime(moment);
+  return readable(time) ? monthLong.format(time) : NO_VALUE;
+}
+
+/** A month and day, as a reset date is written: "Dec 1". */
+export function formatMonthDay(moment: Moment): string {
+  const time = toTime(moment);
+  if (!readable(time)) return NO_VALUE;
+  return `${monthShort.format(time)} ${new Date(time).getUTCDate()}`;
+}
+
+/**
+ * A forecast moment in the fewest words, for a small note: "Wed PM",
+ * "Thu AM". Half a day is as precise as a straight-line forecast deserves;
+ * the long form is `formatForecastPhrase`.
+ */
+export function formatDayHalf(moment: Moment): string {
+  const time = toTime(moment);
+  if (!readable(time)) return NO_VALUE;
+  const half = new Date(time).getUTCHours() < 12 ? "AM" : "PM";
+  return `${weekdayShort.format(time)} ${half}`;
+}
+
+const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+/** A small count in words, as running text writes it: "four"; 10 and up in figures: "12". */
+export function formatCountWord(count: number): string {
+  if (!Number.isFinite(count)) return NO_VALUE;
+  const whole = Math.max(0, Math.round(count));
+  return countWords[whole] ?? String(whole);
+}
+
+/** A count with its noun, singular or plural: "1 action", "12 GPUs", "4 clusters". */
+export function formatCount(count: number, singular: string, plural = `${singular}s`): string {
+  if (!Number.isFinite(count)) return NO_VALUE;
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+/** The GPU model as the rows write it, without the memory size: "A100-80GB" → "A100". */
+export function formatGpuModel(gpuType: string): string {
+  return gpuType.split("-")[0] || gpuType;
+}
+
+/** A person's first name from their work address: "sam@acme.ai" → "Sam". */
+export function formatFirstName(email: string): string {
+  const local = email.split("@")[0]?.split(/[._-]/)[0] ?? "";
+  return local ? local.charAt(0).toUpperCase() + local.slice(1) : email;
+}
+
+const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** A count with thousands separators: "1,217". */
+export function formatNumber(count: number): string {
+  return Number.isFinite(count) ? wholeNumber.format(count) : NO_VALUE;
+}
+
+/** A date within the year, day first: "15 Nov", "1 Dec" (01.9: "Until 1 Dec"). */
+export function formatDate(moment: Moment): string {
+  const time = toTime(moment);
+  if (!readable(time)) return NO_VALUE;
+  return `${new Date(time).getUTCDate()} ${monthShort.format(time)}`;
+}
+
+/**
+ * How old something is, in full words for a sentence: "12 minutes",
+ * "1 minute", "3 hours". Under a minute it is seconds.
+ */
+export function formatAge(milliseconds: number): string {
+  if (!Number.isFinite(milliseconds)) return NO_VALUE;
+  const age = Math.max(0, milliseconds);
+  if (age < MINUTE) return formatCount(Math.floor(age / SECOND), "second");
+  if (age < HOUR) return formatCount(Math.floor(age / MINUTE), "minute");
+  return formatCount(Math.round(age / HOUR), "hour");
+}
+
+/** How a day is named: "long" ("Thursday") or "short" ("Thu"). */
+export type DayNameStyle = "long" | "short";
+
+/**
+ * The day a moment falls on, as a sentence names it: the weekday within the
+ * next 6 days ("Thursday", or "Thu" in the short style), otherwise the date
+ * ("3 Dec"), because a weekday further away is ambiguous.
+ */
+export function formatDayName(moment: Moment, now: Moment, style: DayNameStyle = "long"): string {
+  const time = toTime(moment);
+  const current = toTime(now);
+  if (!readable(time) || !readable(current)) return NO_VALUE;
+  const days = Math.round((startOfDay(time) - startOfDay(current)) / DAY);
+  if (days < 0 || days > 6) return formatDate(time);
+  return (style === "long" ? weekdayLong : weekdayShort).format(time);
+}

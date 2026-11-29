@@ -64,7 +64,9 @@ function completedStop(spec: DoneSpec, machines: InstanceRecord[], savingsPerDay
       steps: [],
       undoSteps: [],
       trigger: null,
+      targetResourceId: null,
       attempt: 1,
+      withoutSnapshot: false,
       approvedBy: null,
       executedAt: null,
       undoExpiresAt: null,
@@ -169,6 +171,8 @@ function buildIdleDone(spec: DoneSpec): Built {
     snoozedUntil: null,
     dismissReason:
       outcome.kind === "muted" ? "actually-busy" : outcome.kind === "dismissed" ? "not-now" : null,
+    limitBefore: null,
+    closedAt: iso(closedAt),
   };
   if (outcome.kind === "resolved" && outcome.by) {
     for (const machine of machines) machine.stoppedBy = outcome.by;
@@ -199,6 +203,8 @@ function budgetDone(): { insights: InsightRecord[]; events: SeedEvent[] } {
         detectedAt: at(17, 21, 40),
         status: "resolved",
         resolvedReason: "budget-raised",
+        limitBefore: 8000,
+        closedAt: at(18, 10, 20),
       }),
       budgetFinding({
         id: "ins_d07",
@@ -207,6 +213,7 @@ function budgetDone(): { insights: InsightRecord[]; events: SeedEvent[] } {
         detectedAt: at(7, 16, 20),
         status: "resolved",
         resolvedReason: "back-on-pace",
+        closedAt: at(9, 8, 0),
       }),
     ],
     events: [

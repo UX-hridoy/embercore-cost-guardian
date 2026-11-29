@@ -739,3 +739,15 @@ The owner approved correcting Figma's sample numbers so the screens and the work
 | 05.1 This month | 14 actions · 12 approved, 2 automatic; stopped 12; paused 2 | 6 actions · 4 approved, 2 automatic; stopped 6; paused 0 | Counts derived from the 14 Done findings plus the hero |
 
 04.1 was kept as drawn: the data now includes staging-inference as a protected machine that is stopped, so it costs nothing and Monday's figures are unchanged.
+
+### Dashboard cleanup after the first build, 2026-11-29
+- Resource rows in every dashboard copy (62): finetune-llama-70b use 92% → 94%; eval-runner 58% → 6% (the data and its own "Low GPU use" finding). eval-runner's GPU bar still draws tall: the bar sits inside a GPU Bars instance inside a Resource Row instance, Figma will not resize it there, and the component has no low-use busy variant. It is a sample drawing; code draws it from data.
+- "Saved this month · 14 actions" → "5 actions" in all 28 captions (counts derived from the Done findings, decision 68).
+- Owner decisions (decision 70): the time-range toggles are hidden in all 31 Overview headers (93 toggles; "View report" kept), and the Saved card's tick meter is hidden in all 30 copies, with the card held at the row's 168px height.
+- Owner decision 71: the Spend Guardrails card's sentence "At the current $31.20 an hour, November's $10,000 is gone four days early." and note "Guardian asks before pausing." became the 01.10 "idle fix" wording ("…Stopping the idle cluster moves this to Thursday." / "Idle fix moves this to Thu.") in all 28 Monday dashboards (01.1, 01.5, 01.6 and the copies behind the panels).
+
+### Review panel alignment after the first build, 2026-11-29
+- Edge case B15 (decision 74): a "Notifies · Maya (maya@acme.ai), when the stop is done" row (Key Value Row, Icon layout, Info icon) added after "Untouched" in 02.1, 02.2, 02.9, 02.11 and 02.12; "Notified … when the stop was done" in 02.3, 02.7 and 02.8. The panel bodies are 63px longer and scroll, as the built panel does.
+- 02.8: total wasted $214.20 → $18.66 (idle from 01:10 to the automatic stop), "undo window closed at 03:25" → 03:24 (the data's 03:24:51).
+- 02.10: headline "Low GPU use, but it looks busy" → "…but the network is busy", the same as the findings table.
+- Still to align in the data (card 5d): 02.13's "reserved until Mar 2027" and its queued sweep-runner-2, and 02.1's "The last API call came from maya@acme.ai" (new contract fields `reservedUntil`, `lastActivityKind`, `lastActivityBy`).

@@ -74,15 +74,19 @@ export function forecastRow(
   };
 }
 
-/** "Sam approved: snapshot & stop". */
+/** "Sam approved: snapshot & stop", or "… stop without snapshot" after the second confirmation (B5). */
 export function approvedRow(
   who: string,
-  type: "snapshot-and-stop" | "graceful-stop-job",
+  type: "snapshot-and-stop" | "graceful-stop-job" | "stop-without-snapshot",
   machines: readonly InstanceRecord[],
   refs: Refs,
 ): LogRow {
   const what =
-    type === "graceful-stop-job" ? `stop ${nameOf(machines)} gracefully` : "snapshot & stop";
+    type === "graceful-stop-job"
+      ? `stop ${nameOf(machines)} gracefully`
+      : type === "stop-without-snapshot"
+        ? "stop without snapshot"
+        : "snapshot & stop";
   return {
     actor: who,
     kind: "action-approved",
@@ -94,11 +98,16 @@ export function approvedRow(
 }
 
 /** "Sam retried: snapshot & stop", after a failed attempt. */
-export function retriedRow(who: string, attempt: number, refs: Refs): LogRow {
+export function retriedRow(
+  who: string,
+  attempt: number,
+  refs: Refs,
+  withoutSnapshot = false,
+): LogRow {
   return {
     actor: who,
     kind: "action-approved",
-    message: `${firstName(who)} retried: snapshot & stop`,
+    message: `${firstName(who)} retried: ${withoutSnapshot ? "stop without snapshot" : "snapshot & stop"}`,
     detail: `Attempt ${attempt} · starts again at the re-check`,
     amount: null,
     refs,

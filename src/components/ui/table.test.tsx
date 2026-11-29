@@ -70,6 +70,16 @@ describe("Table", () => {
     expect(screen.getByText("Guardian findings")).toHaveClass("sr-only");
   });
 
+  it("makes its scrolling frame the positioning context, so hidden headings stay inside it", () => {
+    render(<Example />);
+
+    const container = screen.getByRole("table").parentElement;
+    expect(container).toHaveClass("relative", "overflow-x-auto");
+    // The visually hidden "Action" heading is placed against this frame, not the page.
+    expect(screen.getByText("Action")).toHaveClass("sr-only");
+    expect(container).toContainElement(screen.getByText("Action"));
+  });
+
   it("can be named with aria-label instead of a caption", () => {
     render(
       <Table aria-label="Cost drivers">

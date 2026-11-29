@@ -92,7 +92,7 @@ function settleStepRows(
   for (const { index, row } of rows) {
     const step = timeline.steps[index];
     if (!step || now < step.finishedAt || index >= failedAt) continue;
-    if (index === 1 && record.skipSnapshot) continue;
+    if (index === 1 && (record.skipSnapshot || record.withoutSnapshot)) continue;
     once(record, `step-${index}-${record.attempt}`, () =>
       logEvent(state, { ...row(), at: step.finishedAt }),
     );
@@ -116,6 +116,7 @@ function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline
         ...insightRecord.insight,
         status: "resolved",
         resolvedReason: "stopped",
+        closedAt: new Date(outcome.at).toISOString(),
       };
     }
     return;
@@ -130,7 +131,12 @@ function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline
   // The re-check found a reason not to act: the finding leaves "Needs you".
   const { insight } = insightRecord;
   if (outcome.reason === "became-busy" || outcome.reason === "stopped-by-other") {
-    insightRecord.insight = { ...insight, status: "resolved", resolvedReason: outcome.reason };
+    insightRecord.insight = {
+      ...insight,
+      status: "resolved",
+      resolvedReason: outcome.reason,
+      closedAt: new Date(outcome.at).toISOString(),
+    };
   } else {
     insightRecord.insight = {
       ...insight,
@@ -177,6 +183,7 @@ function settleUndo(state: MockState, record: ActionRecord, now: number): void {
         blockedBy: "just-started",
         resolvedReason: null,
         proposedActionId: null,
+        closedAt: null,
       };
       insightRecord.reproposal = { undoneAt: undo.at, fromActionId: record.action.id };
     }

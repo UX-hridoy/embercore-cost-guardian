@@ -143,6 +143,8 @@ export function idleFinding(spec: IdleFindingSpec): {
     detectedAt: iso(spec.detectedAt),
     snoozedUntil: null,
     dismissReason: null,
+    limitBefore: null,
+    closedAt: null,
   };
 
   const action: Action | null = proposal
@@ -164,7 +166,9 @@ export function idleFinding(spec: IdleFindingSpec): {
         steps: [],
         undoSteps: [],
         trigger: null,
+        targetResourceId: null,
         attempt: 1,
+        withoutSnapshot: false,
         approvedBy: null,
         executedAt: null,
         undoExpiresAt: null,
@@ -198,6 +202,7 @@ export function actionRecord(
     attemptStartedAt: null,
     triggeredAt: null,
     skipSnapshot: false,
+    withoutSnapshot: false,
     cancelledAt: null,
     undoRequests: [],
     recheckResult: null,

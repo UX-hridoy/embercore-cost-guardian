@@ -5,6 +5,9 @@ _The exact shape of every piece of data. The mock data follows it, the screens r
 _Updated 2026-11-29 for Phase 4 (marked **New** below; the last five lifecycle rules in section 9 are decided but built with the screens in Phase 5): the demo clock, daily spend, `idleSince`, combined cluster readings, one savings figure, and the answers to the Feature Engineer's Phase 4a questions._
 
 ## 0. The demo clock (New)
+
+`currentTime()` (New), exported from `src/api`, is the one "now" for screens: the mock clock's time in mock mode, the real time with a real backend. Screens never read the time any other way.
+
 The mock data is a fixed moment: **Monday 24 November 2025, 08:04 UTC.** November 2025 is used because its weekdays match every screen ("Mon 24 Nov", "Wednesday afternoon" on the 26th, "Muted until 3 Dec"); 24 November 2026 is a Tuesday. All mock times are written relative to this moment, the API layer takes its time from one injectable clock (so tests and the simulated agent agree), and the screens show times in UTC to match Figma. The year is never shown.
 
 ## 1. Instance (a rented GPU machine)
@@ -25,6 +28,7 @@ The mock data is a fixed moment: **Monday 24 November 2025, 08:04 UTC.** Novembe
 | checkpointPath / lastCheckpointAt | null / null | Only known if the user set where checkpoints are saved |
 | region | `us-east` | |
 | status | `running` | provisioning / running / stopping / stopped / snapshotting / restarting / error |
+| reservedUntil | null | **New.** For reserved capacity: when the reservation ends ("reserved until Mar 2027" on 02.13). null otherwise |
 | nextJobAt | null | **New.** When a queued job is due to start, so a blocked finding can say "Check again at 09:00" (01.8). null when nothing is queued |
 | pricePerGpuHour | `2.99` | Within the real ranges from research |
 | startedAt | `2025-11-21T18:04:00Z` | |
@@ -43,6 +47,7 @@ The mock data is a fixed moment: **Monday 24 November 2025, 08:04 UTC.** Novembe
 | powerWatts | `68` | Supporting evidence |
 | gpuProcesses | `[{ name: "jupyter", vramGb: 12 }]` | Supporting evidence. null without the guest agent |
 | lastActivityAt | `2025-11-23T23:10:00Z` | Last login, notebook run or API call. Login and notebook need the guest agent |
+| lastActivityKind, lastActivityBy | `api-call`, `maya@acme.ai` | **New.** What the last activity was (login / notebook / api-call) and who, so the evidence can say "The last API call came from maya@acme.ai". null when unknown |
 
 ## 2a. Resource readings, combined per cluster (New)
 Idle is judged per cluster, but metrics arrive per instance. The API layer combines them into one series per resource (a cluster, or a single machine) for the Idle Timeline and the evidence sparklines.
@@ -100,6 +105,8 @@ Idle is judged per cluster, but metrics arrive per instance. The API layer combi
 | detectedAt | `2025-11-23T10:10:00Z` | When the agent became sure: `idleSince` + 2 hours of agreeing signals |
 | snoozedUntil | null | |
 | dismissReason | null | e.g. "actually-busy" |
+| closedAt | null | **New.** When the finding left "open" or "watching" (resolved, dismissed, muted). The Done tab sorts by it, newest first, as screen 01.9's note says |
+| limitBefore | null | **New.** For a budget finding resolved by raising the budget: the limit before (8000), shown as "$8,000 limit". null otherwise |
 
 ## 5. Agent action (something the agent proposes or does)
 | Field | Example | Notes |
@@ -117,6 +124,8 @@ Idle is judged per cluster, but metrics arrive per instance. The API layer combi
 | undoSteps | list of steps | **New.** Same shape as `steps`. Empty until an undo starts. For a stop: "Check the GPUs are still held for you" (4 s), "Start the 3 instances from their disk" (90 s), "Confirm they are running and log the undo" (6 s), the 1 min 40 s of screen 02.6. Billing resumes when step 2 ends |
 | trigger | `{ atSpend: 9500 }` or null | **New.** For a budget rule: the action waits in `approved` until spend reaches this amount, then runs (screen 03.1, step 1 "Tell you when spend reaches $9,500") |
 | attempt | `1` | **New.** Goes up by one each time a failed action is retried |
+| withoutSnapshot | `false` | **New.** true when a person chose "Stop without snapshot" (screen 02.17): there is no snapshot step and the saving is the full price. `approveAction(id, { withoutSnapshot? })` and `retryAction(id, { withoutSnapshot? })` take it as an optional body. Refused for budget actions, once a snapshot exists, and on stale data |
+| targetResourceId | `clu_03` or null | **New.** For a budget action: the job it would pause ("finetune-llama-70b · pause target"). null for other actions, whose resources are on the insight |
 | snapshotSizeGb | `80` | |
 | steps | list of steps | Each: label, status, time. Re-check → Snapshot → Stop. Each has an estimated duration |
 | approvedBy | `sam@acme.ai` | null if automatic |
@@ -143,6 +152,7 @@ The "This month" card of screen 05.1. Read with `getActivitySummary()`. Every co
 |---|---|
 | periodStart | `2025-11-01T00:00:00Z` |
 | saved, savedByWeek | `1240.00`; `[{ weekStart, amount }]` ($180, $310, $290, $460) |
+| savedPreviousPeriod | `1050.85` | **New.** Saved last period (October), for "+18% vs October". null if there was no previous period |
 | actionsTaken, approved, automatic, undone | `6`, `4`, `2`, `0` once the hero is stopped (5, 3, 2, 0 before) |
 | stoppedIdleClusters, pausedJobsAtBudget, mutedAsBusy | `6`, `0`, `3` |
 
@@ -172,6 +182,8 @@ What the header's Agent Status shows. Read with `getGuardianStatus()`.
 | state | `live` / `stale` / `paused` / `offline`, the four tones of the Agent Status component |
 | dataUpdatedAt | When the newest measurements arrived. Data older than `idleRule.staleAfterMinutes` makes the state `stale` and shows the "Data is 12 minutes old" banner (A12) |
 | lastCheckAt | When the agent last evaluated everything |
+| switchedOnAt, switchedOnBy | **New.** When and by whom Guardian was switched on for the project (screen 01.2, "Switched on by sam@acme.ai at 07:34") |
+| firstCheckAt | **New.** `switchedOnAt` + `idleForHours`: when Guardian has enough measurements to call anything idle. 01.2's learning state shows until then |
 
 **Guardian settings fields (section 8), as built.** `paused`; `pausedBy` and `pausedAt`, set only while paused; `idleRule: { idleForHours, muteDays, staleAfterMinutes }`; `autonomy` in the order of screen 04.1; `protectedResourceIds` (cluster ids, or instance ids for single machines). The selects offer: idle for 1, 2, 4 or 8 hours; mute 1, 3, 7, 14 or 30 days; ignore data older than 5, 10, 15 or 30 minutes. Defaults are the drawn values: 2 hours, 7 days, 10 minutes. While paused, new findings are held back and appear when Guardian resumes; existing findings can still be approved.
 

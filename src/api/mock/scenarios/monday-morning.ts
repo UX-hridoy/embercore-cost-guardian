@@ -48,6 +48,8 @@ export const MONDAY_FIGURES = {
   savedThisPeriodCents: 124_000,
   /** The "This month" card of screen 05.1: W1 $180, W2 $310, W3 $290, W4 $460. */
   savedByWeekCents: [18_000, 31_000, 29_000, 46_000],
+  /** Saved in October: $1,050.85, so November's $1,240 reads "+18% vs October". */
+  savedPreviousPeriodCents: 105_085,
   ledgerCents: {
     clu_02: 304_917, // training-cluster-2
     clu_01: 266_593, // prod-inference
@@ -246,6 +248,7 @@ export function buildMondayMorning(options: MondayOptions = {}): MockState {
     todayCents: budgetOptions.todayCents ?? MONDAY_FIGURES.todayCents,
     dayWeights: OVER_PACE_SHAPE,
     savedByWeekCents: budgetOptions.savedByWeekCents ?? MONDAY_FIGURES.savedByWeekCents,
+    savedPreviousPeriodCents: MONDAY_FIGURES.savedPreviousPeriodCents,
   });
   const budgetInsight = !withBudget
     ? null

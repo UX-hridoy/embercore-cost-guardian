@@ -17,6 +17,7 @@ import {
 
 import { Button } from "./button";
 import { Icon } from "./icon";
+import { LogoMark } from "./logo-mark";
 import {
   Sidebar,
   SidebarActions,
@@ -56,16 +57,6 @@ type NavigationProps = {
   /** Replaces the label of "Usage reports", to show a label that does not fit. */
   longLabel?: string;
 };
-
-/** A stand-in for the Embercore logo mark, which is not a kit component. */
-function LogoMark() {
-  return (
-    <span aria-hidden className="relative flex size-5 items-center justify-center">
-      <span className="border-sidebar-foreground size-3.75 rounded-full border-2" />
-      <span className="bg-money-wasted absolute size-1.25 rounded-full" />
-    </span>
-  );
-}
 
 function NavLinks({ links, current }: { links: NavLink[]; current: string }) {
   return links.map((link) => (

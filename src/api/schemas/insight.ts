@@ -20,6 +20,13 @@ export const insightStatusSchema = z.enum([
   "resolved",
 ]);
 
+/** The statuses of a finding that is closed and listed under Done. */
+export const CLOSED_STATUSES: readonly z.infer<typeof insightStatusSchema>[] = [
+  "resolved",
+  "dismissed",
+  "muted",
+];
+
 /** A counted level, never a percentage (agent-behavior.md, section 4). */
 export const confidenceSchema = z.enum(["high", "medium", "low"]);
 
@@ -92,8 +99,27 @@ export const insightSchema = z
     detectedAt: isoDateTime,
     snoozedUntil: isoDateTime.nullable(),
     dismissReason: z.string().min(1).max(64).nullable(),
+    /**
+     * For a budget finding resolved by raising the budget: the limit before
+     * (8000), shown as "$8,000 limit". null otherwise.
+     */
+    limitBefore: z.number().positive().nullable(),
+    /**
+     * When the finding left "open" or "watching": resolved, dismissed or
+     * muted. null while it is still open, watched or snoozed. The Done tab
+     * sorts by it, newest first (decision 72).
+     */
+    closedAt: isoDateTime.nullable(),
   })
   .superRefine((insight, context) => {
+    // A closed finding knows when it closed; any other finding does not.
+    if (CLOSED_STATUSES.includes(insight.status) !== (insight.closedAt !== null)) {
+      context.addIssue({
+        code: "custom",
+        path: ["closedAt"],
+        message: "closedAt is set exactly for a resolved, dismissed or muted finding.",
+      });
+    }
     // A forecast has no confidence level; every other finding has one.
     if ((insight.type === "budget-forecast") !== (insight.confidence === null)) {
       context.addIssue({
@@ -108,6 +134,17 @@ export const insightSchema = z
         code: "custom",
         path: ["proposedActionId"],
         message: "A blocked or low-confidence finding must not propose an action.",
+      });
+    }
+    // Only a budget finding closed by raising the budget remembers the limit before.
+    if (
+      insight.limitBefore !== null &&
+      !(insight.type === "budget-forecast" && insight.resolvedReason === "budget-raised")
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["limitBefore"],
+        message: "limitBefore is set only on a budget finding resolved by raising the budget.",
       });
     }
     // Agent rule: confidence is capped at Medium without the guest agent.

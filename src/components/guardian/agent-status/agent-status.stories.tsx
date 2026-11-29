@@ -11,6 +11,7 @@ const meta = {
   component: AgentStatus,
   args: { tone: "live", label: "Checked 40 s ago" },
   argTypes: {
+    announcement: { control: "text" },
     tone: { control: "select", options: ["live", "stale", "paused", "offline"] },
   },
 } satisfies Meta<typeof AgentStatus>;
@@ -43,4 +44,13 @@ export const Loading: Story = {
 /** Guardian cannot reach the platform. */
 export const Offline: Story = {
   args: { tone: "offline", label: "Not connected" },
+};
+
+/**
+ * A precise, frequently updated label with a calm announcement. The page
+ * shows "Checked 40 s ago"; screen readers hear only "Guardian is
+ * watching", and hear it again only when the state changes.
+ */
+export const WithAnnouncement: Story = {
+  args: { tone: "live", label: "Checked 40 s ago", announcement: "Guardian is watching" },
 };

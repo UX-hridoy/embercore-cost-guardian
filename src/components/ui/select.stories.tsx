@@ -122,3 +122,75 @@ export const Disabled: Story = {
     </Select>
   ),
 };
+
+/**
+ * `size="sm"`: the field look at 32px high, for tight rows. Figma draws
+ * no small field, so only the height changes; the text stays 14px.
+ */
+export const FieldSmall: Story = {
+  render: () => (
+    <Select defaultValue="2h">
+      <SelectTrigger aria-label="Idle for at least" size="sm" className="w-45">
+        <SelectValue />
+      </SelectTrigger>
+      <IdleOptions />
+    </Select>
+  ),
+};
+
+/**
+ * `appearance="button"`: the page header's project control on the
+ * dashboard (Figma `28044:23129`). It looks like the outline Button:
+ * 36px high, 10px corners, 16px sides, medium weight, a chevron in the
+ * text color. Compare it with the outline Button story.
+ */
+export const ButtonLook: Story = {
+  render: () => (
+    <Select defaultValue="llm-research">
+      <SelectTrigger appearance="button" aria-label="Project">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        <SelectItem value="llm-research">Project: llm-research</SelectItem>
+        <SelectItem value="vision-lab">Project: vision-lab</SelectItem>
+        <SelectItem value="inference-prod">Project: inference-prod</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+};
+
+/**
+ * `appearance="button" size="sm"`: the rows-per-page control under the
+ * findings table. 32px high, 12px sides, 12px medium text.
+ */
+export const ButtonLookSmall: Story = {
+  render: () => (
+    <div className="flex items-center gap-2">
+      <Label htmlFor="select-story-rows">Rows per page</Label>
+      <Select defaultValue="10">
+        <SelectTrigger id="select-story-rows" appearance="button" size="sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="10">10</SelectItem>
+          <SelectItem value="25">25</SelectItem>
+          <SelectItem value="50">50</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  ),
+};
+
+/** The button look, disabled: half opacity, cannot be opened. */
+export const ButtonLookDisabled: Story = {
+  render: () => (
+    <Select defaultValue="llm-research" disabled>
+      <SelectTrigger appearance="button" aria-label="Project">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="llm-research">Project: llm-research</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+};

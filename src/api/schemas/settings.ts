@@ -74,6 +74,16 @@ export const guardianStatusSchema = z.object({
   dataUpdatedAt: isoDateTime,
   /** When the agent last evaluated everything. */
   lastCheckAt: isoDateTime,
+  /** When Guardian was switched on for this project ("Switched on 30 min ago"). */
+  switchedOnAt: isoDateTime,
+  /** Who switched it on ("Switched on by sam@acme.ai at 07:34"); null when the platform did. */
+  switchedOnBy: email.nullable(),
+  /**
+   * When Guardian first has enough measurements to call anything idle:
+   * `switchedOnAt` plus the idle rule's `idleForHours`. Until then there
+   * are no idle findings, and the dashboard shows its first-use state (01.2).
+   */
+  firstCheckAt: isoDateTime,
 });
 
 export type IdleRule = z.infer<typeof idleRuleSchema>;

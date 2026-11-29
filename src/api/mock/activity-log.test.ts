@@ -125,6 +125,7 @@ describe("the This month card (getActivitySummary)", () => {
     expect(await api.getActivitySummary()).toEqual({
       periodStart: "2025-11-01T00:00:00.000Z",
       saved: 1240,
+      savedPreviousPeriod: 1050.85,
       savedByWeek: [
         { weekStart: "2025-11-01", amount: 180 },
         { weekStart: "2025-11-08", amount: 310 },

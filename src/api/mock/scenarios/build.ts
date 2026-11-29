@@ -47,6 +47,9 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
   pausedAt: null,
   resumedAt: null,
   idleRule: { idleForHours: 2, muteDays: 7, staleAfterMinutes: 10 },
+  // Switched on long before November, so it has a previous period (October) to compare with.
+  switchedOnAt: Date.UTC(2025, 8, 1, 9, 0),
+  switchedOnBy: CURRENT_USER,
 };
 
 /** Everything a scenario provides. */
@@ -105,6 +108,8 @@ export function monthlyBudget(options: {
   dayWeights: readonly number[];
   /** Money saved this period up to now, per week of the period so far, in cents. */
   savedByWeekCents: readonly number[];
+  /** Money saved in the previous period (October), in cents; null when there was none. */
+  savedPreviousPeriodCents: number | null;
 }): BudgetRecord {
   const totalCents = Object.values(options.ledgerCents).reduce((sum, cents) => sum + cents, 0);
   return {
@@ -123,6 +128,7 @@ export function monthlyBudget(options: {
     todayAtStartCents: options.todayCents,
     ledgerCents: options.ledgerCents,
     savedByWeekCents: [...options.savedByWeekCents],
+    savedPreviousPeriodCents: options.savedPreviousPeriodCents,
   };
 }
 

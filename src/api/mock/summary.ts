@@ -29,6 +29,8 @@ export function activitySummary(state: MockState, now: number): ActivitySummary 
     periodStart: record.budget.periodStart,
     saved: budgetView(state, record, now).savedThisPeriod,
     savedByWeek: savedByWeek(state, record, now),
+    savedPreviousPeriod:
+      record.savedPreviousPeriodCents === null ? null : record.savedPreviousPeriodCents / 100,
     actionsTaken: taken.length,
     approved: taken.filter((action) => action.approvedBy !== null).length,
     automatic: taken.filter((action) => action.approvedBy === null).length,

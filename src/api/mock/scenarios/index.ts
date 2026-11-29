@@ -10,6 +10,7 @@ import { buildAutomaticOvernight } from "./automatic-overnight";
 import { buildBlockedFindings } from "./blocked-findings";
 import { buildBudgetDayCheckpoint, buildBudgetDayNoCheckpoint } from "./budget-day";
 import { buildBusyGpu } from "./busy-gpu";
+import { buildFirstUse } from "./first-use";
 import { buildLimitedSignals } from "./limited-signals";
 import { buildLoadError } from "./load-error";
 import { buildLoadingSlow } from "./loading-slow";
@@ -25,6 +26,7 @@ import { buildScratchDisk } from "./scratch-disk";
 import { buildSnapshotFailure } from "./snapshot-failure";
 import { buildStaleData } from "./stale-data";
 import { buildStopFailed } from "./stop-failed";
+import { buildStressTest } from "./stress-test";
 import { buildUndoFailed } from "./undo-failed";
 
 /** A scenario and how to build it. */
@@ -43,6 +45,13 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
     name: "All clear",
     description: "Nothing is wasted. $17,800 of a $25,000 budget, on track for November.",
     build: buildAllClear,
+  },
+  {
+    id: "first-use",
+    name: "First use",
+    description:
+      "Guardian was switched on 30 minutes ago. It needs 2 hours of measurements, so there are no findings yet, and no budget is set.",
+    build: buildFirstUse,
   },
   {
     id: "loading-slow",
@@ -178,6 +187,13 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
     name: "No budget",
     description: "No budget is set: spend is shown, with no pace or forecast. Set one to see it.",
     build: buildNoBudget,
+  },
+  {
+    id: "stress-test",
+    name: "Stress test",
+    description:
+      "Long names, six-figure amounts, 8 clusters in each list and 1,217 findings, to check nothing overflows.",
+    build: buildStressTest,
   },
 ];
 

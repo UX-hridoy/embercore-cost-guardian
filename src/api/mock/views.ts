@@ -144,6 +144,24 @@ function stepLabel(state: MockState, record: ActionRecord, template: string): st
     .replace("{trigger}", dollars(record.plan.triggerSpend ?? 0));
 }
 
+/**
+ * What a stop without snapshot changes in the action's figures: nothing is
+ * stored, so there is no storage cost and the saving is the full hourly
+ * price × 24 (screen 02.17: "up to $215.28/day").
+ */
+function withoutSnapshotFigures(state: MockState, record: ActionRecord): Partial<Action> {
+  const { savingsPerDay, snapshotStoragePerDay } = record.action;
+  const gross = roundToCent(savingsPerDay + snapshotStoragePerDay);
+  const gpus = machinesOf(state, record).reduce((sum, m) => sum + m.instance.gpuCount, 0);
+  return {
+    impact: `Stops ${count(gpus, "GPU")} · no snapshot · saves up to $${gross.toFixed(2)}/day`,
+    savingsPerDay: gross,
+    snapshotStoragePerDay: 0,
+    snapshotSizeGb: 0,
+    lostOnStop: [...record.action.lostOnStop, "A snapshot: there is no safety copy of the disk"],
+  };
+}
+
 /** An action as the contract describes it, at `now`. */
 export function actionView(state: MockState, record: ActionRecord, now: number): Action {
   const timeline = timelineOf(state, record);
@@ -168,7 +186,10 @@ export function actionView(state: MockState, record: ActionRecord, now: number):
   const undo = undoTimelineFor(record);
   const base: Action = {
     ...record.action,
-    steps,
+    ...(record.withoutSnapshot ? withoutSnapshotFigures(state, record) : {}),
+    // A stop without snapshot has no snapshot step at all (B5); the others keep their order.
+    steps: record.withoutSnapshot ? steps.filter((_, index) => index !== 1) : steps,
+    withoutSnapshot: record.withoutSnapshot,
     undoSteps: undoStepsView(undo, record.instanceIds.length, now),
     trigger: record.plan.triggerSpend === null ? null : { atSpend: record.plan.triggerSpend },
     attempt: record.attempt,

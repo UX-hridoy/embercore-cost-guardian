@@ -31,6 +31,12 @@ const alignClass: Record<TableAlign, string> = {
  * squeezed to nothing. Below that width the table scrolls sideways inside
  * its frame; the page does not.
  *
+ * The frame is also the positioning context (`relative`) for everything
+ * inside it. Text hidden for screen readers (`sr-only`) is positioned
+ * absolutely; without this it would be placed against an outer box,
+ * outside the scrolling frame, and could make the whole page scroll
+ * sideways.
+ *
  * This is the shell only: sorting, filtering, selection and paging belong
  * to the screen.
  */
@@ -38,7 +44,7 @@ function Table({ className, ...props }: ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="border-border w-full overflow-x-auto rounded-md border"
+      className="border-border relative w-full overflow-x-auto rounded-md border"
     >
       <table
         data-slot="table"

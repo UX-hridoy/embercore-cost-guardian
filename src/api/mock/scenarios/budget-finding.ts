@@ -20,6 +20,10 @@ export type BudgetFindingSpec = {
   status?: Insight["status"];
   resolvedReason?: string | null;
   proposedActionId?: string | null;
+  /** For a finding closed by raising the budget: the limit before, in dollars. */
+  limitBefore?: number | null;
+  /** When it closed, for a resolved or dismissed one. Left out: still open. */
+  closedAt?: number | null;
 };
 
 /** A budget-forecast finding. It has no confidence level: a forecast is arithmetic. */
@@ -45,6 +49,8 @@ export function budgetFinding(spec: BudgetFindingSpec): InsightRecord {
       detectedAt: iso(spec.detectedAt),
       snoozedUntil: null,
       dismissReason: null,
+      limitBefore: spec.limitBefore ?? null,
+      closedAt: spec.closedAt == null ? null : iso(spec.closedAt),
     },
     costAtStart: 0,
     accrues: false,
@@ -87,7 +93,9 @@ export function gracefulStopProposal(spec: {
     steps: [],
     undoSteps: [],
     trigger: { atSpend: spec.triggerSpend },
+    targetResourceId: facts[0] ? (facts[0].clusterId ?? facts[0].id) : null,
     attempt: 1,
+    withoutSnapshot: false,
     approvedBy: null,
     executedAt: null,
     undoExpiresAt: null,

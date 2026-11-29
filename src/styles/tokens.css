@@ -53,7 +53,7 @@
   --brand-gradient-start: #4f5bff; /* brand/gradient-start */
   --brand-gradient-end: #8b4dff; /* brand/gradient-end */
   --brand-glow: color-mix(in srgb, var(--primary) 35%, transparent); /* brand/glow */
-  --brand-ember: #ff6b1a; /* brand/ember · the logo mark */
+  --brand-ember: #ff6b1a; /* brand/ember · not used by the logo: in Figma the mark's core is bound to money/wasted (#ff8a3d), and LogoMark follows Figma */
   --brand-ember-subtle: color-mix(in srgb, var(--brand-ember) 14%, transparent);
   --destructive: #ff5c7a; /* base/destructive */
   --destructive-foreground: #ffffff; /* base/destructive-foreground */

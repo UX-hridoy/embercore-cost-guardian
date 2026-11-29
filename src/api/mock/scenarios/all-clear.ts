@@ -2,13 +2,16 @@
  * Scenario "all-clear" (data contract, scenario 2; screen 01.4). Nothing
  * is wasted: every GPU is doing real work. A separate $25,000 budget is
  * 71% spent ($17,800.00) and on track: at $748.80 a day November ends
- * near $22,790, 0.9× the pace.
+ * near $22,790, 0.9× the pace. The month's closed idle findings are the
+ * same as Monday's (Done), so the Saved card reads "5 actions"; nothing
+ * needs you and nothing is watched.
  */
 import type { MockState } from "../state";
-import { createState, monthlyBudget } from "./build";
+import { CURRENT_USER, createState, monthlyBudget } from "./build";
+import { buildDoneFindings } from "./done-findings";
 import { TRAINING, buildResource } from "./fleet";
 import { MONDAY_FIGURES, MONDAY_RESOURCES } from "./monday-morning";
-import { minutesAgo } from "./timeline";
+import { PERIOD_START, minutesAgo } from "./timeline";
 
 /** Bar heights of the Figma Spend Chart "On track", days 1 to 23. */
 const ON_TRACK_SHAPE = [
@@ -31,6 +34,7 @@ export const ALL_CLEAR_FIGURES = {
 
 /** Builds the all-clear state. */
 export function buildAllClear(): MockState {
+  const done = buildDoneFindings({ withBudget: false });
   return createState({
     scenarioId: "all-clear",
     machines: [
@@ -45,6 +49,20 @@ export function buildAllClear(): MockState {
         behavior: { gpu: 58, vramGb: 44, cpu: 35, networkMBps: 6, powerWatts: 260, processes: [] },
         lastActivityAt: minutesAgo(5),
       }),
+      ...done.machines,
+    ],
+    insights: done.insights,
+    actions: done.actions,
+    activity: [
+      ...done.activity,
+      {
+        id: "evt_101",
+        timestamp: new Date(PERIOD_START).toISOString(),
+        actor: CURRENT_USER,
+        kind: "setting-changed",
+        message: "Sam set a monthly budget of $25,000",
+        refs: { insightId: null, actionId: null, resourceIds: ["bud_01"] },
+      },
     ],
     budget: monthlyBudget({
       limit: ALL_CLEAR_FIGURES.limit,
@@ -52,6 +70,7 @@ export function buildAllClear(): MockState {
       todayCents: ALL_CLEAR_FIGURES.todayCents,
       dayWeights: ON_TRACK_SHAPE,
       savedByWeekCents: MONDAY_FIGURES.savedByWeekCents,
+      savedPreviousPeriodCents: MONDAY_FIGURES.savedPreviousPeriodCents,
     }),
   });
 }

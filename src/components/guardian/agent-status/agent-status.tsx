@@ -25,6 +25,15 @@ type AgentStatusProps = Omit<ComponentProps<"div">, "children" | "role"> & {
    * only repeats it in color, so the wording must make the state clear.
    */
   label: string;
+  /**
+   * Optional. What screen readers hear instead of the label, for example
+   * "Guardian is watching". Give it when the label changes more often than
+   * the state (a clock such as "Checked 40 s ago"): only this text is in
+   * the live region, so change it only when the state changes. The visible
+   * label is then hidden from screen readers. Without it, the label itself
+   * is announced.
+   */
+  announcement?: string;
 };
 
 /**
@@ -33,18 +42,26 @@ type AgentStatusProps = Omit<ComponentProps<"div">, "children" | "role"> & {
  * It keeps the 16px of room on each side that the Figma component has, so
  * it sits in the header without extra spacing. The dot does not move.
  *
- * It is a status region: a screen reader reads the label again whenever it
- * changes, without moving focus. Change the label only when the wording
- * should be heard again (a new state, or a coarse step such as a minute),
- * not on every tick of a clock. The dot is decoration.
+ * It is a status region: a screen reader reads its words again whenever
+ * they change, without moving focus. The dot is decoration.
+ *
+ * - Without `announcement`, the label is the status region. Change the
+ *   label only when the wording should be heard again (a new state, or a
+ *   coarse step such as a minute), not on every tick of a clock.
+ * - With `announcement`, the label can be as precise as the screen needs
+ *   ("Checked 40 s ago", updated every 10 seconds) and stays silent. The
+ *   announcement sits in a visually hidden status region and is the only
+ *   thing screen readers hear.
  */
-function AgentStatus({ tone, label, className, ...props }: AgentStatusProps) {
+function AgentStatus({ tone, label, announcement, className, ...props }: AgentStatusProps) {
+  const hasAnnouncement = announcement !== undefined;
+
   return (
     <div
       data-slot="agent-status"
       data-tone={tone}
-      role="status"
-      className={cn("inline-flex items-center gap-2 px-4", className)}
+      role={hasAnnouncement ? undefined : "status"}
+      className={cn("relative inline-flex items-center gap-2 px-4", className)}
       {...props}
     >
       <span
@@ -52,7 +69,18 @@ function AgentStatus({ tone, label, className, ...props }: AgentStatusProps) {
         aria-hidden="true"
         className={cn("size-1.5 shrink-0 rounded-full", dotClass[tone])}
       />
-      <span className="text-foreground text-sm font-medium whitespace-nowrap">{label}</span>
+      <span
+        data-slot="agent-status-label"
+        aria-hidden={hasAnnouncement || undefined}
+        className="text-foreground text-sm font-medium whitespace-nowrap"
+      >
+        {label}
+      </span>
+      {hasAnnouncement ? (
+        <span data-slot="agent-status-announcement" role="status" className="sr-only">
+          {announcement}
+        </span>
+      ) : null}
     </div>
   );
 }

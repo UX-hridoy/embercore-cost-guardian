@@ -284,7 +284,7 @@ export function timelineFor(
   for (let index = 0; index < stepSeconds.length; index += 1) {
     const failing = failure?.step === index ? failure : null;
     let seconds = failing ? failing.afterSeconds : (stepSeconds[index] ?? 0);
-    if (index === 1 && record.skipSnapshot) seconds = 0;
+    if (index === 1 && (record.skipSnapshot || record.withoutSnapshot)) seconds = 0;
     let end = cursor + seconds * SECOND;
     if (index === 0 && record.triggeredAt !== null) end = Math.max(end, record.triggeredAt);
     steps.push({ startedAt: cursor, finishedAt: end });

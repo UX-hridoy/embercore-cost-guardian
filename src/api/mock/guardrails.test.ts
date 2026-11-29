@@ -29,13 +29,27 @@ describe("Guardian status (contract section 8a)", () => {
       state: "live",
       dataUpdatedAt: iso(clock.now()),
       lastCheckAt: iso(clock.now()),
+      switchedOnAt: "2025-09-01T09:00:00.000Z",
+      switchedOnBy: "sam@acme.ai",
+      firstCheckAt: "2025-09-01T11:00:00.000Z",
     });
+  });
+
+  it("says when Guardian was switched on, and when its first check is due (first-use)", async () => {
+    const { api } = createTestApi("first-use");
+    expect(await api.getGuardianStatus()).toMatchObject({
+      state: "live",
+      switchedOnAt: "2025-11-24T07:34:00.000Z",
+      switchedOnBy: "sam@acme.ai",
+      firstCheckAt: "2025-11-24T09:34:00.000Z",
+    });
+    expect(await api.getInsights()).toEqual([]);
   });
 
   it("is stale in stale-data: the newest data arrived 12 minutes before the start, and ages", async () => {
     const { api, clock, state } = createTestApi("stale-data");
     const status = await api.getGuardianStatus();
-    expect(status).toEqual({
+    expect(status).toMatchObject({
       state: "stale",
       dataUpdatedAt: iso(state.startedAt - 12 * MINUTE),
       lastCheckAt: iso(state.startedAt - 12 * MINUTE),

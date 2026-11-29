@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import { createContext, useContext, useState, type ComponentProps } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -64,19 +65,58 @@ function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/** How the trigger looks: a form field, or a button that opens a list. */
+type SelectTriggerAppearance = "field" | "button";
+
+/** How tall the trigger is: 36px by default, 32px for `sm`. */
+type SelectTriggerSize = "default" | "sm";
+
+/*
+ * The form-field look, from the Figma Select. Figma draws the 1px outline
+ * inside the shape, so the side padding is the Figma 12px minus 1px.
+ */
+const fieldClass = [
+  "border-input bg-input/30 text-foreground flex w-fit items-center justify-between gap-2 rounded-md border px-2.75 text-sm whitespace-nowrap shadow-xs",
+  "transition-[background-color,border-color,box-shadow] outline-none motion-reduce:transition-none",
+  "hover:bg-input/50",
+  "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+  "disabled:pointer-events-none disabled:opacity-50",
+];
+
+const fieldHeightClass: Record<SelectTriggerSize, string> = {
+  default: "h-9",
+  sm: "h-8",
+};
+
+type SelectTriggerProps = ComponentProps<typeof SelectPrimitive.Trigger> & {
+  /**
+   * `"field"` (default): the form field, for settings and dialogs.
+   * `"button"`: the outline Button's look, for a control in a page header
+   * or toolbar, such as "Project: llm-research" on the dashboard.
+   */
+  appearance?: SelectTriggerAppearance;
+  /** `"default"` is 36px high; `"sm"` is 32px, as in the table's rows-per-page control. */
+  size?: SelectTriggerSize;
+};
+
 /**
- * The button that shows the current choice and opens the list, mirroring
- * the Figma Select: 36px high, 8px corners, a soft `input` outline over a
- * 30% `input` fill, and a 16px chevron on the right.
+ * The button that shows the current choice and opens the list.
  *
- * Figma draws the 1px outline inside the shape, so the side padding here
- * is the Figma padding (12px) minus 1px.
+ * `appearance="field"` mirrors the Figma Select: 8px corners, a soft
+ * `input` outline over a 30% `input` fill, 14px text and a muted 16px
+ * chevron on the right.
  *
- * States:
+ * `appearance="button"` takes its classes from the outline `Button`
+ * (`buttonVariants`), so the two can never drift apart: 10px corners,
+ * medium weight, 16px sides (12px at `sm`, with 12px text), and a chevron
+ * in the text color. This is the dashboard's project control (Figma
+ * `28044:23245`) and the rows-per-page control (`28047:23760`).
+ *
+ * States, for both looks:
  * - empty: the placeholder in the muted text color
  * - filled: the chosen option in the main text color
- * - hover: the fill deepens to 50%, like the outline button
- * - focus: the outline turns to the ring color with a 3px ring around it
+ * - hover: the fill deepens to 50%
+ * - focus: a 3px ring around it
  * - error (`aria-invalid`): a red outline; with focus, a red ring
  * - disabled: half opacity, cannot be opened
  *
@@ -86,29 +126,36 @@ function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>) {
 function SelectTrigger({
   className,
   children,
+  appearance = "field",
+  size = "default",
   ...props
-}: ComponentProps<typeof SelectPrimitive.Trigger>) {
+}: SelectTriggerProps) {
   const isOpen = useContext(SelectOpenContext);
 
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
+      data-appearance={appearance}
+      data-size={size}
       tabIndex={isOpen ? -1 : undefined}
       className={cn(
-        "border-input bg-input/30 text-foreground flex h-9 w-fit items-center justify-between gap-2 rounded-md border px-2.75 text-sm whitespace-nowrap shadow-xs",
-        "transition-[background-color,border-color,box-shadow] outline-none motion-reduce:transition-none",
-        "data-[placeholder]:text-muted-foreground hover:bg-input/50",
-        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        appearance === "button"
+          ? [buttonVariants({ variant: "outline", size }), "justify-between"]
+          : [fieldClass, fieldHeightClass[size]],
+        "data-[placeholder]:text-muted-foreground",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/40",
-        "disabled:pointer-events-none disabled:opacity-50",
         "*:data-[slot=select-value]:truncate",
         className,
       )}
       {...props}
     >
       {children}
+      {/* Muted in a field; in the text color on a button, as Figma draws them. */}
       <SelectPrimitive.Icon asChild>
-        <Icon icon={ChevronDown} className="text-muted-foreground pointer-events-none" />
+        <Icon
+          icon={ChevronDown}
+          className={cn("pointer-events-none", appearance === "field" && "text-muted-foreground")}
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

@@ -68,8 +68,20 @@ export const actionSchema = z
     undoSteps: z.array(actionStepSchema),
     /** A budget rule's spend trigger; null for an action that runs once approved. */
     trigger: actionTriggerSchema.nullable(),
+    /**
+     * For a budget action: the job it would pause, a cluster id or the
+     * instance id of a single machine ("finetune-llama-70b · pause
+     * target"). null for other actions, whose resources are on the insight.
+     */
+    targetResourceId: id.nullable(),
     /** 1, then one more each time a failed action is retried. */
     attempt: z.number().int().min(1),
+    /**
+     * True when a person chose "Stop without snapshot" (edge case B5): the
+     * snapshot step is left out, nothing is stored, and the saving is the
+     * full hourly price. Always false for anything Guardian does by itself.
+     */
+    withoutSnapshot: z.boolean(),
     /** null if automatic. */
     approvedBy: email.nullable(),
     executedAt: isoDateTime.nullable(),
@@ -79,6 +91,22 @@ export const actionSchema = z
     error: z.string().min(1).max(240).nullable(),
   })
   .superRefine((action, context) => {
+    // Only a budget action (a graceful job stop) names a pause target.
+    if ((action.type === "graceful-stop-job") !== (action.targetResourceId !== null)) {
+      context.addIssue({
+        code: "custom",
+        path: ["targetResourceId"],
+        message: "targetResourceId is set exactly for a budget action (graceful-stop-job).",
+      });
+    }
+    // Only a snapshot & stop can skip its snapshot, and only a person can choose that.
+    if (action.withoutSnapshot && (action.type !== "snapshot-and-stop" || !action.approvedBy)) {
+      context.addIssue({
+        code: "custom",
+        path: ["withoutSnapshot"],
+        message: "Only a person-approved snapshot & stop can run without a snapshot.",
+      });
+    }
     // Only an action with a trigger can wait in "approved".
     if (action.status === "approved" && action.trigger === null) {
       context.addIssue({

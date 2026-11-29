@@ -10,6 +10,7 @@ import { dataUpdatedAt, isStale, resourceOf } from "./views";
 import { firstName } from "./words";
 
 const iso = (time: number) => new Date(time).toISOString();
+const HOUR = 3_600_000;
 
 /**
  * The header's Agent Status (contract section 8a): paused when a person
@@ -17,6 +18,10 @@ const iso = (time: number) => new Date(time).toISOString();
  * "Ignore data older than" setting, live otherwise. The agent evaluates
  * whenever measurements arrive, so its last check is the newest data's
  * time, or the pause, whichever is earlier.
+ *
+ * Before Guardian has `idleForHours` of measurements since it was switched
+ * on, it cannot call anything idle: `firstCheckAt` says when it can (first
+ * use, screen 01.2).
  *
  * "offline" is not produced here: when the backend cannot be reached, as
  * in the load-error scenario, this request fails like every other read and
@@ -30,6 +35,9 @@ export function guardianStatusView(state: MockState, now: number): GuardianStatu
     state: tone,
     dataUpdatedAt: iso(updatedAt),
     lastCheckAt: iso(paused && pausedAt !== null ? Math.min(pausedAt, updatedAt) : updatedAt),
+    switchedOnAt: iso(state.settings.switchedOnAt),
+    switchedOnBy: state.settings.switchedOnBy,
+    firstCheckAt: iso(state.settings.switchedOnAt + state.settings.idleRule.idleForHours * HOUR),
   };
 }
 

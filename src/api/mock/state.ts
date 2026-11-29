@@ -137,6 +137,8 @@ export type ActionRecord = {
   triggeredAt: number | null;
   /** True on a retry after a failed stop: the snapshot exists, so that step is skipped (B8). */
   skipSnapshot: boolean;
+  /** True when a person chose "Stop without snapshot" (B5): no snapshot step at all. */
+  withoutSnapshot: boolean;
   cancelledAt: number | null;
   /** When each undo was asked for. A later one is a retry after a failed restart. */
   undoRequests: number[];
@@ -176,6 +178,8 @@ export type BudgetRecord = {
    * after the start add to them as they save.
    */
   savedByWeekCents: number[];
+  /** Money saved in the whole previous period, in cents, or null when there was none. */
+  savedPreviousPeriodCents: number | null;
 };
 
 /** Guardian's own settings (contract section 8), with when it was last resumed. */
@@ -186,6 +190,9 @@ export type SettingsRecord = {
   /** When Guardian was last resumed; findings held while paused are created then. */
   resumedAt: number | null;
   idleRule: IdleRule;
+  /** When Guardian was switched on for this project, and by whom (null: by the platform). */
+  switchedOnAt: number;
+  switchedOnBy: string | null;
 };
 
 /** A finding the agent will make at a moment, unless Guardian is paused then. */

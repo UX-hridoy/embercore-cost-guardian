@@ -70,6 +70,11 @@ export function selectMockScenario(scenarioId: string): void {
   start(scenarioId);
 }
 
+/** The current moment on the tab's mock clock, starting the default scenario on first use. */
+export function currentMockTime(): number {
+  return (current ?? start(DEFAULT_SCENARIO_ID)).clock.now();
+}
+
 /** The id of the running scenario. */
 export function currentMockScenarioId(): string {
   return (current ?? start(DEFAULT_SCENARIO_ID)).state.scenarioId;

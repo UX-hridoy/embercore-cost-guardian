@@ -73,6 +73,8 @@ export const activitySummarySchema = z
     saved: usd,
     /** The weeks of the period so far, oldest first. They add up to `saved`. */
     savedByWeek: z.array(weeklySavingSchema),
+    /** Saved in the whole previous period (October), for "+18% vs October". null when there was none. */
+    savedPreviousPeriod: usd.nullable(),
     /** Actions that ran to the end this period: approved by a person, or automatic. */
     actionsTaken: z.number().int().nonnegative(),
     approved: z.number().int().nonnegative(),

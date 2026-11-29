@@ -343,3 +343,33 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** Where a Figma screen's sample number, time or count disagreed with what the data layer computes, the Figma text was corrected to the data's value (owner-approved, 2026-11-29; the list is in the Figma build log). Where Figma was internally consistent and the data lacked something, the data was extended instead (staging-inference on 04.1; the 05.1 activity log wording; `getActivitySummary()`).
 **Why.** Phase 5 compares each built screen with its Figma frame. If the design and the data tell different stories, every comparison shows false differences and nobody can tell a real bug from a stale sample. The data is calculated from one set of rates, so it is the consistent side; the designs keep their layout and wording.
+
+## 69. Routes, and how screens get their data
+
+**Decision.** `/` redirects to `/cost-guardian` (the dashboard). The findings page is `/cost-guardian/findings`; Guardrails and Activity are `/guardrails` and `/activity`. The review panel opens over the dashboard as a URL parameter (`?finding=ins_19c`), so it can be linked and the back button closes it. Navigation items outside this feature lead to one "not part of this prototype" page. Screens fetch in the browser with TanStack Query: one small hook per API function, typed query keys, polling with the library's interval option. A developer-only scenario switcher (and `?scenario=`) opens any state.
+**Why.** The routes follow the approved dashboard plan (Guardrails a separate page, the panel over the dashboard). A URL parameter for the panel keeps deep links and the back button working without special routing. TanStack Query is the standard tool for a shared browser cache, polling and refetching after a change, and the Next.js 16 docs have a guide for it; writing this by hand would be the kind of workaround the owner asked us to avoid. It is the only package Phase 5 adds. The data comes from the in-browser mock, so fetching in the browser is the natural fit; a real backend later changes nothing in the screens.
+
+## 70. The dashboard has no time-range control, and the Saved card no meter
+
+**Decision.** The "24 hours / 7 days / This month" control is removed from the dashboard (hidden in Figma on 01.1 and every copy; "View report" stays). The "Saved this month" stat card has no tick meter. Its note "+18% vs October" comes from a new `savedPreviousPeriod`. A working resource is "busy" at 75% GPU use or more, otherwise "steady".
+**Why.** The owner's choices, 2026-11-29. Every figure on the dashboard is either "right now" or "this budget month", so a period switch had nothing honest to change, and a control that does nothing reads as broken. The other three cards' meters each measure something real (waste, budget used, GPUs working); a meter on the Saved card had no defined meaning and would suggest a number that does not exist. The 75% line had no rule; it was chosen by the Feature Engineer and accepted in review.
+
+## 71. The dashboard links the two zones when fixing waste helps the budget
+
+**Decision.** When stopping the idle cluster would move the budget's run-out to a later day, the Spend Guardrails card says so ("At the current $31.20 an hour. Stopping the idle cluster moves this to Thursday." and "Idle fix moves this to Thu."), worked out from the data in `src/features/dashboard/model/idle-fix.ts`. Monday's data meets the condition, so 01.1 and its 27 copies in Figma were changed to the 01.10 wording.
+**Why.** The owner's choice, 2026-11-29. It is edge case C12, and it shows why the two zones share a page: acting on today's waste visibly protects the month's budget. The rule is honest arithmetic, so it appears only when it is true.
+
+## 72. Lists: needs first, then money; Done newest first
+
+**Decision.** The findings table lists Needs you, then Watching, then Done. Within Needs you and Watching, rows sort by money at stake. Within Done, rows sort by `closedAt`, newest first.
+**Why.** The approved dashboard plan sorts the decision queue by money, because the most expensive problem should be decided first. Done is a record of what already happened, where the newest is what a person wants to check; screen 01.9's note says so, and a new `closedAt` field makes it possible.
+
+## 73. Table rows in Figma are samples; the built table follows the data
+
+**Decision.** The rows drawn in Figma's findings tables (which findings appear, their order, how many) are representative samples, like the charts. The built table shows the data's rows in the order of decision 72. Figures inside a row that the data also shows are still corrected in Figma (decision 68); the order and selection of rows are not.
+**Why.** With 17 findings, 10 rows per page and three sort rules, matching every sample row in 29 dashboard copies would mean rewriting the table each time the data or a rule changes, for no gain in what the screen communicates. Layout, row height, columns and type are what the comparison checks.
+
+## 74. The review panel tells you who else will be notified
+
+**Decision.** When the resource's owner is someone other than the person approving, "What will change" ends with a "Notifies" row ("Maya (maya@acme.ai), when the stop is done"), which reads "Notified" after the stop. Added to the eight panel frames in Figma. The panel's footer and content otherwise follow the frames: Snapshot & stop, Cancel and More; no Idle Timeline in the panel (the card had asked for Snooze in the footer and the chart, and Figma wins).
+**Why.** Edge case B15 (decided in the edge-case map): stopping someone else's machine must never be a surprise to them, and the person approving should know the owner will hear about it. It uses the existing Key Value Row, so it needed no new design.

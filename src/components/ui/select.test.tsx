@@ -214,4 +214,114 @@ describe("Select", () => {
       "true",
     );
   });
+
+  describe("trigger looks", () => {
+    function Look({
+      appearance,
+      size,
+    }: Pick<ComponentProps<typeof SelectTrigger>, "appearance" | "size">) {
+      return (
+        <Select defaultValue="10">
+          <SelectTrigger aria-label="Rows per page" appearance={appearance} size={size}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="10">10</SelectItem>
+            <SelectItem value="25">25</SelectItem>
+          </SelectContent>
+        </Select>
+      );
+    }
+
+    function trigger(): HTMLElement {
+      return screen.getByRole("combobox", { name: "Rows per page" });
+    }
+
+    function chevron(): SVGElement {
+      const icon = trigger().querySelector("svg");
+      if (!icon) throw new Error("The trigger has no chevron");
+      return icon;
+    }
+
+    it("is a 36px field by default, with a muted chevron", () => {
+      render(<Look />);
+
+      expect(trigger()).toHaveAttribute("data-appearance", "field");
+      expect(trigger()).toHaveAttribute("data-size", "default");
+      expect(trigger()).toHaveClass("h-9", "rounded-md", "px-2.75", "text-sm");
+      expect(chevron()).toHaveClass("text-muted-foreground");
+    });
+
+    it("is a 32px field at size sm", () => {
+      render(<Look size="sm" />);
+
+      expect(trigger()).toHaveAttribute("data-size", "sm");
+      expect(trigger()).toHaveClass("h-8", "rounded-md", "px-2.75", "text-sm");
+      expect(trigger()).not.toHaveClass("h-9");
+    });
+
+    it.each([
+      ["default", ["h-9", "px-3.75", "text-sm"]],
+      ["sm", ["h-8", "px-2.75", "text-xs"]],
+    ] as const)(
+      "looks like the outline Button at size %s, chevron in the text color",
+      (size, classes) => {
+        render(<Look appearance="button" size={size} />);
+
+        expect(trigger()).toHaveAttribute("data-appearance", "button");
+        expect(trigger()).toHaveClass(
+          ...classes,
+          "rounded-lg",
+          "font-medium",
+          "border-input",
+          "bg-input/30",
+          "justify-between",
+        );
+        expect(trigger()).not.toHaveClass("rounded-md", "justify-center");
+        expect(chevron()).not.toHaveClass("text-muted-foreground");
+      },
+    );
+
+    it("keeps the combobox role, name and keyboard behavior in the button look", async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      render(
+        <Select defaultValue="10" onValueChange={onValueChange}>
+          <SelectTrigger aria-label="Rows per page" appearance="button" size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="10">10</SelectItem>
+            <SelectItem value="25">25</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+
+      await user.tab();
+      expect(trigger()).toHaveFocus();
+      await user.keyboard("{Enter}");
+      await screen.findByRole("listbox");
+      await user.keyboard("{ArrowDown}{Enter}");
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith("25");
+      expect(trigger()).toHaveTextContent("25");
+    });
+
+    it("marks the button look invalid and disabled like the field", () => {
+      render(
+        <Select defaultValue="10" disabled>
+          <SelectTrigger aria-label="Rows per page" appearance="button" aria-invalid>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="10">10</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+
+      expect(trigger()).toBeDisabled();
+      expect(trigger()).toHaveAttribute("aria-invalid", "true");
+      expect(trigger()).toHaveClass("aria-invalid:border-destructive");
+    });
+  });
 });

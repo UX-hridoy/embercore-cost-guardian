@@ -82,6 +82,7 @@ export function dismiss(state: MockState, now: number, id: string, reason: Dismi
     status: muted ? "muted" : "dismissed",
     mutedUntil: muted ? new Date(now + muteDays * DAY).toISOString() : null,
     dismissReason: reason,
+    closedAt: new Date(now).toISOString(),
   };
   const name =
     state.instances.get(record.insight.resourceIds[0] ?? "")?.instance.name ??

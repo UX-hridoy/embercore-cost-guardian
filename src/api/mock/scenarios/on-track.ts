@@ -7,7 +7,7 @@
  */
 import type { MockState } from "../state";
 import { CURRENT_USER } from "./build";
-import { buildMondayMorning, mondayBudgetFinding } from "./monday-morning";
+import { MONDAY_FIGURES, buildMondayMorning, mondayBudgetFinding } from "./monday-morning";
 import { minutesAgo } from "./timeline";
 
 /** The raised limit (screens 04.3 and 06.1). */
@@ -20,7 +20,12 @@ export function buildOnTrack(): MockState {
   return buildMondayMorning({
     scenarioId: "on-track",
     budget: { limit: ON_TRACK_LIMIT },
-    budgetFinding: mondayBudgetFinding({ status: "resolved", resolvedReason: "budget-raised" }),
+    budgetFinding: mondayBudgetFinding({
+      status: "resolved",
+      resolvedReason: "budget-raised",
+      limitBefore: MONDAY_FIGURES.limit,
+      closedAt: RAISED_AT,
+    }),
     extra: {
       activity: [
         {
