@@ -77,15 +77,28 @@ describe("Review panel, approve, steps, done, undo", () => {
   it("approves, shows the steps advancing, then done with Undo (02.2, 02.3)", async () => {
     const user = userEvent.setup();
     const { panel, test } = await openPanel();
-    const approve = vi.spyOn(test.api, "approveAction");
-    await user.click(within(panel).getByRole("button", { name: "Snapshot & stop" }));
+    // Hold the approval, so the button can be seen busy before the footer changes.
+    const send = test.api.approveAction.bind(test.api);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const approve = vi.spyOn(test.api, "approveAction").mockImplementation(async (...args) => {
+      await gate;
+      return send(...args);
+    });
+    const stop = within(panel).getByRole("button", { name: "Snapshot & stop" });
+    await user.click(stop);
     expect(approve).toHaveBeenCalledWith("act_55", undefined);
+    // While busy, the pressed button keeps focus: off and busy, but not natively disabled.
+    await waitFor(() => expect(stop).toHaveAttribute("aria-busy", "true"));
+    expect(stop).toHaveAttribute("aria-disabled", "true");
+    expect(stop).toHaveFocus();
+    release();
 
     expect(
       await within(panel).findByRole("heading", { name: "Stopping 3 idle H100s" }),
     ).toBeInTheDocument();
     expect(within(panel).getByRole("heading", { level: 3, name: "Progress" })).toBeInTheDocument();
-    // Focus moves off the busy button to the next one that works.
+    // The footer changed: focus moves to its first working button, never the busy "working" one.
     await waitFor(() =>
       expect(within(panel).getByRole("button", { name: "Close panel" })).toHaveFocus(),
     );

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -8,28 +7,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { PERIOD_OPTIONS, type PeriodFilter } from "../model/filters";
+import type { ActivityFilter } from "@/api";
 
-/** Why Export is switched off: 05.1 does not say what it would produce. */
-const EXPORT_REASON = "Export isn’t available in this prototype yet.";
+import { PERIOD_OPTIONS, type ActivityFilters, type PeriodFilter } from "../model/filters";
+import { ExportButton } from "./export-button";
 
 type ActivityToolbarActionsProps = {
-  period: PeriodFilter;
+  /** The current view: who acted and over what period. Export downloads exactly this. */
+  filters: ActivityFilters;
+  /** The same view as the API reads it. */
+  apiFilter: Omit<ActivityFilter, "before" | "limit">;
   onPeriodChange: (period: PeriodFilter) => void;
 };
 
 /**
  * The right end of the Activity toolbar (05.1): the period select and
- * Export. Export stays visibly switched off, because no annotation defines
- * what it produces; its reason shows on hover and on keyboard focus (the
- * switched-off button cannot take focus, so a wrapper does).
+ * Export, which downloads the current view as CSV (`export-button.tsx`).
  */
-export function ActivityToolbarActions({ period, onPeriodChange }: ActivityToolbarActionsProps) {
+export function ActivityToolbarActions({
+  filters,
+  apiFilter,
+  onPeriodChange,
+}: ActivityToolbarActionsProps) {
   return (
     <>
-      <Select value={period} onValueChange={(value) => onPeriodChange(value as PeriodFilter)}>
+      <Select
+        value={filters.period}
+        onValueChange={(value) => onPeriodChange(value as PeriodFilter)}
+      >
         <SelectTrigger appearance="button" size="sm" aria-label="Period">
           <SelectValue />
         </SelectTrigger>
@@ -41,23 +47,7 @@ export function ActivityToolbarActions({ period, onPeriodChange }: ActivityToolb
           ))}
         </SelectContent>
       </Select>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          {/* Focusable, so keyboard users reach the reason too; the tooltip describes it while open. */}
-          <span
-            role="button"
-            tabIndex={0}
-            aria-disabled="true"
-            aria-label="Export"
-            className="focus-visible:ring-ring/55 focus-visible:ring-focus rounded-lg outline-none"
-          >
-            <Button variant="outline" size="sm" disabled tabIndex={-1} aria-hidden="true">
-              Export
-            </Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{EXPORT_REASON}</TooltipContent>
-      </Tooltip>
+      <ExportButton filters={filters} apiFilter={apiFilter} />
     </>
   );
 }

@@ -326,3 +326,26 @@ test("Activity: tabs move with arrow keys and the filter lands in the address", 
   await expect(page).toHaveURL(/who=people/);
   await expect.poll(() => focused(page)).toMatch(/^tab:People/);
 });
+
+test("Activity Export by keyboard: reachable after Period, visible focus, Enter downloads", async ({
+  page,
+}) => {
+  await open(page, "/activity?scenario=monday-morning&period=month");
+  await expect(page.getByRole("region", { name: "Activity log" })).toBeVisible();
+  await tabTo(page, /^button:Export/, 40);
+  expect(await focusIsVisible(page)).toBe(true);
+  const downloading = page.waitForEvent("download");
+  await page.keyboard.press("Enter");
+  await downloading;
+  await expect.poll(() => focused(page)).toMatch(/^button:Export/);
+});
+
+test("Activity Export when the view is empty: still a Tab stop, the reason shows on focus", async ({
+  page,
+}) => {
+  await open(page, "/activity?scenario=monday-morning&who=system&period=month");
+  await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
+  await tabTo(page, /Export/, 40);
+  expect(await focusIsVisible(page)).toBe(true);
+  await expect(page.getByRole("tooltip")).toHaveText("Nothing to export for this view.");
+});

@@ -35,6 +35,8 @@ export function ActivityContent() {
   const filters = filtersFromParams(searchParams);
   // Whole days: the filter stays the same all day, so the log is not fetched again each second.
   const today = Math.floor(useNow() / DAY) * DAY;
+  // The view as the API reads it, shared by the log and Export so both show the same rows.
+  const view = apiFilter(filters, today);
 
   const go = (next: ActivityFilters) =>
     router.push(filtersHref(new URLSearchParams(searchParams.toString()), next), {
@@ -66,7 +68,8 @@ export function ActivityContent() {
           </TabsList>
           <span className="min-w-0 flex-1" />
           <ActivityToolbarActions
-            period={filters.period}
+            filters={filters}
+            apiFilter={view}
             onPeriodChange={(period) => go({ ...filters, period })}
           />
         </div>
@@ -76,7 +79,7 @@ export function ActivityContent() {
               {value === filters.who ? (
                 <ActivityTimeline
                   filters={filters}
-                  apiFilter={apiFilter(filters, today)}
+                  apiFilter={view}
                   now={today}
                   onClearFilters={() => go(DEFAULT_FILTERS)}
                 />

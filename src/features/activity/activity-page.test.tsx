@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ApiError, type ActivityEvent } from "@/api";
 import { createTestApi } from "@/api/mock/testing";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -22,6 +23,9 @@ function ActivityContent() {
  * state with "Clear filters", and the This month card.
  */
 const navigation = vi.hoisted(() => ({ search: "", push: vi.fn() }));
+const toasts = vi.hoisted(() => ({ show: vi.fn(), error: vi.fn() }));
+vi.mock("@/components/guardian/toast/toast", () => ({ showToast: toasts.show }));
+vi.mock("@/components/ui/sonner", () => ({ toast: { error: toasts.error } }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(navigation.search),
   usePathname: () => "/activity",
@@ -31,6 +35,8 @@ vi.mock("next/navigation", () => ({
 beforeEach(() => {
   navigation.search = "";
   navigation.push.mockClear();
+  toasts.show.mockClear();
+  toasts.error.mockClear();
 });
 
 describe("Activity (05.1)", () => {
@@ -96,12 +102,6 @@ describe("Activity (05.1)", () => {
     await waitFor(() => expect(within(log).getAllByRole("listitem")).toHaveLength(47));
     expect(within(log).queryByRole("button", { name: "Load older" })).not.toBeInTheDocument();
   });
-
-  it("keeps Export switched off and says why", async () => {
-    renderWithData(<ActivityContent />);
-    await screen.findByRole("region", { name: "Activity log" });
-    expect(screen.getByRole("button", { name: "Export" })).toHaveAttribute("aria-disabled", "true");
-  });
 });
 
 describe("Activity · No results (05.2)", () => {
@@ -122,5 +122,145 @@ describe("Activity · No results (05.2)", () => {
       await screen.findByRole("heading", { name: "Couldn’t load the activity log" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Couldn’t load this month" })).toBeInTheDocument();
+  });
+});
+
+describe("Activity · Export (decision 79)", () => {
+  /** What the browser was handed to save: the file's name and its text. */
+  const downloads: { name: string; blob: Blob }[] = [];
+  let lastUrl = "";
+
+  beforeEach(() => {
+    downloads.length = 0;
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      lastUrl = `blob:test/${downloads.length}`;
+      downloads.push({ name: "", blob });
+      return lastUrl;
+    });
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      const download = downloads.at(-1);
+      if (download && this.href === lastUrl) download.name = this.download;
+    });
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Reads a Blob's text (jsdom's Blob may lack `text()`). */
+  const blobText = (blob: Blob) =>
+    new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(blob);
+    });
+
+  it("downloads every row of the view, not only the loaded page, and reports the count", async () => {
+    const user = userEvent.setup();
+    const test = createTestApi();
+    for (let index = 0; index < 30; index += 1) {
+      await test.api.updateAutonomy("notify", index % 2 ? "automatic" : "ask-first");
+    }
+    navigation.search = "period=month";
+    renderWithData(<ActivityContent />, "monday-morning", test);
+    const log = await screen.findByRole("region", { name: "Activity log" });
+    expect(within(log).getAllByRole("listitem")).toHaveLength(20);
+
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(toasts.show).toHaveBeenCalled());
+    expect(toasts.show.mock.calls[0]?.[0]).toEqual({
+      title: "Exported 47 activity rows",
+      detail: "cost-guardian-activity-all-this-month.csv",
+    });
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0]?.name).toBe("cost-guardian-activity-all-this-month.csv");
+    const text = await blobText(downloads[0]!.blob);
+    const lines = text.replace(/^\uFEFF/, "").split("\r\n");
+    expect(lines[0]).toBe("Date,Time,Actor,Event,Message,Detail,Amount,Link");
+    expect(lines.filter(Boolean)).toHaveLength(48);
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith(lastUrl));
+    expect(toasts.error).not.toHaveBeenCalled();
+  });
+
+  it("says 1 row in the singular", async () => {
+    const user = userEvent.setup();
+    const test = createTestApi();
+    const [only] = await test.api.getActivity({ limit: 1 });
+    // The log and the export both see a view of exactly one row.
+    vi.spyOn(test.api, "getActivity").mockResolvedValue([only as ActivityEvent]);
+    renderWithData(<ActivityContent />, "monday-morning", test);
+    await screen.findByRole("region", { name: "Activity log" });
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(toasts.show).toHaveBeenCalled());
+    expect(toasts.show.mock.calls[0]?.[0].title).toBe("Exported 1 activity row");
+  });
+
+  it("shows the kit's loading state while the rows are gathered", async () => {
+    const user = userEvent.setup();
+    const test = createTestApi();
+    const read = test.api.getActivity.bind(test.api);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    vi.spyOn(test.api, "getActivity").mockImplementation(async (filter) => {
+      if (filter?.limit === 500) await gate;
+      return read(filter);
+    });
+    renderWithData(<ActivityContent />, "monday-morning", test);
+    await screen.findByRole("region", { name: "Activity log" });
+    const button = screen.getByRole("button", { name: "Export" });
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAttribute("aria-disabled");
+
+    await user.click(button);
+    // Busy and off for presses, but still focusable: focus stays on Export.
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("Preparing the export");
+    // A second press while busy does nothing.
+    await user.keyboard("{Enter}");
+
+    release();
+    await waitFor(() => expect(button).not.toHaveAttribute("aria-busy"));
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button).toHaveFocus();
+    await waitFor(() => expect(toasts.show).toHaveBeenCalledTimes(1));
+    expect(downloads).toHaveLength(1);
+  });
+
+  it("is switched off with its reason when the view has no rows", async () => {
+    const user = userEvent.setup();
+    navigation.search = "scenario=all-clear&who=system&period=today";
+    renderWithData(<ActivityContent />, "all-clear");
+    await screen.findByRole("heading", { name: "No activity from the system today" });
+    const button = screen.getByRole("button", { name: "Export" });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    await user.tab();
+    while (document.activeElement !== button) await user.tab();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Nothing to export for this view.",
+    );
+    await user.click(button);
+    expect(downloads).toHaveLength(0);
+  });
+
+  it("shows the API's message in an error toast and downloads nothing when reading fails", async () => {
+    const user = userEvent.setup();
+    const test = createTestApi();
+    const read = test.api.getActivity.bind(test.api);
+    vi.spyOn(test.api, "getActivity").mockImplementation(async (filter) => {
+      if (filter?.limit === 500) throw new ApiError("network");
+      return read(filter);
+    });
+    renderWithData(<ActivityContent />, "monday-morning", test);
+    await screen.findByRole("region", { name: "Activity log" });
+    await user.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(toasts.error).toHaveBeenCalled());
+    expect(toasts.error).toHaveBeenCalledWith("Couldn’t export the activity", {
+      description: "Couldn’t reach Embercore. Check your connection and try again.",
+    });
+    expect(downloads).toHaveLength(0);
+    expect(toasts.show).not.toHaveBeenCalled();
   });
 });

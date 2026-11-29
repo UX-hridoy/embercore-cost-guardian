@@ -377,6 +377,26 @@ export const STATES: ScreenState[] = [
     },
   },
   {
+    name: "activity export disabled, reason shown on focus (decision 79)",
+    setup: async (page) => {
+      await open(page, "/activity?scenario=monday-morning&who=system&period=month");
+      await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
+      await page.getByRole("button", { name: "Export" }).focus();
+      await expect(page.getByRole("tooltip")).toBeVisible();
+      await page.clock.runFor(500);
+    },
+  },
+  {
+    name: "activity export done, toast (decision 79)",
+    setup: async (page) => {
+      await open(page, "/activity?scenario=monday-morning&period=month");
+      await expect(page.getByRole("region", { name: "Activity log" })).toBeVisible();
+      await page.getByRole("button", { name: "Export" }).click();
+      await expect(page.getByRole("region", { name: /Notifications/ })).toContainText("Exported");
+      await page.clock.runFor(500);
+    },
+  },
+  {
     name: "notifications popover (06.1)",
     setup: async (page) => {
       await dashboard(page, "monday-morning");

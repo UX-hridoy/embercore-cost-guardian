@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { LoaderCircle } from "lucide-react";
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,9 @@ import { cn } from "@/lib/utils";
  * States:
  * - hover: the fill darkens slightly (a 10% or 20% overlay of the page color)
  * - focus: a 3px ring; filled buttons drop their glow and keep the inner rim
- * - disabled and loading: half opacity, not clickable
+ * - disabled and loading: half opacity, not clickable. A disabled button
+ *   is natively `disabled`; a loading one only says so with `aria-disabled`,
+ *   so it keeps keyboard focus while the work runs (see `Button`).
  */
 const buttonVariants = cva(
   [
@@ -21,6 +23,7 @@ const buttonVariants = cva(
     "transition-[background-color,border-color,box-shadow,color] outline-none",
     "focus-visible:ring-ring/55 focus-visible:ring-focus",
     "disabled:pointer-events-none disabled:opacity-50",
+    "aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
@@ -82,9 +85,10 @@ const buttonVariants = cva(
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /**
-     * Shows a spinner before the label and blocks clicks while work is in
-     * progress. The label should say what is happening, for example
-     * "Stopping".
+     * Shows a spinner before the label and ignores presses while work is in
+     * progress. The button keeps keyboard focus (it is `aria-disabled`, not
+     * natively `disabled`). The label should say what is happening, for
+     * example "Stopping".
      */
     loading?: boolean;
     /**
@@ -101,6 +105,8 @@ function Button({
   loading = false,
   asChild = false,
   disabled,
+  onClick,
+  "aria-disabled": ariaDisabled,
   children,
   ...props
 }: ButtonProps) {
@@ -113,11 +119,31 @@ function Button({
         data-variant={variant}
         data-size={size}
         className={classes}
+        onClick={onClick}
+        aria-disabled={ariaDisabled}
         {...props}
       >
         {children}
       </Slot.Root>
     );
+  }
+
+  /*
+   * A loading button is not natively `disabled`: the browser drops focus
+   * from a button the moment it turns `disabled`, so a keyboard user who
+   * pressed it would land back at the top of the page (WCAG 2.4.3). It
+   * stays focusable, says it is off and busy, and ignores presses. Enter,
+   * Space and a form's implicit submit all arrive as a click, so cancelling
+   * the click blocks every one of them, form submission included.
+   */
+  const blocked = loading && !disabled;
+
+  function handleClick(event: MouseEvent<HTMLButtonElement>) {
+    if (blocked) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
   }
 
   return (
@@ -127,8 +153,10 @@ function Button({
       data-size={size}
       data-loading={loading ? "" : undefined}
       aria-busy={loading || undefined}
-      disabled={disabled || loading}
+      aria-disabled={blocked || ariaDisabled}
+      disabled={disabled}
       className={classes}
+      onClick={handleClick}
       {...props}
     >
       {loading ? (

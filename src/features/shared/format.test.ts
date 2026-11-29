@@ -4,6 +4,7 @@ import {
   formatRoundedMoney,
   formatAroundMoney,
   formatClock,
+  formatIsoDate,
   formatCountdown,
   formatDay,
   formatDayTime,
@@ -273,5 +274,13 @@ describe("formats added for the Activity page (05.1)", () => {
     expect(formatRoundedMoney(1240)).toBe("$1,240");
     expect(formatRoundedMoney(-0.2)).toBe("$0");
     expect(formatRoundedMoney(Number.POSITIVE_INFINITY)).toBe("—");
+  });
+});
+
+describe("formatIsoDate", () => {
+  it("writes the UTC calendar date, year first", () => {
+    expect(formatIsoDate("2025-11-24T07:40:00.000Z")).toBe("2025-11-24");
+    expect(formatIsoDate(Date.UTC(2025, 10, 30, 23, 59))).toBe("2025-11-30");
+    expect(formatIsoDate("not a date")).toBe(NO_VALUE);
   });
 });

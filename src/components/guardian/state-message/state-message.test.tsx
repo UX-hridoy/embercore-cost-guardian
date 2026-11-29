@@ -126,7 +126,7 @@ describe("StateMessage", () => {
     );
 
     const button = screen.getByRole("button", { name: "Trying again" });
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
 
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();

@@ -243,7 +243,7 @@ describe("ConfirmDialog", () => {
       render(<LoadingHarness onOpenChange={() => undefined} />);
 
       const confirm = screen.getByRole("button", { name: "Stopping" });
-      expect(confirm).toBeDisabled();
+      expect(confirm).toHaveAttribute("aria-disabled", "true");
       expect(confirm).toHaveAttribute("aria-busy", "true");
       expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
     });

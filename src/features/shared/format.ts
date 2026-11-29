@@ -121,6 +121,15 @@ export function formatClock(moment: Moment): string {
   return readable(time) ? clock.format(time) : NO_VALUE;
 }
 
+/**
+ * A calendar date for machines and spreadsheets, UTC: "2025-11-24". Used
+ * where the text is read by software (the Activity CSV), not by people.
+ */
+export function formatIsoDate(moment: Moment): string {
+  const time = toTime(moment);
+  return readable(time) ? new Date(time).toISOString().slice(0, 10) : NO_VALUE;
+}
+
 /** A day: "Mon 24 Nov". */
 export function formatDay(moment: Moment): string {
   const time = toTime(moment);

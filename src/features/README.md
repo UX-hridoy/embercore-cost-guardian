@@ -91,6 +91,14 @@ Read top to bottom:
   infinite query: 20 rows a page, "Load older" asks for the rows after the last one shown), grouped by
   day; the empty state (05.2) with Clear filters; loading and error.
 - `parts/summary-card.tsx` and `weekly-bars.tsx`: the This month card from `getActivitySummary()`.
+- `parts/export-button.tsx`: Export (decision 79). Switched off with "Nothing to export for this
+  view." when the log is empty; otherwise one click downloads the current view as CSV, with the kit
+  Button's loading state while rows are gathered and a toast with the row count (or the API's
+  message in an error toast, with nothing downloaded).
+- `export/`: `activity-csv.ts` (pure: columns, RFC 4180 quoting, CRLF, the UTF-8 byte-order mark,
+  formula safety with a leading `'`, the file name per filter), `collect-activity.ts` (reads every
+  row of the view through `getActivity`, 500 at a time with `before`), `download-file.ts` (a `Blob`
+  on a temporary `<a download>`, released afterwards), `use-activity-export.ts` (ties them together).
 - `model/`: `filters.ts` (address and API filter), `log-view.ts` (days, rows, initials, empty
   wording), `summary-view.ts`.
 
@@ -178,6 +186,9 @@ Add `?scenario=<id>` to any address; the ids are listed in `src/api/README.md`.
 | Activity (05.1)                        | `http://localhost:3000/activity?scenario=monday-morning` (approve the hero first for 08:11–08:14) |
 | Activity · No results (05.2)           | `http://localhost:3000/activity?scenario=monday-morning&who=system&period=today`                  |
 | Activity, Load older                   | `/activity?scenario=monday-morning&period=month`, after more than 20 rows exist                   |
+| Activity, Export                       | `/activity?scenario=monday-morning&period=month`, Export: downloads, toast "Exported 17 …"        |
+| Activity, Export off (nothing to show) | `/activity?scenario=monday-morning&who=system&period=month`: hover or focus Export for the reason |
+| Activity, Export fails                 | `/activity?scenario=load-error`, then Export: error toast, nothing downloaded                     |
 | Notifications (06.1)                   | the bell beside Review findings                                                                   |
 
 `/` redirects to `/cost-guardian` in `next.config.ts`, keeping the query: `/?scenario=budget-day` works. While developing, the flask button (bottom

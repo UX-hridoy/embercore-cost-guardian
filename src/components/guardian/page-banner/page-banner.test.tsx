@@ -122,7 +122,7 @@ describe("PageBanner", () => {
     render(<PageBanner {...stale} action={{ label: "Refreshing", onClick, loading: true }} />);
 
     const button = screen.getByRole("button", { name: "Refreshing" });
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveAttribute("aria-busy", "true");
 
     await user.click(button);

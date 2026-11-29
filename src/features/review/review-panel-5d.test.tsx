@@ -58,12 +58,26 @@ describe("Failure states (02.14 to 02.19)", () => {
     expect(within(panel).getByRole("alert")).toHaveTextContent(/SNAP-409/);
     expect(toasts.show).not.toHaveBeenCalled();
 
-    const retry = vi.spyOn(test.api, "retryAction");
-    await user.click(within(panel).getByRole("button", { name: "Retry snapshot" }));
+    // Hold the retry, so the button can be seen busy before the footer changes.
+    const send = test.api.retryAction.bind(test.api);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const retry = vi.spyOn(test.api, "retryAction").mockImplementation(async (...args) => {
+      await gate;
+      return send(...args);
+    });
+    const retryButton = within(panel).getByRole("button", { name: "Retry snapshot" });
+    await user.click(retryButton);
     expect(retry).toHaveBeenCalledWith("act_55", undefined);
+    // While busy, the pressed button keeps focus.
+    await waitFor(() => expect(retryButton).toHaveAttribute("aria-busy", "true"));
+    expect(retryButton).toHaveAttribute("aria-disabled", "true");
+    expect(retryButton).toHaveFocus();
+    release();
     expect(
       await within(panel).findByRole("heading", { name: "Stopping 3 idle H100s" }),
     ).toBeInTheDocument();
+    // The footer changed: focus moves to its first working button.
     await waitFor(() =>
       expect(within(panel).getByRole("button", { name: "Close panel" })).toHaveFocus(),
     );

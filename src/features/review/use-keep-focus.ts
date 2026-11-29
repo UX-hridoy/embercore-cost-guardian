@@ -3,6 +3,13 @@
 import { useEffect, type RefObject } from "react";
 
 /**
+ * A footer control that works: a button neither switched off nor busy (a
+ * loading kit Button is `aria-disabled`, not `disabled`, so it keeps focus
+ * while it works but is never a place to move focus to), or a link.
+ */
+const WORKING = 'button:not(:disabled):not([aria-disabled="true"]), a[href]';
+
+/**
  * Moves focus to the footer's first button that works, without scrolling.
  *
  * The panel (the kit Sheet) is a fixed box that hides its overflow, but a
@@ -13,9 +20,7 @@ import { useEffect, type RefObject } from "react";
  * panel is put back at the top in case anything else scrolled it.
  */
 export function focusFirstWorking(footer: HTMLElement | null): void {
-  footer
-    ?.querySelector<HTMLElement>("button:not(:disabled), a[href]")
-    ?.focus({ preventScroll: true });
+  footer?.querySelector<HTMLElement>(WORKING)?.focus({ preventScroll: true });
   resetPanelScroll(footer);
 }
 
@@ -25,7 +30,12 @@ export function resetPanelScroll(element: Element | null): void {
   if (panel && panel.scrollTop !== 0) panel.scrollTop = 0;
 }
 
-/** True when keyboard focus has been dropped: onto the page, the panel itself, or a button turned off. */
+/**
+ * True when keyboard focus has been dropped: onto the page, the panel
+ * itself, or a button switched off. A focused busy button (`aria-disabled`
+ * while loading) is not lost: focus stays on what the person pressed until
+ * that button is replaced or switched off.
+ */
 function focusLost(footer: HTMLElement): boolean {
   const active = document.activeElement;
   if (!active || active === document.body || active.getAttribute("role") === "dialog") return true;
@@ -35,8 +45,9 @@ function focusLost(footer: HTMLElement): boolean {
 /**
  * Keeps focus on a working button when the panel changes state under it.
  * The footer's buttons change with the state (a stop ends, a re-check
- * calls it off, a pressed button turns busy); when the focused button is
- * replaced or turned off, the browser drops focus onto the page. Then
+ * calls it off); when the focused button is replaced or turned off, the
+ * browser drops focus onto the page. A pressed button that turns busy
+ * keeps focus. Then
  * focus moves to the footer's first button that works, so a keyboard user
  * is never left on nothing.
  *
@@ -71,7 +82,7 @@ export function useKeepFocus(footerRef: RefObject<HTMLElement | null>, phase: st
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["disabled"],
+      attributeFilter: ["disabled", "aria-disabled"],
     });
     return () => {
       observer.disconnect();

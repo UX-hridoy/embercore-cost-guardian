@@ -74,10 +74,12 @@ test("a Done row links to its closed finding", async ({ page }) => {
   await expect(panel(page)).toContainText("sweep-runner-1");
 });
 
-test("Export stays off with its reason", async ({ page }) => {
+test("Export is on when the view has rows (decision 79 replaces decision 76's 'off')", async ({
+  page,
+}) => {
   await open(page, "/activity?scenario=monday-morning");
-  const exportButton = page.getByRole("button", { name: "Export" });
-  await expect(exportButton).toBeDisabled();
+  await expect(log(page).getByRole("listitem").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export" })).toBeEnabled();
 });
 
 test.describe("notifications popover", () => {

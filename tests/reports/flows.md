@@ -140,3 +140,54 @@ with `NEXT_PUBLIC_DEMO_TOOLS=true`, because `?scenario=` works only with the dem
 restarted after an undo. It is covered by `src/features/dashboard/model/states.test.ts`, which
 passed in the final `npm run check` (1,451 of 1,451). Line 111, which I cited, is the fallback
 after that branch. I did not re-run the undo flow in the browser for this correction.
+
+## Activity export, 2026-11-29
+
+Checks the new CSV export on Activity (decision 79, `design/tasks/activity-export.md`; built in
+`src/features/activity/export/`, uncommitted). New files: `e2e/activity-export.spec.ts` (5
+tests) and `tests/agent-rules/activity-export.test.ts` (7 tests, Vitest). Also added: two
+`/activity` export states to the axe and contrast runs (`tests/a11y/states.ts`) and two keyboard
+tests (`tests/a11y/keyboard.spec.ts`).
+
+I replaced the old test "Export stays off with its reason" in `e2e/activity.spec.ts` with
+"Export is on when the view has rows". Decision 79 supersedes the "off" in decision 76, so this
+follows the new spec; it does not weaken anything.
+
+The download is caught with Playwright's download event and read as raw bytes.
+
+| Check                                                                                                                                                                                                                               | Result                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `monday-morning`, This month, All: file name `cost-guardian-activity-all-this-month.csv`                                                                                                                                            | Pass                                           |
+| Starts with the UTF-8 byte-order mark (EF BB BF)                                                                                                                                                                                    | Pass                                           |
+| CRLF line endings only (no bare LF or CR), file ends with CRLF                                                                                                                                                                      | Pass                                           |
+| Header exactly `Date,Time,Actor,Event,Message,Detail,Amount,Link`; every row has 8 fields                                                                                                                                           | Pass                                           |
+| Row count equals the rows the page lists after loading all older rows, and the toast "Exported N activity rows"                                                                                                                     | Pass                                           |
+| A field with a comma is quoted (the forecast row's "$7,962 of $10,000")                                                                                                                                                             | Pass                                           |
+| Every Link is an absolute `…/cost-guardian?finding=…` address; Date is YYYY-MM-DD, Time is HH:MM                                                                                                                                    | Pass                                           |
+| People, This month: `cost-guardian-activity-people-this-month.csv`, every Actor is an email                                                                                                                                         | Pass                                           |
+| System, This month (empty): Export is off, clicking downloads nothing, "Nothing to export for this view." shows on keyboard focus and on hover                                                                                      | Pass                                           |
+| `load-error`: Export shows "Couldn’t export the activity" and downloads nothing                                                                                                                                                     | Pass                                           |
+| Formula safety through the API layer: messages starting with `=`, `@`, `+` or ASCII `-`, and a detail starting with `=`, come out prefixed with `'`; the typographic minus "−" in amounts is left alone; ordinary text is unchanged | Pass (7 of 7)                                  |
+| axe on the empty-view tooltip state and the export-done toast state                                                                                                                                                                 | Pass                                           |
+| Export by keyboard: reachable with Tab after Period, visible focus, Enter downloads                                                                                                                                                 | Download works; **focus is lost** (finding X1) |
+
+### X1. After exporting with the keyboard, focus falls to the page — **should fix**
+
+- **What.** Press Enter on Export. While rows are gathered, the button shows its loading state,
+  which disables it, so the browser drops focus to the page body. When the export finishes,
+  focus does not come back. The next Tab starts again from the top of the page.
+- **Why it matters.** WCAG 2.4.3, the same kind of problem as A2 (Save on Guardrails, now
+  fixed). A keyboard user loses their place after the page's main action.
+- **Where.** `src/components/ui/button.tsx:130` sets `disabled={disabled || loading}`, and
+  `src/features/activity/parts/export-button.tsx` uses `loading` on the focused button.
+- **Reproduce.** `npx playwright test e2e/activity-export.spec.ts -g "by keyboard"` and
+  `npx playwright test tests/a11y/keyboard.spec.ts -g "Activity Export by keyboard"`. Both tests
+  stay failing until it is fixed.
+- **Suggested fix.** Either keep a loading button focusable (`aria-disabled` plus ignoring
+  clicks, instead of `disabled`) in the kit, which fixes every loading button at once, or move
+  focus back to Export when the export ends.
+
+### Results
+
+- Full `npm run test:e2e`: 257 tests, 255 passed, 2 failed (both are X1).
+- `npm run check`: passes; 1,477 of 1,477 unit tests and 370 of 370 story tests.

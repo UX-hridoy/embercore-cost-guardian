@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Plus } from "lucide-react";
+import { useState, type FormEvent } from "react";
 
 import { Button } from "./button";
 import { Icon } from "./icon";
@@ -57,10 +58,21 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("while loading, is busy, cannot be pressed and shows a spinner", async () => {
+  it("while loading, is busy, says it is off and shows a spinner", () => {
+    const { container } = render(<Button loading>Stopping</Button>);
+
+    const button = screen.getByRole("button", { name: "Stopping" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveAttribute("data-loading");
+    expect(button).toBeEnabled();
+    expect(container.querySelector("svg.animate-spin")).toBeInTheDocument();
+  });
+
+  it("ignores clicks, Enter and Space while loading", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    const { container } = render(
+    render(
       <Button onClick={onClick} loading>
         Stopping
       </Button>,
@@ -68,11 +80,76 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Stopping" });
     await user.click(button);
+    button.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
 
-    expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
-    expect(container.querySelector("svg.animate-spin")).toBeInTheDocument();
+  });
+
+  it("keeps focus when it turns busy after a keyboard press, and ignores a second press", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    function Harness() {
+      const [loading, setLoading] = useState(false);
+      return (
+        <Button
+          loading={loading}
+          onClick={() => {
+            onClick();
+            setLoading(true);
+          }}
+        >
+          Export
+        </Button>
+      );
+    }
+    render(<Harness />);
+
+    await user.tab();
+    const button = screen.getByRole("button", { name: "Export" });
+    expect(button).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not submit its form while loading", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" loading>
+          Saving
+        </Button>
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Saving" }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("stays natively disabled when disabled, even while loading", () => {
+    render(
+      <>
+        <Button disabled>Review</Button>
+        <Button disabled loading>
+          Stopping
+        </Button>
+      </>,
+    );
+
+    for (const name of ["Review", "Stopping"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toBeDisabled();
+      expect(button).not.toHaveAttribute("aria-disabled");
+    }
   });
 
   it("hides a decorative icon from screen readers", () => {
