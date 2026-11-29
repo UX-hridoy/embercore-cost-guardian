@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { ActivityItem, ActivityList } from "./activity-item";
 
@@ -54,6 +55,32 @@ describe("ActivityList", () => {
         .getAllByRole("listitem")
         .map((item) => slot(item, "activity-time").textContent),
     ).toEqual(["08:15", "08:14"]);
+  });
+});
+
+describe("ActivityList bleed", () => {
+  it("sets the bleed to nothing by default", () => {
+    render(<ActivityList />);
+
+    expect(screen.getByRole("list").style.getPropertyValue("--activity-row-bleed")).toBe(
+      "calc(var(--spacing) * 0)",
+    );
+  });
+
+  it("sets the bleed from the spacing scale", () => {
+    render(<ActivityList bleed={6} />);
+
+    expect(screen.getByRole("list").style.getPropertyValue("--activity-row-bleed")).toBe(
+      "calc(var(--spacing) * 6)",
+    );
+  });
+
+  it("keeps other inline styles it is given", () => {
+    render(<ActivityList bleed={4} style={{ maxHeight: "10rem" }} />);
+
+    const list = screen.getByRole("list");
+    expect(list.style.maxHeight).toBe("10rem");
+    expect(list.style.getPropertyValue("--activity-row-bleed")).toBe("calc(var(--spacing) * 4)");
   });
 });
 
@@ -147,5 +174,117 @@ describe("ActivityItem", () => {
     const item = renderItem({ className: "mt-2" });
 
     expect(item).toHaveClass("mt-2");
+  });
+});
+
+describe("ActivityItem with href", () => {
+  function renderLinkedDay() {
+    render(
+      <ActivityList>
+        <ActivityItem
+          actor="guardian"
+          time="08:14"
+          dateTime="2026-11-24T08:14:00Z"
+          message="Stopped 3 H100s in training-cluster-2"
+          meta="GPUs held for undo until 08:25"
+          amount="−$8.97/hr"
+          href="/cost-guardian?finding=f-1"
+        />
+        <ActivityItem
+          actor="person"
+          initials="SM"
+          time="08:11"
+          dateTime="2026-11-24T08:11:00Z"
+          message="Sam approved: snapshot & stop"
+          href="/cost-guardian?finding=f-2"
+        />
+      </ActivityList>,
+    );
+    const items = screen.getAllByRole("listitem");
+    const first = items[0];
+    if (!first) throw new Error("The list has no entries");
+    return { items, first };
+  }
+
+  it("turns the message into a link named by who acted and what happened", () => {
+    renderLinkedDay();
+
+    const link = screen.getByRole("link", {
+      name: "Guardian: Stopped 3 H100s in training-cluster-2",
+    });
+    expect(link).toHaveAttribute("href", "/cost-guardian?finding=f-1");
+    expect(link).toHaveAttribute("data-slot", "activity-link");
+    expect(screen.getByRole("link", { name: "Sam approved: snapshot & stop" })).toHaveAttribute(
+      "href",
+      "/cost-guardian?finding=f-2",
+    );
+  });
+
+  it("stretches the link's click area over the entry, reaching out by the bleed", () => {
+    const { first: item } = renderLinkedDay();
+
+    expect(item).toHaveClass("relative", "isolate");
+    expect(within(item).getByRole("link")).toHaveClass(
+      "after:absolute",
+      "after:inset-y-0",
+      "after:-inset-x-(--activity-row-bleed)",
+    );
+  });
+
+  it("draws the hover fill and focus ring behind the text, on the same bleed", () => {
+    const { first: item } = renderLinkedDay();
+
+    expect(within(item).getByRole("link")).toHaveClass(
+      "before:absolute",
+      "before:-inset-x-(--activity-row-bleed)",
+      "before:-z-1",
+      "group-hover/activity:before:bg-muted",
+      "focus-visible:before:bg-muted",
+      "focus-visible:before:inset-ring-2",
+      "focus-visible:before:inset-ring-ring",
+    );
+  });
+
+  it("keeps the time, the second line and the amount as plain text outside the link", () => {
+    const { first: item } = renderLinkedDay();
+    const link = within(item).getByRole("link");
+
+    for (const name of ["activity-time", "activity-meta", "activity-amount"]) {
+      expect(link).not.toContainElement(slot(item, name));
+    }
+    expect(slot(item, "activity-amount")).toHaveTextContent("−$8.97/hr");
+  });
+
+  it("has one Tab stop per entry, in list order", async () => {
+    const user = userEvent.setup();
+    renderLinkedDay();
+    const [first, second] = screen.getAllByRole("link");
+
+    await user.tab();
+    expect(first).toHaveFocus();
+    await user.tab();
+    expect(second).toHaveFocus();
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it("puts no interactive element inside another", () => {
+    const { items } = renderLinkedDay();
+
+    for (const item of items) {
+      const interactive = item.querySelectorAll("a, button, input, select, textarea, [tabindex]");
+      expect(interactive).toHaveLength(1);
+      expect(
+        interactive[0]?.querySelector("a, button, input, select, textarea, [tabindex]"),
+      ).toBeNull();
+    }
+  });
+
+  it("renders no link and no hover look without href", () => {
+    const item = renderItem();
+
+    expect(within(item).queryByRole("link")).not.toBeInTheDocument();
+    expect(item).not.toHaveClass("relative");
+    expect(item).not.toHaveClass("isolate");
   });
 });

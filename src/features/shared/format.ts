@@ -384,3 +384,36 @@ export function formatDayName(moment: Moment, now: Moment, style: DayNameStyle =
   if (days < 0 || days > 6) return formatDate(time);
   return (style === "long" ? weekdayLong : weekdayShort).format(time);
 }
+
+/**
+ * Money rounded to whole dollars, for a small label where cents would
+ * crowd: "$460", "$1,240". Not for a total someone reconciles; use
+ * `formatMoney` there.
+ */
+export function formatRoundedMoney(amount: number): string {
+  if (!Number.isFinite(amount)) return NO_VALUE;
+  const dollars = Math.round(amount);
+  return usdWhole.format(dollars === 0 ? 0 : dollars);
+}
+
+/** What an activity row's money did (contract section 6). */
+export type ActivityAmountEffect = "saves" | "costs" | "wasted";
+
+/**
+ * The money column of an activity row (screen 05.1): billing that stopped
+ * is a saving with a minus sign ("−$8.97/hr"), a new cost is plain
+ * ("$0.40/day"), and waste says so ("$17.94 wasted"). The minus is the
+ * true minus sign (U+2212), which lines up with the figures.
+ */
+export function formatActivityAmount(
+  amount: number,
+  per: "hour" | "day" | null,
+  effect: ActivityAmountEffect,
+): string {
+  const unit = per === "hour" ? "hr" : per === "day" ? "day" : null;
+  const money = unit ? formatRate(amount, unit) : formatMoney(amount);
+  if (money === NO_VALUE) return NO_VALUE;
+  if (effect === "saves") return `−${money}`;
+  if (effect === "wasted") return `${money} wasted`;
+  return money;
+}

@@ -101,6 +101,36 @@ describe("the schemas reject broken data", () => {
     expect(insightSchema.safeParse({ ...insight, limitedSignals: true }).success).toBe(false);
   });
 
+  it("rejects stoppedOutside on a finding that was not stopped by someone else", () => {
+    const stopped = {
+      by: "priya@acme.ai",
+      at: "2025-11-24T08:07:00Z",
+      via: "instances-page",
+      withSnapshot: true,
+    };
+    expect(insightSchema.safeParse({ ...insight, stoppedOutside: stopped }).success).toBe(false);
+    const closed = {
+      ...insight,
+      status: "resolved",
+      resolvedReason: "stopped-by-other",
+      proposedActionId: null,
+      closedAt: "2025-11-24T08:11:00Z",
+      stoppedOutside: stopped,
+    };
+    expect(insightSchema.safeParse(closed).success).toBe(true);
+    expect(
+      insightSchema.safeParse({ ...closed, stoppedOutside: { ...stopped, via: "phone" } }).success,
+    ).toBe(false);
+  });
+
+  it("rejects protectedBy on a machine that is not protected", () => {
+    const [machine] = instanceListSchema.parse(read(state, { method: "GET", path: "/instances" }));
+    expect(machine?.protected).toBe(false);
+    expect(instanceListSchema.safeParse([{ ...machine, protectedBy: "sam@acme.ai" }]).success).toBe(
+      false,
+    );
+  });
+
   it("rejects a negative amount and a missing field", () => {
     expect(budgetSchema.safeParse({ ...budget, spentToDate: -1 }).success).toBe(false);
     const withoutLimit: Partial<typeof budget> = { ...budget };

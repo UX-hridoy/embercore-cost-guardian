@@ -33,6 +33,7 @@ The mock data is a fixed moment: **Monday 24 November 2025, 08:04 UTC.** Novembe
 | pricePerGpuHour | `2.99` | Within the real ranges from research |
 | startedAt | `2025-11-21T18:04:00Z` | |
 | protected | `false` | true = the agent must never touch it |
+| protectedBy | `sam@acme.ai` or null | **New.** Who protected it ("protected by Sam" on Guardrails) |
 | tags | `["fine-tune"]` | |
 
 ## 2. Metrics (one reading per instance, over time)
@@ -204,7 +205,7 @@ Answers to questions the first build raised.
 - **Done findings.** Resolved, dismissed and muted insights are kept and listed under "Done". They may refer to machines that are now stopped; stopped machines appear in `getInstances()` with `status: "stopped"` and cost nothing now.
 
 ## API layer functions (what screens call; mocked for now)
-`getInstances()` · `getInstanceMetrics(id)` · `getResourceReadings(resourceId, { hours, points? })` (New) · `getBudget(scope)` · `getInsights(filter)` · `getInsight(id)` · `approveAction(id)` · `undoAction(id)` · `cancelAction(id)` · `snoozeInsight(id, until)` · `dismissInsight(id, reason)` · `getActivity(filter)` · `updateBudget(...)` · `setProtected(id, bool)` · `updateAutonomy(...)` · `getAction(id)` (New) · `retryAction(id)` (New) · `getGuardianSettings()` (New) · `updateGuardianSettings(...)` (New) · `getGuardianStatus()` (New) · `getActivitySummary()` (New)
+`getInstances()` · `getInstanceMetrics(id)` · `getResourceReadings(resourceId, { hours, points? })` (New) · `getBudget(scope)` · `getInsights(filter)` · `getInsight(id)` · `approveAction(id)` · `undoAction(id)` · `cancelAction(id)` · `snoozeInsight(id, until)` · `dismissInsight(id, reason)` · `getActivity({ actor?: "guardian" | "people" | "system", since?, before? })` (New: `actor` filters by who; `before` pages back by event id, 20 at a time) · `updateBudget(...)` · `setProtected(id, bool)` · `updateAutonomy(...)` · `getAction(id)` (New) · `retryAction(id)` (New) · `getGuardianSettings()` (New) · `updateGuardianSettings(...)` (New) · `getGuardianStatus()` (New) · `getActivitySummary()` (New)
 
 ## Mock data scenarios (so every state can be demoed)
 1. **Monday morning:** as screen 01.1 draws it: 12 running instances in 4 resources; the high-confidence idle cluster (the hero) and the budget warning in "Needs you"; eval-runner low-confidence in "Watching"; 14 findings in "Done"; the budget at 82% with the limit reached around Wednesday afternoon; the protected `prod-inference`. The medium-confidence case (02.9) is its own scenario

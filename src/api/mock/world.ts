@@ -25,6 +25,7 @@ import {
   type Refs,
 } from "./log-rows";
 import { settleReproposals } from "./reproposal";
+import type { StoppedOutside } from "../schemas";
 import type { ActionRecord, InsightRecord, MockState } from "./state";
 import { costSoFarAt, dataFreshness, isWaitingForTrigger, machinesOf, timelineOf } from "./views";
 
@@ -99,6 +100,23 @@ function settleStepRows(
   }
 }
 
+/**
+ * How a teammate stopped the machines before the re-check (B2, screen
+ * 02.15), when that is what happened: who, when, where and whether they
+ * kept a snapshot. null for any other outcome.
+ */
+function stoppedOutsideOf(record: ActionRecord): StoppedOutside | null {
+  const race = record.plan.race;
+  if (race?.kind !== "stopped-by-other" || record.approvedAt === null) return null;
+  const at = record.approvedAt + (record.plan.stepSeconds[0] - race.secondsBeforeRecheck) * 1000;
+  return {
+    by: race.by,
+    at: new Date(at).toISOString(),
+    via: race.via,
+    withSnapshot: race.withSnapshot,
+  };
+}
+
 /** What the end of an attempt does to its finding and the log. */
 function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline["outcome"]): void {
   const insightRecord = state.insights.get(record.action.insightId);
@@ -136,6 +154,7 @@ function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline
       status: "resolved",
       resolvedReason: outcome.reason,
       closedAt: new Date(outcome.at).toISOString(),
+      stoppedOutside: stoppedOutsideOf(record),
     };
   } else {
     insightRecord.insight = {

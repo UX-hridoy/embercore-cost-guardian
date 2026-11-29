@@ -32,4 +32,5 @@ export {
   type ForecastDay,
 } from "./derive";
 export { currentScenario, listScenarios, selectScenario } from "./scenarios";
+export { IDLE_FOR_HOURS_OPTIONS, MUTE_DAYS_OPTIONS, STALE_AFTER_MINUTES_OPTIONS } from "./schemas";
 export type * from "./schemas";

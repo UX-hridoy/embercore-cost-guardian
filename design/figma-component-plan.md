@@ -755,3 +755,7 @@ The owner approved correcting Figma's sample numbers so the screens and the work
 ### Failure and budget panels after the 5d build, 2026-11-29
 - 02.14 subtitle → "It became busy 40 seconds ago. Nothing was changed." and 02.15 subtitle → "Already stopped by Priya 4 minutes ago.", the edge-case plan's exact messages (B1, B2; decision 75).
 - 03.1, 03.2 and 03.3: "Notifies · Priya (priya@acme.ai), when the job is paused" after Untouched; 03.4: "Notified … when the job was paused" (B15, decision 75).
+
+### Activity alignment after the 5e build, 2026-11-29
+- 05.2 could not be reached as drawn (People · Today is never empty: Maya's 07:40 dismissal). Its active tab is now System, the title "No activity from the system today", the line "Snapshots, restarts and billing changes will be listed here."
+- 05.2's This month card corrected to the data before the hero is stopped: 5 actions · 3 approved, 2 automatic; stopped 5; paused 0 (05.1 shows 6 / 4 / 2 / 6 / 0 after the stop).

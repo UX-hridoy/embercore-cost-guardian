@@ -65,6 +65,10 @@ function windowQuery(query: Record<string, string>) {
   return { hours, points };
 }
 
+/** The Activity page's tab a row belongs to: Guardian, people (an email) or the system. */
+const actorGroup = (actor: string) =>
+  actor === "guardian" || actor === "system" ? actor : "people";
+
 const list = (value: string | undefined) => (value ? value.split(",").filter(Boolean) : []);
 
 type Route = {
@@ -211,12 +215,19 @@ const routes: Route[] = [
         ? Date.parse(request.query.since)
         : Number.NEGATIVE_INFINITY;
       const limit = Number(request.query?.limit ?? 100);
+      const actor = request.query?.actor;
       // Newest first; rows of the same moment keep the order they were written in, reversed.
-      return state.activity
+      const ordered = state.activity
         .map((event, index) => ({ event, index }))
         .sort((a, b) => b.event.timestamp.localeCompare(a.event.timestamp) || b.index - a.index)
-        .map(({ event }) => event)
+        .map(({ event }) => event);
+      const before = request.query?.before;
+      const start = before ? ordered.findIndex((event) => event.id === before) + 1 : 0;
+      if (before && start === 0) refuse("not-found", "That activity row no longer exists.");
+      return ordered
+        .slice(start)
         .filter((event) => !kinds.length || kinds.includes(event.kind))
+        .filter((event) => !actor || actorGroup(event.actor) === actor)
         .filter((event) => Date.parse(event.timestamp) >= since)
         .slice(0, Number.isFinite(limit) && limit > 0 ? limit : 100);
     },

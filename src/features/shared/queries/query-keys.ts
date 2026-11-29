@@ -34,6 +34,8 @@ export const queryKeys = {
   activity: {
     all: [...root, "activity"] as const,
     list: (filter: ActivityFilter = {}) => [...root, "activity", "list", filter] as const,
+    /** The Activity page's log, one page of 20 at a time ("Load older"). */
+    log: (filter: ActivityFilter = {}) => [...root, "activity", "log", filter] as const,
     summary: () => [...root, "activity", "summary"] as const,
   },
 };

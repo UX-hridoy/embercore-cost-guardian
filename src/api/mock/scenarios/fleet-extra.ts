@@ -26,6 +26,7 @@ export const EXTRA_RESOURCES = {
       pricePerGpuHour: 1.55,
       startedAt: "2025-11-24T00:00:00Z",
       protected: true,
+      protectedBy: "maya@acme.ai",
       tags: ["staging"],
     },
   },

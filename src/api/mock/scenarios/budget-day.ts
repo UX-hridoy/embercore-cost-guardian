@@ -50,3 +50,15 @@ export const buildBudgetDayCheckpoint = () => buildBudgetDay("budget-day", true)
 
 /** The budget day without one. */
 export const buildBudgetDayNoCheckpoint = () => buildBudgetDay("budget-day-no-checkpoint", false);
+
+/**
+ * Scenario "budget-rule-no-checkpoint" (edge case C5, screen 03.2):
+ * Monday morning as it is, at 82% of the budget, but Guardian can't see
+ * where finetune-llama-70b saves its progress. The pause rule waits for
+ * $9,500, so "Nothing happens until spend reaches $9,500" stays true.
+ */
+export const buildBudgetRuleNoCheckpoint = (): MockState =>
+  buildMondayMorning({
+    scenarioId: "budget-rule-no-checkpoint",
+    finetune: { facts: { checkpointPath: null, lastCheckpointAt: null } },
+  });

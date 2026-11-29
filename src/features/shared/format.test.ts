@@ -1,5 +1,7 @@
 import {
   NO_VALUE,
+  formatActivityAmount,
+  formatRoundedMoney,
   formatAroundMoney,
   formatClock,
   formatCountdown,
@@ -255,5 +257,21 @@ describe("formatMonthYear", () => {
   });
   it("shows the dash for a moment it cannot read", () => {
     expect(formatMonthYear("not a date")).toBe("—");
+  });
+});
+
+describe("formats added for the Activity page (05.1)", () => {
+  it("writes an activity amount by what the money did", () => {
+    expect(formatActivityAmount(8.97, "hour", "saves")).toBe("−$8.97/hr");
+    expect(formatActivityAmount(0.4, "day", "costs")).toBe("$0.40/day");
+    expect(formatActivityAmount(17.94, null, "wasted")).toBe("$17.94 wasted");
+    expect(formatActivityAmount(Number.NaN, null, "saves")).toBe("—");
+  });
+
+  it("rounds money to whole dollars for a small label", () => {
+    expect(formatRoundedMoney(460.37)).toBe("$460");
+    expect(formatRoundedMoney(1240)).toBe("$1,240");
+    expect(formatRoundedMoney(-0.2)).toBe("$0");
+    expect(formatRoundedMoney(Number.POSITIVE_INFINITY)).toBe("—");
   });
 });

@@ -64,6 +64,7 @@ describe("03.1 Budget review panel (monday-morning)", () => {
       ["Resumes from", "Its last checkpoint, saved 12 min ago", undefined],
       ["Not kept", "Work since that checkpoint", undefined],
       ["Untouched", "prod-inference and all other clusters", undefined],
+      ["Notifies", "Priya (priya@acme.ai), when the job is paused", undefined],
     ]);
     expect(view.rule?.notes).toEqual([]);
     expect(view.steps?.meta).toBe("about 6 minutes");
@@ -104,6 +105,24 @@ describe("03.2 No checkpoint (budget-day-no-checkpoint, C5)", () => {
       tone: "warning",
       text: "Spend is already past $9,500, so approving pauses finetune-llama-70b now, after it saves.",
     });
+  });
+});
+
+describe("03.2 No checkpoint at Monday's spend (budget-rule-no-checkpoint, C5)", () => {
+  it("waits for $9,500 with the caution, as 03.2 draws it", async () => {
+    const view = await viewOf(
+      createTestApi("budget-rule-no-checkpoint"),
+      "budget-rule-no-checkpoint",
+    );
+    expect(view.phase).toBe("proposal");
+    expect(view.rule?.rows[0]?.value).toBe("Spend reaches $9,500, which is 95%");
+    expect(view.rule?.rows.find((r) => r.label === "Resumes from")?.value).toBe("Unknown");
+    expect(view.rule?.notes.map((note) => note.label)).toEqual(["No save point found"]);
+    expect(view.rule?.rows.at(-1)).toMatchObject({
+      label: "Notifies",
+      value: "Priya (priya@acme.ai), when the job is paused",
+    });
+    expect(view.footer.note?.text).toContain("Nothing happens until spend reaches $9,500");
   });
 });
 
@@ -155,6 +174,7 @@ describe("03.4 Job paused by rule (budget-day)", () => {
       ["Resumes from", "Its checkpoint, saved at 08:07"],
       ["Not kept", "About 1 minute of work"],
       ["Untouched", "prod-inference and all other clusters"],
+      ["Notified", "Priya (priya@acme.ai), when the job was paused"],
     ]);
     expect(view.steps?.meta).toBe("took 4 min 10 s");
     expect(view.footer.note?.text).toBe(

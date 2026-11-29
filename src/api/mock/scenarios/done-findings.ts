@@ -173,6 +173,10 @@ function buildIdleDone(spec: DoneSpec): Built {
       outcome.kind === "muted" ? "actually-busy" : outcome.kind === "dismissed" ? "not-now" : null,
     limitBefore: null,
     closedAt: iso(closedAt),
+    stoppedOutside:
+      outcome.kind === "resolved" && outcome.reason === "stopped-by-other" && outcome.by
+        ? { by: outcome.by, at: iso(outcome.at), via: "instances-page", withSnapshot: true }
+        : null,
   };
   if (outcome.kind === "resolved" && outcome.by) {
     for (const machine of machines) machine.stoppedBy = outcome.by;

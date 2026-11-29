@@ -3,7 +3,7 @@ import { z } from "zod";
 import { actionSchema } from "./action";
 import { activityKindSchema } from "./activity";
 import { autonomyLevelSchema } from "./autonomy";
-import { isoDateTime, percent } from "./common";
+import { id, isoDateTime, percent } from "./common";
 import { insightSchema, insightStatusSchema, insightTypeSchema } from "./insight";
 
 /**
@@ -17,10 +17,20 @@ export const insightFilterSchema = z.object({
   type: z.array(insightTypeSchema).optional(),
 });
 
-/** Which log rows to list, newest first. */
+/** Who did it, as the Activity page's tabs group it: Guardian, people (any email) or the system. */
+export const activityActorGroupSchema = z.enum(["guardian", "people", "system"]);
+
+/**
+ * Which log rows to list, newest first. `before` pages back: only rows
+ * older than that row (by its id) in the same order, so "Load older" on
+ * screen 05.1 continues where the last page ended, even when new rows
+ * arrived on top meanwhile.
+ */
 export const activityFilterSchema = z.object({
   kinds: z.array(activityKindSchema).optional(),
+  actor: activityActorGroupSchema.optional(),
   since: isoDateTime.optional(),
+  before: id.optional(),
   limit: z.number().int().min(1).max(500).optional(),
 });
 
@@ -78,6 +88,7 @@ export const insightDetailSchema = z.object({
 
 export type InsightFilter = z.infer<typeof insightFilterSchema>;
 export type ActivityFilter = z.infer<typeof activityFilterSchema>;
+export type ActivityActorGroup = z.infer<typeof activityActorGroupSchema>;
 export type ReadingsWindow = z.infer<typeof readingsWindowSchema>;
 export type DismissReason = z.infer<typeof dismissReasonSchema>;
 export type RunActionRequest = z.infer<typeof runActionRequestSchema>;

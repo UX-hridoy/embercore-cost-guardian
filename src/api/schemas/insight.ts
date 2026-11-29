@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { id, isoDateTime, usd } from "./common";
+import { email, id, isoDateTime, usd } from "./common";
 
 /** What kind of thing the agent noticed. */
 export const insightTypeSchema = z.enum([
@@ -66,6 +66,22 @@ export const evidenceSchema = z.object({
   passes: z.boolean().nullable(),
 });
 
+/** Where a teammate stopped a resource outside Guardian (edge case B2). */
+export const stoppedViaSchema = z.enum(["instances-page", "api", "console"]);
+
+/**
+ * Someone stopped the resource outside Guardian before its action ran
+ * (B2, screen 02.15): "Stopped from the Instances page at 08:07, with a
+ * snapshot."
+ */
+export const stoppedOutsideSchema = z.object({
+  by: email,
+  at: isoDateTime,
+  via: stoppedViaSchema,
+  /** Whether they kept a snapshot when they stopped it. */
+  withSnapshot: z.boolean(),
+});
+
 /** Something the agent noticed (data contract, section 4). */
 export const insightSchema = z
   .object({
@@ -110,6 +126,11 @@ export const insightSchema = z
      * sorts by it, newest first (decision 72).
      */
     closedAt: isoDateTime.nullable(),
+    /**
+     * Set when someone stopped the resource outside Guardian before its
+     * action ran (B2). null otherwise.
+     */
+    stoppedOutside: stoppedOutsideSchema.nullable(),
   })
   .superRefine((insight, context) => {
     // A closed finding knows when it closed; any other finding does not.
@@ -118,6 +139,14 @@ export const insightSchema = z
         code: "custom",
         path: ["closedAt"],
         message: "closedAt is set exactly for a resolved, dismissed or muted finding.",
+      });
+    }
+    // Only a finding closed because someone else stopped it says how they did.
+    if (insight.stoppedOutside !== null && insight.resolvedReason !== "stopped-by-other") {
+      context.addIssue({
+        code: "custom",
+        path: ["stoppedOutside"],
+        message: "stoppedOutside is set only on a finding resolved as stopped-by-other.",
       });
     }
     // A forecast has no confidence level; every other finding has one.
@@ -166,3 +195,5 @@ export type Blocker = z.infer<typeof blockerSchema>;
 export type Signal = z.infer<typeof signalSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
 export type Insight = z.infer<typeof insightSchema>;
+export type StoppedVia = z.infer<typeof stoppedViaSchema>;
+export type StoppedOutside = z.infer<typeof stoppedOutsideSchema>;

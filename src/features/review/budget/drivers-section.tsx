@@ -12,16 +12,6 @@ import {
 import { PanelSection } from "../parts/panel-section";
 import type { DriversView } from "./budget-sections";
 
-/*
- * Figma's drivers table (03.1) is the kit Table at a compact size: a 36px
- * header in the main text color, 44px rows and 16px side padding. The kit
- * Table has one size (40px and 52px, the findings table's); these classes
- * set the compact one until the kit has it (change request in the 5d report).
- * Each cell's 16px left padding is Figma's 16px gap between columns.
- */
-const HEAD = "h-9 pr-0 pl-4 last:pr-4 text-foreground";
-const CELL = "h-11 pr-0 pl-4 last:pr-4 py-0";
-
 /**
  * "What is driving it" (03.1) and "What is still running" (03.4): each
  * running cluster with its share of the hourly spend, its cost per hour
@@ -32,21 +22,21 @@ const CELL = "h-11 pr-0 pl-4 last:pr-4 py-0";
 export function DriversSection({ drivers }: { drivers: DriversView }) {
   return (
     <PanelSection heading={drivers.heading} meta={drivers.meta}>
-      <Table className="min-w-115">
+      <Table size="compact" className="min-w-115">
         <TableCaption>{drivers.heading}</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead className={HEAD}>Cluster</TableHead>
-            <TableHead className={`${HEAD} w-22`}>Share</TableHead>
-            <TableHead className={`${HEAD} w-34`}>Per hour</TableHead>
-            <TableHead className={`${HEAD} w-34`}>Note</TableHead>
+            <TableHead>Cluster</TableHead>
+            <TableHead className="w-22">Share</TableHead>
+            <TableHead className="w-34">Per hour</TableHead>
+            <TableHead className="w-34">Note</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {drivers.rows.map((row) => (
             <TableRow key={row.id}>
-              <TableCell className={`${CELL} text-foreground`}>{row.name}</TableCell>
-              <TableCell className={CELL}>
+              <TableCell className="text-foreground">{row.name}</TableCell>
+              <TableCell>
                 <TickMeter
                   value={row.percent}
                   tone={row.tone}
@@ -55,12 +45,8 @@ export function DriversSection({ drivers }: { drivers: DriversView }) {
                   valueText={`${Math.round(row.percent)}% of the hourly spend`}
                 />
               </TableCell>
-              <TableCell className={`${CELL} text-mono-sm text-foreground`}>
-                {row.perHour}
-              </TableCell>
-              <TableCell className={`${CELL} text-caption text-muted-foreground`}>
-                {row.note}
-              </TableCell>
+              <TableCell className="text-mono-sm text-foreground">{row.perHour}</TableCell>
+              <TableCell className="text-caption text-muted-foreground">{row.note}</TableCell>
             </TableRow>
           ))}
         </TableBody>

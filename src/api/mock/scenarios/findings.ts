@@ -144,6 +144,7 @@ export function idleFinding(spec: IdleFindingSpec): {
     snoozedUntil: null,
     dismissReason: null,
     limitBefore: null,
+    stoppedOutside: null,
     closedAt: null,
   };
 

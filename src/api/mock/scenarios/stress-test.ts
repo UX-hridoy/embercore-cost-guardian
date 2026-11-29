@@ -95,6 +95,7 @@ function dismissedFindings(count: number): InsightRecord[] {
       limitBefore: null,
       // Each was dismissed five minutes after it was found.
       closedAt: iso(detectedAt + 5 * 60_000),
+      stoppedOutside: null,
     };
     return { insight, costAtStart: 0, accrues: false };
   });

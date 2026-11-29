@@ -2,6 +2,7 @@
  * The whole review panel as plain data: every word and figure, decided
  * from the finding, its action and the clock. The components only draw it.
  */
+import type { StoppedOutside, StoppedVia } from "@/api";
 import type { MetricStripItem } from "@/components/guardian/metric-strip/metric-strip";
 
 import { formatClock, formatDate, formatFirstName, formatPercent } from "../../shared/format";
@@ -65,6 +66,19 @@ function automaticNote(input: ReviewInput): NoteView | null {
   };
 }
 
+/** Where a teammate stopped it, as 02.15 says it. */
+const STOPPED_VIA: Record<StoppedVia, string> = {
+  "instances-page": "from the Instances page",
+  api: "through the API",
+  console: "from the console",
+};
+
+/** "Stopped from the Instances page at 08:07, with a snapshot." (02.15) */
+export function stoppedOutsideNote(stopped: StoppedOutside): string {
+  const snapshot = stopped.withSnapshot ? "with a snapshot" : "without a snapshot";
+  return `Stopped ${STOPPED_VIA[stopped.via]} at ${formatClock(stopped.at)}, ${snapshot}.`;
+}
+
 /** What the re-check found, in the "What changed" note (02.14, 02.15). */
 function recheckNote(input: ReviewInput): NoteView | null {
   const { insight, latest } = input;
@@ -80,6 +94,13 @@ function recheckNote(input: ReviewInput): NoteView | null {
         ? `GPU use rose to ${formatPercent(gpu)} at ${formatClock(at)}.`
         : `It started working again at ${formatClock(at)}.`;
     return { tone: "warning", label: "What changed", message: `${rose}${job}` };
+  }
+  if (insight.resolvedReason === "stopped-by-other" && insight.stoppedOutside) {
+    return {
+      tone: "info",
+      label: "What changed",
+      message: stoppedOutsideNote(insight.stoppedOutside),
+    };
   }
   if (insight.resolvedReason === "stopped-by-other" && at) {
     return {

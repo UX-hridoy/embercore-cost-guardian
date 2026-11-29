@@ -234,12 +234,18 @@ export function createApiClient(transport: Transport) {
       );
     },
 
-    /** The activity log, newest first. */
+    /**
+     * The activity log, newest first. Filter by kind, by who acted
+     * (`actor`: guardian, people or system), from a moment (`since`), and
+     * page back with `before` (the id of the last row already shown).
+     */
     async getActivity(filter: ActivityFilter = {}): Promise<ActivityEvent[]> {
-      const { kinds, since, limit } = validateRequest(activityFilterSchema, filter);
+      const { kinds, actor, since, before, limit } = validateRequest(activityFilterSchema, filter);
       const query: Record<string, string> = {};
       if (kinds?.length) query.kinds = kinds.join(",");
+      if (actor) query.actor = actor;
       if (since) query.since = since;
+      if (before) query.before = before;
       if (limit) query.limit = String(limit);
       return send({ method: "GET", path: "/activity", query }, activityListSchema);
     },

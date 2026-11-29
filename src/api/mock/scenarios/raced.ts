@@ -5,8 +5,9 @@
  *
  * - raced: maya@acme.ai starts a new job 40 seconds before the re-check.
  *   The re-check finds the cluster busy (86% GPU) and cancels; nothing changed.
- * - raced-teammate: Priya stops the cluster herself 4 minutes before the
- *   re-check. The re-check finds it already stopped and cancels.
+ * - raced-teammate: Priya stops the cluster herself from the Instances page,
+ *   with a snapshot, 4 minutes before the re-check. The re-check finds it
+ *   already stopped and cancels; the finding says how (`stoppedOutside`).
  *
  * The change is timed back from the re-check, so it reads the same however
  * long the review takes.
@@ -44,7 +45,13 @@ export function buildRacedTeammate(): MockState {
     hero: {
       plan: {
         ...DEFAULT_PLAN,
-        race: { kind: "stopped-by-other", secondsBeforeRecheck: 240, by: "priya@acme.ai" },
+        race: {
+          kind: "stopped-by-other",
+          secondsBeforeRecheck: 240,
+          by: "priya@acme.ai",
+          via: "instances-page",
+          withSnapshot: true,
+        },
       },
     },
   });

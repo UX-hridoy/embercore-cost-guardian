@@ -115,7 +115,13 @@ export function setProtected(state: MockState, now: number, id: string, value: b
   );
   const first = records[0] ?? refuse("not-found", "This instance no longer exists.");
   const ids = records.map((record) => record.instance.id);
-  for (const record of records) record.instance = { ...record.instance, protected: value };
+  for (const record of records) {
+    record.instance = {
+      ...record.instance,
+      protected: value,
+      protectedBy: value ? state.currentUser : null,
+    };
+  }
   if (value) {
     for (const insightRecord of state.insights.values()) {
       const insight = insightView(state, insightRecord, now);
@@ -203,11 +209,9 @@ export function updateAutonomy(
   level: AutonomyLevel,
 ): AutonomySetting {
   const current = state.autonomy.get(actionType) ?? refuse("not-found", "Unknown action type.");
-  if (level === "automatic" && actionType === "delete-storage") {
-    refuse(
-      "blocked-by-rule",
-      "Deleting storage can’t be undone, so Guardian never does it automatically.",
-    );
+  // Deleting storage can't be undone: Suggest only, always (agent-behavior.md, section 3).
+  if (actionType === "delete-storage" && level !== "suggest-only") {
+    refuse("blocked-by-rule", "Deleting storage can’t be undone, so Guardian only suggests it.");
   }
   const next = { ...current, level };
   state.autonomy.set(actionType, next);

@@ -159,3 +159,80 @@ export const LongContent: Story = {
     </ActivityList>
   ),
 };
+
+/**
+ * Entries that lead somewhere: each message is a link stretched over its
+ * entry. Point at an entry for the `muted` fill; press Tab to see the 2px
+ * ring of board 06.2. The time, second line and amount stay plain text.
+ */
+export const WithLink: Story = {
+  render: () => (
+    <ActivityList className="w-177.5">
+      <ActivityItem
+        actor="guardian"
+        time="08:14"
+        dateTime="2026-11-24T08:14:00Z"
+        message="Stopped 3 H100s in training-cluster-2"
+        meta="GPUs held for undo until 08:25"
+        href="#finding-training-cluster-2"
+      />
+      <ActivityItem
+        actor="system"
+        time="08:12"
+        dateTime="2026-11-24T08:12:00Z"
+        message="Snapshot of the 80 GB disk saved"
+        meta="us-east · took 1 min 52 s"
+        amount="$0.40/day"
+        href="#snapshot-80gb"
+      />
+      <ActivityItem
+        actor="person"
+        initials="SM"
+        time="08:11"
+        dateTime="2026-11-24T08:11:00Z"
+        message="Sam approved: snapshot & stop"
+        meta="From the review panel"
+        href="#approval-sam"
+      />
+    </ActivityList>
+  ),
+};
+
+/**
+ * Linked entries inside a card with 24px padding (the story's frame), as
+ * on the Activity page (05.1). The list's `bleed={6}` lets the hover fill and the focus ring
+ * reach across the card's padding, so they span the card like a row on
+ * board 06.2, while the entries keep their place.
+ */
+export const WithLinkInCard: Story = {
+  render: () => (
+    <ActivityList bleed={6} className="w-177.5">
+      <ActivityItem
+        actor="guardian"
+        time="08:14"
+        dateTime="2026-11-24T08:14:00Z"
+        message="Stopped 3 H100s in training-cluster-2"
+        meta="GPUs held for undo until 08:25"
+        href="#finding-training-cluster-2"
+      />
+      <ActivityItem
+        actor="system"
+        time="08:12"
+        dateTime="2026-11-24T08:12:00Z"
+        message="Snapshot of the 80 GB disk saved"
+        meta="us-east · took 1 min 52 s"
+        amount="$0.40/day"
+        href="#snapshot-80gb"
+      />
+      <ActivityItem
+        actor="person"
+        initials="SM"
+        time="08:11"
+        dateTime="2026-11-24T08:11:00Z"
+        message="Sam approved: snapshot & stop"
+        meta="From the review panel"
+        href="#approval-sam"
+      />
+    </ActivityList>
+  ),
+};

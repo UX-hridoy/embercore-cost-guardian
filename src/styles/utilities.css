@@ -138,6 +138,25 @@
 }
 
 /*
+ * The glow behind the dots of the Activity summary card, used together
+ * with `pixel-texture` (Figma layer "Glow" in "Pixel Texture" on the
+ * "This month" card of 05.1 · Activity, 28130:17808). It replaces the
+ * Stat Card's white glow and keeps the same sheet of dots.
+ *
+ * One layer: the indigo `data/primary` from the top edge down, 40% at the
+ * top, 8% at 60% of the way, nothing at the bottom. Figma draws the
+ * texture 150px tall across the full card.
+ */
+@utility pixel-texture-summary {
+  --pixel-texture-glow: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--data-primary) 40%, transparent) 0%,
+    color-mix(in srgb, var(--data-primary) 8%, transparent) 60%,
+    transparent 100%
+  );
+}
+
+/*
  * A row of ticks: 3px bars with 2px between them, repeated across the whole
  * element (Figma: a dashed line, dash 3, gap 2, on Tick Meter 28038:23322).
  * The ticks take the element's text color, so `text-data-track` draws the

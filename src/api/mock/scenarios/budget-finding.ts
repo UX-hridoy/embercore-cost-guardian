@@ -50,6 +50,7 @@ export function budgetFinding(spec: BudgetFindingSpec): InsightRecord {
       snoozedUntil: null,
       dismissReason: null,
       limitBefore: spec.limitBefore ?? null,
+      stoppedOutside: null,
       closedAt: spec.closedAt == null ? null : iso(spec.closedAt),
     },
     costAtStart: 0,

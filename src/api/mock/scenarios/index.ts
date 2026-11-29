@@ -8,7 +8,11 @@ import type { MockState } from "../state";
 import { buildAllClear } from "./all-clear";
 import { buildAutomaticOvernight } from "./automatic-overnight";
 import { buildBlockedFindings } from "./blocked-findings";
-import { buildBudgetDayCheckpoint, buildBudgetDayNoCheckpoint } from "./budget-day";
+import {
+  buildBudgetDayCheckpoint,
+  buildBudgetDayNoCheckpoint,
+  buildBudgetRuleNoCheckpoint,
+} from "./budget-day";
 import { buildBusyGpu } from "./busy-gpu";
 import { buildFirstUse } from "./first-use";
 import { buildLimitedSignals } from "./limited-signals";
@@ -169,6 +173,13 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
     name: "Budget at 95%, no checkpoint",
     description: "As Budget at 95%, but Guardian can't see where the job saves its progress.",
     build: buildBudgetDayNoCheckpoint,
+  },
+  {
+    id: "budget-rule-no-checkpoint",
+    name: "Pause rule, no checkpoint",
+    description:
+      "Monday at 82%, but Guardian can't see where finetune-llama-70b saves. The rule waits for $9,500.",
+    build: buildBudgetRuleNoCheckpoint,
   },
   {
     id: "over-budget",

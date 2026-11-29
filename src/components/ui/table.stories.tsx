@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Check, Ellipsis, Eye, Gauge, Wallet, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { TickMeter } from "@/components/guardian/tick-meter/tick-meter";
+
 import { Badge } from "./badge";
 import { Button } from "./button";
 import { Icon } from "./icon";
@@ -18,8 +20,9 @@ import {
 
 /**
  * Stories rebuild the findings table from the dashboard (Figma screen
- * 01.1) with its real columns and rows. The confidence meter is a Phase 3
- * component, so that column shows its word only.
+ * 01.1) with its real columns and rows, and the compact drivers table
+ * from the budget review panel (03.1). The findings table's confidence
+ * column shows its word only.
  */
 const meta = {
   title: "Kit/Table",
@@ -344,6 +347,80 @@ export const HiddenHeadingInNarrowContainer: Story = {
               <TableCell>
                 <RowAction finding={finding} />
               </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};
+
+type Driver = {
+  cluster: string;
+  /** Share of the hourly spend, 0 to 100. */
+  share: number;
+  /** "wasted" for a cluster whose spend is idle waste. */
+  tone: "brand" | "wasted";
+  perHour: string;
+  note: string;
+};
+
+/** The four rows of the drivers table in 03.1, shares from the hourly costs. */
+const drivers: Driver[] = [
+  {
+    cluster: "finetune-llama-70b",
+    share: 51,
+    tone: "brand",
+    perHour: "$15.92/hr",
+    note: "Pause target",
+  },
+  {
+    cluster: "training-cluster-2",
+    share: 29,
+    tone: "wasted",
+    perHour: "$8.97/hr",
+    note: "Idle 24 h",
+  },
+  { cluster: "prod-inference", share: 15, tone: "brand", perHour: "$4.76/hr", note: "Protected" },
+  { cluster: "eval-runner", share: 5, tone: "brand", perHour: "$1.55/hr", note: "Steady" },
+];
+
+/**
+ * The compact size: the "What is driving it" table of the budget review
+ * panel (03.1) at its designed 510px. A 36px header with labels in the
+ * main text color, 44px rows on soft `border-subtle` dividers, 16px
+ * between columns and at the edges. Column widths are Figma's (72, 120
+ * and 104px) plus each column's 16px spacing; "Cluster" takes the rest.
+ * It sits on the `card` fill, as it does inside the side panel.
+ */
+export const Compact: Story = {
+  render: () => (
+    <div className="bg-card w-127.5">
+      <Table size="compact" className="min-w-115">
+        <TableCaption>What is driving it</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Cluster</TableHead>
+            <TableHead className="w-22">Share</TableHead>
+            <TableHead className="w-34">Per hour</TableHead>
+            <TableHead className="w-34">Note</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {drivers.map((driver) => (
+            <TableRow key={driver.cluster}>
+              <TableCell>{driver.cluster}</TableCell>
+              <TableCell>
+                <TickMeter
+                  value={driver.share}
+                  tone={driver.tone}
+                  className="h-4 w-18"
+                  label={`${driver.cluster}, share of hourly spend`}
+                  valueText={`${driver.share}% of the hourly spend`}
+                />
+              </TableCell>
+              <TableCell className="text-mono-sm">{driver.perHour}</TableCell>
+              <TableCell className="text-caption text-muted-foreground">{driver.note}</TableCell>
             </TableRow>
           ))}
         </TableBody>

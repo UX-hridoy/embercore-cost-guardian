@@ -123,6 +123,17 @@ null when there was no previous period.
 
 Activity: each row has `message`, a second line `detail` and an `amount` (`{ usd, per, effect }`,
 formatted by the screen). `api.getActivitySummary()` gives the "This month" card of 05.1.
+`getActivity` also filters by who acted (`actor`: `guardian`, `people` for any email, `system`) and
+pages back with `before` (the id of the last row shown): `{ limit: 21, before: "evt_312" }` gives
+the next page of 05.1's "Load older" (20 shown, the 21st says there is more). An unknown `before`
+is `not-found`.
+
+Guardrails (5e): an instance says who protected it (`protectedBy`, "protected by Sam"; null when not
+protected or unknown); `setProtected` records the current user or clears it. `updateAutonomy`
+refuses anything but `suggest-only` for `delete-storage` (agent-behavior.md, section 3: Suggest only,
+always). A finding closed because a teammate stopped its machines first (`raced-teammate`) says how
+in `stoppedOutside` (`{ by, at, via, withSnapshot }`; 02.15's "Stopped from the Instances page at
+08:07, with a snapshot."); null on every other finding.
 
 Money and time are formatted in `src/features/shared/format.ts`, never here.
 
@@ -131,33 +142,34 @@ Money and time are formatted in `src/features/shared/format.ts`, never here.
 Every scenario starts on Monday 24 Nov 2025 at 08:04. Choose one with `selectScenario(id)`;
 `listScenarios()` lists them. Most are Monday morning with one fact changed.
 
-| Id                         | What it shows                                                                      | Screen       |
-| -------------------------- | ---------------------------------------------------------------------------------- | ------------ |
-| `monday-morning`           | The hero: 3 idle H100s, budget at 82% with a pause rule proposed, Done 14          | 01.1, 01.9   |
-| `all-clear`                | Nothing wasted, $17,800 of $25,000, on track                                       | 01.4         |
-| `loading-slow`             | Monday with a 3 second wait on every request                                       | 01.3         |
-| `load-error`               | Every read fails, `getGuardianStatus` too (the header shows offline)               | 01.7         |
-| `stale-data`               | Data arrived at 07:52 and ages; status `stale`, approving is refused               | 01.5         |
-| `paused`                   | Guardian paused by Sam at 07:14; no new findings                                   | 01.6         |
-| `blocked-findings`         | Watching 5: protected, serving, queued job (next at 09:00), part of a job, active  | 01.8         |
-| `busy-gpu`                 | No idle cluster; only the low-confidence eval-runner                               | 02.10        |
-| `medium-confidence`        | The hero at Medium: network still 4.2 MB/s                                         | 02.9         |
-| `limited-signals`          | The hero without the helper program: capped at Medium, last activity unavailable   | 02.11        |
-| `scratch-disk`             | 340 GB on the hero's scratch disk would be erased                                  | 02.12        |
-| `reserved-and-spot`        | 3 unused reserved H100s (no saving, no proposal) and 2 idle spot H100s (proposal)  | 02.13        |
-| `snapshot-failure`         | Approve: the snapshot fails, nothing stopped; `retryAction` works                  | 02.16        |
-| `stop-failed`              | Approve: the stop times out; still billed; retry skips the snapshot and works      | 02.18        |
-| `raced`                    | Approve: a new job started 40 seconds before the re-check; cancelled               | 02.14        |
-| `raced-teammate`           | Approve: Priya stopped it 4 minutes before the re-check; cancelled, finding closed | 02.15        |
-| `undo-failed`              | Approve, then undo: the restart fails at step 2, snapshot kept; retry works        | 02.19        |
-| `automatic-overnight`      | Automatic mode stopped the hero at 03:12; undo closed at 03:25                     | 02.8         |
-| `budget-day`               | Spend at 95.8%, past the trigger: approving the rule runs it at once               | 03.1 (steps) |
-| `budget-day-no-checkpoint` | The same without a known checkpoint                                                | 03.2 (steps) |
-| `over-budget`              | $10,012.40 of $10,000, hard stop off, nothing stopped                              | 01.10        |
-| `on-track`                 | Budget raised to $14,000: 59%, no forecast to reach it                             | 01.10, 04.3  |
-| `no-budget`                | No limit: spend filled, no pace or forecast; `updateBudget` with a limit sets one  | 01.10        |
-| `first-use`                | Switched on at 07:34: no findings until 09:34, no budget, nothing saved yet        | 01.2         |
-| `stress-test`              | 50-character names, $150,000 budget, 8 clusters per list, 1,217 findings           | 01.11        |
+| Id                          | What it shows                                                                     | Screen       |
+| --------------------------- | --------------------------------------------------------------------------------- | ------------ |
+| `monday-morning`            | The hero: 3 idle H100s, budget at 82% with a pause rule proposed, Done 14         | 01.1, 01.9   |
+| `all-clear`                 | Nothing wasted, $17,800 of $25,000, on track                                      | 01.4         |
+| `loading-slow`              | Monday with a 3 second wait on every request                                      | 01.3         |
+| `load-error`                | Every read fails, `getGuardianStatus` too (the header shows offline)              | 01.7         |
+| `stale-data`                | Data arrived at 07:52 and ages; status `stale`, approving is refused              | 01.5         |
+| `paused`                    | Guardian paused by Sam at 07:14; no new findings                                  | 01.6         |
+| `blocked-findings`          | Watching 5: protected, serving, queued job (next at 09:00), part of a job, active | 01.8         |
+| `busy-gpu`                  | No idle cluster; only the low-confidence eval-runner                              | 02.10        |
+| `medium-confidence`         | The hero at Medium: network still 4.2 MB/s                                        | 02.9         |
+| `limited-signals`           | The hero without the helper program: capped at Medium, last activity unavailable  | 02.11        |
+| `scratch-disk`              | 340 GB on the hero's scratch disk would be erased                                 | 02.12        |
+| `reserved-and-spot`         | 3 unused reserved H100s (no saving, no proposal) and 2 idle spot H100s (proposal) | 02.13        |
+| `snapshot-failure`          | Approve: the snapshot fails, nothing stopped; `retryAction` works                 | 02.16        |
+| `stop-failed`               | Approve: the stop times out; still billed; retry skips the snapshot and works     | 02.18        |
+| `raced`                     | Approve: a new job started 40 seconds before the re-check; cancelled              | 02.14        |
+| `raced-teammate`            | Approve: Priya stopped it (Instances page, snapshot) 4 min before; cancelled      | 02.15        |
+| `undo-failed`               | Approve, then undo: the restart fails at step 2, snapshot kept; retry works       | 02.19        |
+| `automatic-overnight`       | Automatic mode stopped the hero at 03:12; undo closed at 03:25                    | 02.8         |
+| `budget-day`                | Spend at 95.8%, past the trigger: approving the rule runs it at once              | 03.1 (steps) |
+| `budget-day-no-checkpoint`  | The same without a known checkpoint                                               | 03.2 (steps) |
+| `budget-rule-no-checkpoint` | Monday at 82%, finetune-llama-70b with no known checkpoint; the rule waits        | 03.2         |
+| `over-budget`               | $10,012.40 of $10,000, hard stop off, nothing stopped                             | 01.10        |
+| `on-track`                  | Budget raised to $14,000: 59%, no forecast to reach it                            | 01.10, 04.3  |
+| `no-budget`                 | No limit: spend filled, no pace or forecast; `updateBudget` with a limit sets one | 01.10        |
+| `first-use`                 | Switched on at 07:34: no findings until 09:34, no budget, nothing saved yet       | 01.2         |
+| `stress-test`               | 50-character names, $150,000 budget, 8 clusters per list, 1,217 findings          | 01.11        |
 
 The action screens (02.2 to 02.7) are reached from `monday-morning` by approving `act_55` and
 waiting: about 3 minutes to Done, then `undoAction` within 10 minutes for 02.5 and 02.6 (1 min 40 s

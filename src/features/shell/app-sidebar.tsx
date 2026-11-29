@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -27,6 +27,7 @@ import {
   navItemForPath,
   type NavItem,
 } from "./nav-items";
+import { Notifications } from "./notifications";
 
 function NavLinks({ items, current }: { items: readonly NavItem[]; current?: NavItem }) {
   return items.map((item) => (
@@ -61,10 +62,7 @@ export function AppSidebar() {
             Review findings
           </Link>
         </Button>
-        {/* The notifications list (the bell's popover) is built in a later card. */}
-        <Button variant="outline" size="icon" aria-label="Notifications" className="size-8">
-          <Icon icon={Bell} />
-        </Button>
+        <Notifications />
       </SidebarActions>
       <SidebarNav aria-label="Main">
         <SidebarGroup>

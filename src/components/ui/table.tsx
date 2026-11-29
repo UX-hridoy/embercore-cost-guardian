@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+"use client";
+
+import { createContext, useContext, type ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -9,6 +11,19 @@ const alignClass: Record<TableAlign, string> = {
   left: "text-left",
   right: "text-right",
 };
+
+/**
+ * How dense the table is. `default` is the findings table on the
+ * dashboard (01.1). `compact` is the smaller table inside the review
+ * panel (the drivers table in 03.1).
+ */
+type TableSize = "default" | "compact";
+
+/**
+ * Hands the table's size down to its heads, cells and body, so it is set
+ * once on `Table` and never repeated on each part.
+ */
+const TableSizeContext = createContext<TableSize>("default");
 
 /**
  * A data table, as drawn for the findings table on the dashboard (01.1):
@@ -37,21 +52,34 @@ const alignClass: Record<TableAlign, string> = {
  * outside the scrolling frame, and could make the whole page scroll
  * sideways.
  *
+ * `size="compact"` draws the drivers table of the review panel (03.1):
+ * a 36px header with its labels in the main text color, 44px rows divided
+ * by the softer `border-subtle` line, and 16px between columns and at
+ * both edges. The frame, the header fill and the corners stay the same.
+ *
  * This is the shell only: sorting, filtering, selection and paging belong
  * to the screen.
  */
-function Table({ className, ...props }: ComponentProps<"table">) {
+type TableProps = ComponentProps<"table"> & {
+  /** How dense the table is: `default` (40px header, 52px rows) or `compact` (36px, 44px). */
+  size?: TableSize;
+};
+
+function Table({ className, size = "default", ...props }: TableProps) {
   return (
-    <div
-      data-slot="table-container"
-      className="border-border relative w-full overflow-x-auto rounded-md border"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full table-fixed border-separate border-spacing-0 text-sm", className)}
-        {...props}
-      />
-    </div>
+    <TableSizeContext value={size}>
+      <div
+        data-slot="table-container"
+        className="border-border relative w-full overflow-x-auto rounded-md border"
+      >
+        <table
+          data-slot="table"
+          data-size={size}
+          className={cn("w-full table-fixed border-separate border-spacing-0 text-sm", className)}
+          {...props}
+        />
+      </div>
+    </TableSizeContext>
   );
 }
 
@@ -69,18 +97,22 @@ function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return <thead data-slot="table-header" className={cn("bg-muted", className)} {...props} />;
 }
 
+/**
+ * The last row has no line under it (the frame's outline closes the
+ * table). Its line becomes padding instead, so the row keeps its height
+ * and its content stays where the other rows have it.
+ */
+const bodySizeClass: Record<TableSize, string> = {
+  default:
+    "[&>tr:last-child>[data-slot=table-cell]]:border-b-0 [&>tr:last-child>[data-slot=table-cell]]:pb-2",
+  compact:
+    "[&>tr:last-child>[data-slot=table-cell]]:border-b-0 [&>tr:last-child>[data-slot=table-cell]]:pb-px",
+};
+
 /** The body: holds the data rows. The last row has no line under it. */
 function TableBody({ className, ...props }: ComponentProps<"tbody">) {
-  return (
-    <tbody
-      data-slot="table-body"
-      className={cn(
-        "[&>tr:last-child>[data-slot=table-cell]]:border-b-0 [&>tr:last-child>[data-slot=table-cell]]:pb-2",
-        className,
-      )}
-      {...props}
-    />
-  );
+  const size = useContext(TableSizeContext);
+  return <tbody data-slot="table-body" className={cn(bodySizeClass[size], className)} {...props} />;
 }
 
 /**
@@ -109,22 +141,36 @@ type TableHeadProps = ComponentProps<"th"> & {
 };
 
 /**
- * A column heading: 40px high, the small-caps label style in the muted
- * text color, 8px of side padding. Give it the column's width with a
- * `w-*` class; this is the only place a column width is set. The 1px of
- * top padding balances the 1px line below, so the label sits in the middle
- * of the full 40px as in Figma.
+ * Default: 40px, muted label, 8px each side; the 1px of top padding
+ * balances the 1px line below. Compact: 36px, label in the main text
+ * color, and 16px on the left of every heading (Figma's gap between
+ * columns) plus 16px on the right of the last one (the edge padding);
+ * the label is centered in the 35px above the line, as Figma places it.
+ */
+const headSizeClass: Record<TableSize, string> = {
+  default: "text-muted-foreground h-10 px-2 pt-px",
+  compact: "text-foreground h-9 pr-0 pl-4 last:pr-4",
+};
+
+/**
+ * A column heading in the small-caps label style, sized by the table's
+ * `size` (see above). Give it the column's width with a `w-*` class; this
+ * is the only place a column width is set. In a compact table the width
+ * includes the heading's 16px left spacing (and the last column's 16px
+ * right edge), so a 72px Figma column is `w-22`.
  *
  * For a column that needs no visible heading (the action buttons), keep
  * the heading and hide its text with `<span className="sr-only">`.
  */
 function TableHead({ className, align = "left", scope = "col", ...props }: TableHeadProps) {
+  const size = useContext(TableSizeContext);
   return (
     <th
       data-slot="table-head"
       scope={scope}
       className={cn(
-        "border-border text-muted-foreground text-label-caps h-10 truncate border-b px-2 pt-px align-middle",
+        "border-border text-label-caps truncate border-b align-middle",
+        headSizeClass[size],
         alignClass[align],
         className,
       )}
@@ -139,10 +185,21 @@ type TableCellProps = ComponentProps<"td"> & {
 };
 
 /**
- * A body cell: 52px high with 8px of padding and a `border` line below.
- * Figma draws that line inside the cell, so the bottom padding here is
- * 7px plus the 1px line; a 36px button then still fits a 52px row.
- * It holds text (14/20), a `Badge`, a `Button` or a small component.
+ * Default: 52px with 8px padding and a `border` line; the bottom padding
+ * is 7px plus the line. Compact: 44px with no vertical padding, so the
+ * content is centered in the 43px above the softer `border-subtle` line,
+ * and the same 16px side spacing as the compact heading.
+ */
+const cellSizeClass: Record<TableSize, string> = {
+  default: "border-border h-13 p-2 pb-1.75",
+  compact: "border-border-subtle h-11 py-0 pr-0 pl-4 last:pr-4",
+};
+
+/**
+ * A body cell, sized by the table's `size` (see above). Figma draws the
+ * line below inside the cell, so the cell's height includes it; a 36px
+ * button still fits a default 52px row. It holds text (14/20), a
+ * `Badge`, a `Button` or a small component.
  * Text that is wider than the column is cut off with an ellipsis; show
  * the full text in a `Tooltip` when that can happen.
  *
@@ -151,11 +208,13 @@ type TableCellProps = ComponentProps<"td"> & {
  * Figma draws the "Budget" badge in the 90px Type column.
  */
 function TableCell({ className, align = "left", ...props }: TableCellProps) {
+  const size = useContext(TableSizeContext);
   return (
     <td
       data-slot="table-cell"
       className={cn(
-        "border-border h-13 truncate border-b p-2 pb-1.75 align-middle [&>[data-slot=badge]]:flex",
+        "truncate border-b align-middle [&>[data-slot=badge]]:flex",
+        cellSizeClass[size],
         alignClass[align],
         className,
       )}

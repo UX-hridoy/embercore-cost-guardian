@@ -74,6 +74,24 @@ describe("raced-teammate (B2, screen 02.15)", () => {
       resolvedReason: "stopped-by-other",
     });
   });
+
+  it("says how Priya stopped it: from the Instances page, with a snapshot (stoppedOutside)", async () => {
+    const { api, clock } = createTestApi("raced-teammate");
+    expect((await api.getInsight("ins_19c")).insight.stoppedOutside).toBeNull();
+    clock.advance(5 * MINUTE);
+    const approvedAt = clock.now();
+    await api.approveAction("act_55");
+    clock.advance(10 * SECOND);
+    const { insight, action } = await api.getInsight("ins_19c");
+    const recheckedAt = Date.parse(action?.steps[0]?.finishedAt ?? "");
+    expect(recheckedAt).toBeGreaterThan(approvedAt);
+    expect(insight.stoppedOutside).toEqual({
+      by: "priya@acme.ai",
+      at: new Date(recheckedAt - 4 * MINUTE).toISOString(),
+      via: "instances-page",
+      withSnapshot: true,
+    });
+  });
 });
 
 describe("stop-failed (B8, screen 02.18)", () => {

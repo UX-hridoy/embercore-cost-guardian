@@ -68,6 +68,7 @@ export const common = {
   checkpointPath: null,
   lastCheckpointAt: null,
   protected: false,
+  protectedBy: null,
 } as const;
 
 /** The four resources and their facts. Start times follow the build log's hours. */
@@ -127,6 +128,7 @@ export const RESOURCES = {
       pricePerGpuHour: 1.19,
       startedAt: "2025-11-01T00:00:00Z",
       protected: true,
+      protectedBy: "sam@acme.ai",
       tags: ["production"],
     },
   },

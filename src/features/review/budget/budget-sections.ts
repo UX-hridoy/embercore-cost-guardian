@@ -4,6 +4,8 @@
  * Guardian proposes", "The rule", "What happened"). Every pause says what
  * is lost (agent-behavior.md, section 6).
  */
+import type { Action } from "@/api";
+
 import { idleFix } from "../../dashboard/model/idle-fix";
 import {
   activityWord,
@@ -17,11 +19,13 @@ import {
   formatCount,
   formatDayName,
   formatDuration,
+  formatFirstName,
   formatPercent,
   formatRate,
   formatRelative,
   formatWholeMoney,
 } from "../../shared/format";
+import { CURRENT_USER } from "../../shell/current-user";
 import type { ChangeRow } from "../model/review-changes";
 import type { NoteView } from "../model/review-evidence";
 import {
@@ -161,6 +165,23 @@ function workLost(input: BudgetReviewInput): string | null {
   return `About ${formatCount(minutes, "minute")} of work`;
 }
 
+/**
+ * Who hears about the pause (B15, decision 75): the job's owner, when it
+ * is someone other than the person approving. "Notifies" before the pause,
+ * "Notified" after it.
+ */
+function notifiesRow(action: Action, paused: boolean): ChangeRow[] {
+  if (action.notifies === CURRENT_USER.email) return [];
+  const who = `${formatFirstName(action.notifies)} (${action.notifies})`;
+  return [
+    {
+      icon: "info",
+      label: paused ? "Notified" : "Notifies",
+      value: paused ? `${who}, when the job was paused` : `${who}, when the job is paused`,
+    },
+  ];
+}
+
 /** The rule's facts for each phase, with the caution when no save point is known (C5). */
 export function budgetRule(input: BudgetReviewInput, phase: BudgetPhase): RuleView | null {
   const { action, budget, now } = input;
@@ -207,6 +228,7 @@ export function budgetRule(input: BudgetReviewInput, phase: BudgetPhase): RuleVi
         },
         { icon: "lose", label: "Not kept", value: (known && workLost(input)) || lost },
         { icon: "lock", label: "Untouched", value: untouched(input, target) },
+        ...notifiesRow(action, true),
       ],
       notes: [],
     };
@@ -236,6 +258,7 @@ export function budgetRule(input: BudgetReviewInput, phase: BudgetPhase): RuleVi
       },
       { icon: "lose", label: "Not kept", value: lost },
       { icon: "lock", label: "Untouched", value: untouched(input, target) },
+      ...notifiesRow(action, false),
     ],
     notes,
   };

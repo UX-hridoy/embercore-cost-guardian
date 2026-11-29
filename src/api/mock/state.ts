@@ -14,6 +14,7 @@ import type {
   Insight,
   Instance,
   LastActivityKind,
+  StoppedVia,
 } from "../schemas";
 
 /** What a machine is doing from a moment on, until the next segment. */
@@ -92,7 +93,14 @@ export type Race =
       /** Who started the new work. */
       by: string;
     }
-  | { kind: "stopped-by-other"; secondsBeforeRecheck: number; by: string };
+  | {
+      kind: "stopped-by-other";
+      secondsBeforeRecheck: number;
+      by: string;
+      /** Where they stopped it, and whether they kept a snapshot (screen 02.15). */
+      via: StoppedVia;
+      withSnapshot: boolean;
+    };
 
 /** A step that fails, after some seconds of trying: 1 is the snapshot (or job save), 2 the stop. */
 export type StepFailure = { step: 1 | 2; afterSeconds: number; message: string };

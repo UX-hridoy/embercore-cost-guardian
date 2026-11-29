@@ -306,6 +306,6 @@ describe("Done findings", () => {
 describe("the scenario list", () => {
   it("lists every scenario with a kebab-case id", () => {
     expect(listScenarios().map((scenario) => scenario.id)).toEqual(SCENARIOS.map((s) => s.id));
-    expect(listScenarios()).toHaveLength(25);
+    expect(listScenarios()).toHaveLength(26);
   });
 });

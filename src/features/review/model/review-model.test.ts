@@ -360,7 +360,7 @@ describe("review panel, failure states (5d: 02.14 to 02.19)", () => {
     expect(view.steps?.steps[0]?.status).toBe("Not needed");
     expect(view.stepsNote).toMatchObject({ tone: "info", label: "What changed" });
     expect(view.stepsNote?.message).toMatch(
-      /^Stopped at \d\d:\d\d by priya@acme.ai, outside Guardian\.$/,
+      /^Stopped from the Instances page at \d\d:\d\d, with a snapshot\.$/,
     );
     expect(view.footer.note?.text).toBe("Guardian changed nothing. The finding is now closed.");
   });

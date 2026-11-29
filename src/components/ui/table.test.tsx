@@ -15,11 +15,12 @@ import {
 type ExampleProps = {
   onReview?: () => void;
   empty?: boolean;
+  size?: "default" | "compact";
 };
 
-function Example({ onReview, empty = false }: ExampleProps) {
+function Example({ onReview, empty = false, size }: ExampleProps) {
   return (
-    <Table>
+    <Table size={size}>
       <TableCaption>Guardian findings</TableCaption>
       <TableHeader>
         <TableRow>
@@ -165,6 +166,69 @@ describe("Table", () => {
     expect(cell).toHaveAttribute("colspan", "3");
     expect(cell.parentElement).toHaveAttribute("data-slot", "table-empty");
     expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+  });
+
+  it("draws the default size when no size is given: 40px header, 52px rows", () => {
+    render(<Example />);
+
+    expect(screen.getByRole("table")).toHaveAttribute("data-size", "default");
+    const heading = screen.getByRole("columnheader", { name: "Finding" });
+    expect(heading).toHaveClass("h-10", "px-2", "pt-px", "text-muted-foreground", "border-border");
+    const cell = screen.getByRole("cell", { name: "3 H100s look idle" });
+    expect(cell).toHaveClass("h-13", "p-2", "pb-1.75", "border-border");
+    expect(screen.getByRole("table").querySelector("tbody")).toHaveClass(
+      "[&>tr:last-child>[data-slot=table-cell]]:pb-2",
+    );
+  });
+
+  it("draws the compact size: 36px header in the main color, 44px rows on soft dividers", () => {
+    render(<Example size="compact" />);
+
+    expect(screen.getByRole("table")).toHaveAttribute("data-size", "compact");
+    for (const heading of screen.getAllByRole("columnheader")) {
+      expect(heading).toHaveClass("h-9", "pl-4", "pr-0", "last:pr-4", "text-foreground");
+      expect(heading).toHaveClass("border-border", "text-label-caps");
+      expect(heading).not.toHaveClass("h-10", "px-2", "pt-px", "text-muted-foreground");
+    }
+    for (const cell of screen.getAllByRole("cell")) {
+      expect(cell).toHaveClass("h-11", "py-0", "pl-4", "pr-0", "last:pr-4", "border-border-subtle");
+      expect(cell).not.toHaveClass("h-13", "p-2", "border-border");
+    }
+    expect(screen.getByRole("table").querySelector("tbody")).toHaveClass(
+      "[&>tr:last-child>[data-slot=table-cell]]:border-b-0",
+      "[&>tr:last-child>[data-slot=table-cell]]:pb-px",
+    );
+  });
+
+  it("keeps the same table semantics and keyboard order at the compact size", async () => {
+    const user = userEvent.setup();
+    const onReview = vi.fn();
+    render(<Example size="compact" onReview={onReview} />);
+
+    expect(screen.getByRole("table", { name: "Guardian findings" })).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+    expect(screen.getByRole("cell", { name: "$214.20" })).toHaveClass("text-right");
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Review" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onReview).toHaveBeenCalledOnce();
+  });
+
+  it("lets a className override the compact size, as it does the default", () => {
+    render(
+      <Table size="compact" aria-label="Cost drivers">
+        <TableBody>
+          <TableRow>
+            <TableCell className="h-12">training-cluster-2</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    const cell = screen.getByRole("cell");
+    expect(cell).toHaveClass("h-12");
+    expect(cell).not.toHaveClass("h-11");
   });
 
   it("merges a className passed to any part", () => {
