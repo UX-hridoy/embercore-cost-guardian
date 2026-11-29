@@ -20,6 +20,7 @@ import { pauseTarget, type BudgetReviewInput } from "./budget-input";
 import { budgetReviewView } from "./budget-view";
 import { DriversSection } from "./drivers-section";
 import { useBudgetReviewData } from "./use-budget-review-data";
+import { SCROLL_BODY } from "../parts/scroll-body";
 
 /** What the panel shows for a budget finding: loading, not found, an error, or the finding. */
 export function BudgetContent({ findingId, onClose }: { findingId: string; onClose: () => void }) {
@@ -91,7 +92,8 @@ function BudgetPanel({ input, onClose }: { input: BudgetReviewInput; onClose: ()
 
   const fail = (reason: { message: string }) => setError(reason.message);
   const done = (changed: Action) => {
-    if (isActionMoving(changed)) {
+    // An approved rule is remembered too: if Guardian calls it off later, the panel can say why.
+    if (isActionMoving(changed) || changed.status === "approved") {
       startWatching({ insightId: insight.id, actionId: changed.id, stoppedTitle });
     }
     refocus();
@@ -100,7 +102,7 @@ function BudgetPanel({ input, onClose }: { input: BudgetReviewInput; onClose: ()
   return (
     <>
       <PanelHeader header={view.header} />
-      <SheetBody>
+      <SheetBody {...SCROLL_BODY}>
         <div className="px-6 pb-6">
           <MetricStrip metrics={view.metrics} label="Budget summary" />
         </div>

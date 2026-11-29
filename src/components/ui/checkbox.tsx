@@ -56,7 +56,7 @@ function Checkbox({ className, label, description, id, ...props }: CheckboxProps
         "border-input bg-input/30 rounded-checkbox inline-flex size-4 shrink-0 items-center justify-center border shadow-sm",
         "transition-[background-color,border-color,box-shadow] outline-none motion-reduce:transition-none",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

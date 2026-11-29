@@ -80,24 +80,27 @@ describe("the idle rule's options (contract section 8a)", () => {
     { idleForHours: 8 },
     { muteDays: 1 },
     { muteDays: 30 },
+    { staleAfterMinutes: 2 },
     { staleAfterMinutes: 5 },
-    { staleAfterMinutes: 30 },
   ] as const)("accepts %o", async (idleRule) => {
     const { api } = createTestApi();
     const settings = await api.updateGuardianSettings({ idleRule });
     expect(settings.idleRule).toMatchObject(idleRule);
   });
 
-  it.each([{ idleForHours: 3 }, { muteDays: 2 }, { staleAfterMinutes: 20 }])(
-    "refuses %o",
-    async (idleRule) => {
-      const { api } = createTestApi();
-      const error = await failure(
-        api.updateGuardianSettings({ idleRule: idleRule as unknown as { muteDays: 7 } }),
-      );
-      expect(error.kind).toBe("invalid-request");
-    },
-  );
+  it.each([
+    { idleForHours: 3 },
+    { muteDays: 2 },
+    // Never looser than the agent's 10-minute rule (decision 77).
+    { staleAfterMinutes: 15 },
+    { staleAfterMinutes: 30 },
+  ])("refuses %o", async (idleRule) => {
+    const { api } = createTestApi();
+    const error = await failure(
+      api.updateGuardianSettings({ idleRule: idleRule as unknown as { muteDays: 7 } }),
+    );
+    expect(error.kind).toBe("invalid-request");
+  });
 
   it("mutes a dismissed resource for the set days", async () => {
     const { api, clock } = createTestApi();
@@ -111,18 +114,18 @@ describe("the idle rule's options (contract section 8a)", () => {
   });
 
   it("counts data as stale after the set minutes", async () => {
-    const stale = createTestApi("stale-data");
-    await stale.api.updateGuardianSettings({ idleRule: { staleAfterMinutes: 15 } });
-    expect((await stale.api.getGuardianStatus()).state).toBe("live");
-    expect((await stale.api.approveAction("act_55")).status).toBe("running");
-
     const monday = createTestApi();
-    monday.state.dataUpdatedAt = monday.clock.now() - 7 * MINUTE;
+    monday.state.dataUpdatedAt = monday.clock.now() - 3 * MINUTE;
     expect((await monday.api.getGuardianStatus()).state).toBe("live");
-    await monday.api.updateGuardianSettings({ idleRule: { staleAfterMinutes: 5 } });
+    await monday.api.updateGuardianSettings({ idleRule: { staleAfterMinutes: 2 } });
     expect((await monday.api.getGuardianStatus()).state).toBe("stale");
     const error = await failure(monday.api.approveAction("act_55"));
-    expect(error.message).toBe("Data is 7 minutes old. Guardian won’t act until it is fresh.");
+    expect(error.message).toBe("Data is 3 minutes old. Guardian won’t act until it is fresh.");
+
+    // The strictest choice still never lets 12-minute-old data through (stale-data).
+    const stale = createTestApi("stale-data");
+    await stale.api.updateGuardianSettings({ idleRule: { staleAfterMinutes: 10 } });
+    expect((await stale.api.getGuardianStatus()).state).toBe("stale");
   });
 });
 

@@ -104,12 +104,11 @@ function idleFixNote(input: BudgetReviewInput, phase: BudgetPhase): string | nul
 /**
  * The running clusters by cost per hour, with the pause target named. Once
  * paused (03.4), the target stays first at $0.00/hr, so the table shows
- * what changed.
+ * what changed. A closed finding or a cancelled rule names no target.
  */
 export function budgetDrivers(input: BudgetReviewInput, phase: BudgetPhase): DriversView {
   const { budget } = input;
-  // A closed finding has no rule any more, so no job is named as its target.
-  const target = phase === "closed" ? null : pauseTarget(input);
+  const target = phase === "closed" || phase === "cancelled" ? null : pauseTarget(input);
   const resources = groupResources(input.data.instances);
   const running = resources.filter((resource) =>
     resource.instances.some((instance) => instance.status === "running"),
@@ -185,7 +184,7 @@ function notifiesRow(action: Action, paused: boolean): ChangeRow[] {
 /** The rule's facts for each phase, with the caution when no save point is known (C5). */
 export function budgetRule(input: BudgetReviewInput, phase: BudgetPhase): RuleView | null {
   const { action, budget, now } = input;
-  if (!action || phase === "closed") return null;
+  if (!action || phase === "closed" || phase === "cancelled") return null;
   const target = pauseTarget(input);
   const name = target?.name ?? "The job";
   const known = checkpointKnown(target);

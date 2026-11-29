@@ -96,7 +96,7 @@ describe("ChartFrame", () => {
 
     const image = screen.getByRole("img");
     expect(image).toHaveFocus();
-    expect(image).toHaveClass("focus-visible:ring-[3px]", "focus-visible:ring-ring/55");
+    expect(image).toHaveClass("focus-visible:ring-focus", "focus-visible:ring-ring/55");
     await user.tab();
     expect(document.body).toHaveFocus();
   });

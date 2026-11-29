@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/guardian/skeleton/skeleton";
 import { StateMessage } from "@/components/guardian/state-message/state-message";
 import { SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { SCROLL_BODY } from "./scroll-body";
 
 /**
  * The panel while its finding loads: the shapes of the header, the strip
@@ -25,7 +26,7 @@ export function PanelSkeleton() {
         <Skeleton className="w-full" />
         <Skeleton className="h-7 w-80" />
       </SheetHeader>
-      <SheetBody aria-busy="true">
+      <SheetBody aria-busy="true" {...SCROLL_BODY}>
         <p role="status" className="sr-only">
           Loading the finding
         </p>
@@ -56,7 +57,7 @@ export function PanelMessage({ tone = "neutral", title, detail, action }: PanelM
         </SheetTitle>
         <SheetDescription className="sr-only">{detail}</SheetDescription>
       </SheetHeader>
-      <SheetBody>
+      <SheetBody {...SCROLL_BODY}>
         <div
           role={tone === "danger" ? "alert" : undefined}
           className="flex flex-col items-center px-6 py-24"

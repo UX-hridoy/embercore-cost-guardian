@@ -25,7 +25,7 @@ const toggleVariants = cva(
     "inline-flex items-center justify-center gap-2 rounded-md border border-transparent",
     "text-foreground text-sm font-medium whitespace-nowrap",
     "transition-[background-color,border-color,box-shadow,color] outline-none motion-reduce:transition-none",
-    "focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+    "focus-visible:ring-ring/55 focus-visible:ring-focus",
     "disabled:pointer-events-none disabled:opacity-50",
     "data-[state=on]:bg-accent",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",

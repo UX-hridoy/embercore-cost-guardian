@@ -126,7 +126,14 @@ export type RecheckOutcome =
   | { passed: true }
   | {
       passed: false;
-      reason: "protected" | "stopped-by-other" | "became-busy" | "stale-data";
+      reason:
+        | "protected"
+        | "serving"
+        | "stopped-by-other"
+        | "became-busy"
+        | "stale-data"
+        /** A budget pause only: spend is no longer at or past the trigger. */
+        | "below-trigger";
       message: string;
     };
 
@@ -151,6 +158,17 @@ export type ActionRecord = {
   /** True when a person chose "Stop without snapshot" (B5): no snapshot step at all. */
   withoutSnapshot: boolean;
   cancelledAt: number | null;
+  /**
+   * Why it was called off before it ran, when a person's change did it (a
+   * waiting budget rule whose job was protected). Shown as the action's error.
+   */
+  cancelReason: string | null;
+  /**
+   * When one of its machines was protected while it ran but before it acted
+   * (during the snapshot): the action is cancelled at that moment (contract
+   * section 9). A protection during the re-check is caught by the re-check.
+   */
+  protectedAt: number | null;
   /** When each undo was asked for. A later one is a retry after a failed restart. */
   undoRequests: number[];
   /**

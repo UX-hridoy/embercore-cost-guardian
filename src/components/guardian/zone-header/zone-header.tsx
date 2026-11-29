@@ -77,7 +77,7 @@ function ZoneHeaderLink({ asChild = false, className, ...props }: ZoneHeaderLink
       data-slot="zone-header-link"
       className={cn(
         "text-caption text-muted-foreground shrink-0 rounded-xs whitespace-nowrap transition-colors outline-none",
-        "hover:text-foreground focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "hover:text-foreground focus-visible:ring-ring/55 focus-visible:ring-focus",
         className,
       )}
       {...props}

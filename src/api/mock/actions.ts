@@ -171,6 +171,7 @@ export function retry(
   record.attempt += 1;
   record.attemptStartedAt = now;
   record.recheckResult = null;
+  record.protectedAt = null;
   // The person who chose to go on without a snapshot is the one who approved this attempt.
   if (options.withoutSnapshot) record.approvedBy = state.currentUser;
   logEvent(state, {

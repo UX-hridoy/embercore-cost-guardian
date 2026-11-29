@@ -196,7 +196,9 @@ export function actionView(state: MockState, record: ActionRecord, now: number):
     approvedBy: record.approvedBy,
   };
   if (!timeline) {
-    if (record.cancelledAt !== null) return { ...base, status: "cancelled" };
+    if (record.cancelledAt !== null) {
+      return { ...base, status: "cancelled", error: record.cancelReason ?? base.error };
+    }
     return { ...base, status: waiting ? "approved" : "proposed" };
   }
   const { outcome } = timeline;

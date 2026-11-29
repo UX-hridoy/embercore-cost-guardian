@@ -28,6 +28,7 @@ import { PanelMessage, PanelSkeleton } from "./parts/panel-states";
 import type { ReviewInput } from "./model/review-input";
 import { focusFirstWorking, useKeepFocus } from "./use-keep-focus";
 import { useReviewData } from "./use-review-data";
+import { SCROLL_BODY } from "./parts/scroll-body";
 
 /** The default of the "After “actually busy”" setting, until the settings arrive. */
 const DEFAULT_MUTE_DAYS = 7;
@@ -122,7 +123,7 @@ function FindingPanel({
   return (
     <>
       <PanelHeader header={view.header} />
-      <SheetBody>
+      <SheetBody {...SCROLL_BODY}>
         <div className="px-6 pb-6">
           <MetricStrip metrics={view.metrics} label="Finding summary" />
         </div>

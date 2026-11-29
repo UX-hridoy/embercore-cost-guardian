@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { useRef, type ComponentProps } from "react";
+import { useCallback, useRef, useState, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
   useReturnFocus,
 } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
+import { PortalContainerProvider } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 
 /**
@@ -66,6 +67,11 @@ type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> & {
  * control inside (the default), or the close button, as the review panel
  * asks (02.1), so a reflex Enter never runs the primary action.
  *
+ * Menus, popovers, select lists and tooltips opened inside it are placed
+ * inside the panel, not at the end of the page, so they stay within the
+ * panel's dialog for screen readers. The panel sets no `transform` once
+ * it has slid in, so they are not clipped by its rounded corners.
+ *
  * It slides in 16px from the right while fading in, and leaves the same
  * way; both are skipped for people who ask their system for reduced motion.
  */
@@ -75,9 +81,21 @@ function SheetContent({
   initialFocus = "first",
   onOpenAutoFocus,
   onCloseAutoFocus,
+  ref,
   ...props
 }: SheetContentProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+
+  /** Keeps the panel element for the portal container and passes it on to the caller's ref. */
+  const panelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPanel(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   /**
    * The caller's own handler runs first. If it has not taken charge of
@@ -110,8 +128,9 @@ function SheetContent({
         )}
         {...props}
         {...focusHandlers}
+        ref={panelRef}
       >
-        {children}
+        <PortalContainerProvider container={panel}>{children}</PortalContainerProvider>
         <SheetPrimitive.Close asChild>
           <Button
             ref={closeButtonRef}
@@ -187,7 +206,7 @@ function SheetBody({ className, ...props }: ComponentProps<"div">) {
       data-slot="sheet-body"
       className={cn(
         "min-h-0 flex-1 overflow-y-auto outline-none",
-        "focus-visible:ring-ring/55 focus-visible:ring-[3px] focus-visible:ring-inset",
+        "focus-visible:ring-ring/55 focus-visible:ring-focus focus-visible:ring-inset",
         className,
       )}
       {...props}

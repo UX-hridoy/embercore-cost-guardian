@@ -29,7 +29,7 @@ const toasterStyle = { "--width": "27.5rem" } as CSSProperties;
 const toastClassNames = {
   toast: cn(
     "border-primary-border bg-secondary overlay-surface-glow text-secondary-foreground shadow-overlay flex w-(--width) items-center gap-3 rounded-lg border p-4 font-sans",
-    "focus-visible:ring-ring/55! focus-visible:ring-[3px]!",
+    "focus-visible:ring-ring/55! focus-visible:ring-focus!",
   ),
   icon: "flex shrink-0 items-center justify-center",
   content: "flex min-w-0 flex-1 flex-col gap-0.5",

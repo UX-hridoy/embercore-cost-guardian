@@ -60,7 +60,7 @@ describe("TruncatedText", () => {
     await user.tab();
     const text = screen.getByText(LONG_NAME, { selector: "[data-slot=truncated-text]" });
     expect(text).toHaveFocus();
-    expect(text).toHaveClass("focus-visible:ring-[3px]");
+    expect(text).toHaveClass("focus-visible:ring-focus");
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");

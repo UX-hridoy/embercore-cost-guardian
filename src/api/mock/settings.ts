@@ -12,11 +12,13 @@ import type {
   UpdateBudgetRequest,
 } from "../schemas";
 import { refuse } from "./refusal";
-import type { MockState } from "./state";
-import { actionView, insightView, instanceView } from "./views";
+import { PROTECTED_MESSAGE } from "./agent";
+import type { ActionRecord, MockState } from "./state";
+import { actionView, insightView, instanceView, isWaitingForTrigger, timelineOf } from "./views";
 import { budgetView } from "./budget-view";
 import { followBudgetChange } from "./budget-rules";
-import { dismissedRow } from "./log-rows";
+import { dismissedRow, endedBadlyRow } from "./log-rows";
+import { detachRule } from "./world";
 import { logEvent } from "./log";
 import { dollars, firstName } from "./words";
 
@@ -45,6 +47,57 @@ function findInsight(state: MockState, id: string) {
 function withdrawProposal(state: MockState, insight: Insight, now: number): void {
   const action = insight.proposedActionId ? state.actions.get(insight.proposedActionId) : undefined;
   if (action && actionView(state, action, now).status === "proposed") action.cancelledAt = now;
+}
+
+/**
+ * Protecting a resource cancels every action on it that has not acted yet
+ * (contract section 9): a proposal is withdrawn; an approved budget rule
+ * still waiting for its trigger is turned off; a Snapshot & stop in its
+ * re-check or snapshot is cancelled before anything is stopped (its
+ * re-check sees the protection; during the snapshot `protectedAt` ends it).
+ * An approved action is logged as cancelled with the reason; a withdrawn
+ * proposal is covered by the "protected" row. Once a stop or a pause has
+ * begun acting, it finishes, and its undo stays available.
+ */
+function cancelActionsOn(state: MockState, machineIds: readonly string[], now: number): void {
+  for (const record of state.actions.values()) {
+    if (!record.instanceIds.some((id) => machineIds.includes(id))) continue;
+    const status = actionView(state, record, now).status;
+    if (status === "proposed") {
+      record.cancelledAt = now;
+    } else if (status === "approved" && isWaitingForTrigger(record)) {
+      record.cancelledAt = now;
+      record.cancelReason = PROTECTED_MESSAGE;
+      const finding = state.insights.get(record.action.insightId);
+      if (finding) detachRule(finding, record);
+      logEvent(state, {
+        ...endedBadlyRow(
+          "action-cancelled",
+          "Pause rule turned off: the job was protected. Nothing was changed.",
+          {
+            insightId: record.action.insightId,
+            actionId: record.action.id,
+            resourceIds: record.instanceIds,
+          },
+        ),
+        at: now,
+      });
+    } else if (
+      status === "running" &&
+      record.protectedAt === null &&
+      beforeActing(state, record, now)
+    ) {
+      // The cancellation and its log row are written when the timeline passes this moment.
+      record.protectedAt = now;
+    }
+  }
+}
+
+/** True while a running Snapshot & stop is still in its re-check or snapshot step. */
+function beforeActing(state: MockState, record: ActionRecord, now: number): boolean {
+  if (record.action.type !== "snapshot-and-stop") return false;
+  const stop = timelineOf(state, record)?.steps[2];
+  return stop === undefined || now < stop.startedAt;
 }
 
 /** Hides an open or watched finding until a later time. */
@@ -76,18 +129,20 @@ export function dismiss(state: MockState, now: number, id: string, reason: Dismi
     refuse("conflict", "This finding is already closed.");
   }
   withdrawProposal(state, current, now);
+  const name =
+    state.instances.get(record.insight.resourceIds[0] ?? "")?.instance.name ??
+    record.insight.headline;
   const muted = reason === "actually-busy";
   const muteDays = state.settings.idleRule.muteDays;
   record.insight = {
     ...record.insight,
+    // Its closed wording, as the Done rows say it (flows F2); a stop does the same.
+    headline: muted ? "Dismissed as busy" : "Dismissed for now",
     status: muted ? "muted" : "dismissed",
     mutedUntil: muted ? new Date(now + muteDays * DAY).toISOString() : null,
     dismissReason: reason,
     closedAt: new Date(now).toISOString(),
   };
-  const name =
-    state.instances.get(record.insight.resourceIds[0] ?? "")?.instance.name ??
-    record.insight.headline;
   logEvent(state, {
     ...dismissedRow(
       state.currentUser,
@@ -106,8 +161,9 @@ export function dismiss(state: MockState, now: number, id: string, reason: Dismi
 
 /**
  * Marks a resource protected or not: a single machine by its id, or a
- * whole cluster by its cluster id. Protecting it withdraws any proposal on
- * it and moves its open findings to Watching with the reason.
+ * whole cluster by its cluster id. Protecting it cancels every action on
+ * it that has not acted yet and moves its open findings to Watching with
+ * the reason.
  */
 export function setProtected(state: MockState, now: number, id: string, value: boolean): Instance {
   const records = [...state.instances.values()].filter(
@@ -123,6 +179,7 @@ export function setProtected(state: MockState, now: number, id: string, value: b
     };
   }
   if (value) {
+    cancelActionsOn(state, ids, now);
     for (const insightRecord of state.insights.values()) {
       const insight = insightView(state, insightRecord, now);
       if (
@@ -130,7 +187,6 @@ export function setProtected(state: MockState, now: number, id: string, value: b
         (insight.status !== "open" && insight.status !== "watching")
       )
         continue;
-      withdrawProposal(state, insight, now);
       insightRecord.insight = {
         ...insightRecord.insight,
         status: "watching",

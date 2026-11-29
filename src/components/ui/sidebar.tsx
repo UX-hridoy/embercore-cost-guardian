@@ -9,14 +9,27 @@ import { cn } from "@/lib/utils";
  * From the top it holds a `SidebarHeader`, optional `SidebarActions`, the
  * `SidebarNav` and a `SidebarFooter`.
  *
+ * It is a complementary landmark (`aside`), so the brand, the actions and
+ * the account row sit inside a landmark too, not only the links in the
+ * `SidebarNav`. Screen readers announce it by its name, "Sidebar" unless
+ * you pass another `aria-label`. Place it beside `main`, never inside it.
+ *
  * It fills the height it is given and never collapses: the screens show
  * no collapsed state. Place it beside the page; it does not position
  * itself.
  */
-function Sidebar({ className, ...props }: ComponentProps<"div">) {
+function Sidebar({
+  className,
+  "aria-label": ariaLabel = "Sidebar",
+  ...props
+}: ComponentProps<"aside"> & {
+  /** The landmark's name for screen readers. Defaults to "Sidebar". */
+  "aria-label"?: string;
+}) {
   return (
-    <div
+    <aside
       data-slot="sidebar"
+      aria-label={ariaLabel}
       className={cn(
         "bg-sidebar text-sidebar-foreground flex h-full w-64 shrink-0 flex-col gap-2 p-2",
         className,
@@ -146,7 +159,7 @@ function SidebarMenuButton({ className, asChild = false, ...props }: SidebarMenu
         "text-sidebar-foreground flex h-8 w-full items-center gap-2 rounded-md p-2 text-sm outline-none",
         "transition-[background-color,box-shadow,color] motion-reduce:transition-none",
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        "focus-visible:ring-sidebar-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:ring-sidebar-ring/55 focus-visible:ring-focus",
         "aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:font-medium",
         "[&>span]:truncate [&>svg]:pointer-events-none",
         className,

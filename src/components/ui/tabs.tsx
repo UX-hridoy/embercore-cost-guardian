@@ -89,7 +89,7 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
         "inline-flex h-7 shrink-0 items-center justify-center gap-2 rounded-full",
         "text-foreground border border-transparent px-2.75 text-sm font-medium whitespace-nowrap",
         "transition-[background-color,border-color,box-shadow,color] outline-none motion-reduce:transition-none",
-        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:inset-shadow-raised",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -113,7 +113,7 @@ function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitiv
       data-slot="tabs-content"
       className={cn(
         "flex-1 rounded-md outline-none",
-        "focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:ring-ring/55 focus-visible:ring-focus",
         className,
       )}
       {...props}

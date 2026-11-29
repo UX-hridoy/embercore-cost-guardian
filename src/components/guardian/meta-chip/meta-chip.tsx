@@ -94,7 +94,7 @@ function MetaChip({ kind, label, initial, className, ...props }: MetaChipProps) 
       data-kind={kind}
       className={cn(
         "border-border-subtle bg-surface-sunken text-caption text-foreground inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border pr-2.5",
-        "has-focus-visible:ring-ring/55 has-focus-visible:ring-[3px]",
+        "has-focus-visible:ring-ring/55 has-focus-visible:ring-focus",
         kind === "owner" ? "pl-1" : "pl-2",
         className,
       )}

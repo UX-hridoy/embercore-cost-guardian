@@ -759,3 +759,6 @@ The owner approved correcting Figma's sample numbers so the screens and the work
 ### Activity alignment after the 5e build, 2026-11-29
 - 05.2 could not be reached as drawn (People · Today is never empty: Maya's 07:40 dismissal). Its active tab is now System, the title "No activity from the system today", the line "Snapshots, restarts and billing changes will be listed here."
 - 05.2's This month card corrected to the data before the hero is stopped: 5 actions · 3 approved, 2 automatic; stopped 5; paused 0 (05.1 shows 6 / 4 / 2 / 6 / 0 after the stop).
+
+### 01.12 zone cards fixed at the source, 2026-11-29
+The Quality Gate's comparison of 01.12 (1024 wide) failed because both zone cards had fixed heights of 933px with empty space at the bottom. Both now hug their content, and the Spend Guardrails card body uses fixed 20px gaps instead of space-between (the same spacing the build uses at 1440). Idle Watchdog is 913px and Spend Guardrails 911px, within the accepted 1px of the build (912 and 910). The visual test passes at 7.05% (limit 8%); all 21 compared frames pass.

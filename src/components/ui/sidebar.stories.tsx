@@ -122,7 +122,9 @@ function Navigation({ current, longLabel }: NavigationProps) {
 /**
  * Stories show the full left navigation at the height of a laptop window.
  * Move the pointer over a link for its hover fill, or press Tab to walk
- * through the links and see the focus ring.
+ * through the links and see the focus ring. The whole column is one
+ * landmark (an `aside` named "Sidebar"); the links sit in the "Main"
+ * navigation inside it.
  */
 const meta = {
   title: "Kit/Sidebar",

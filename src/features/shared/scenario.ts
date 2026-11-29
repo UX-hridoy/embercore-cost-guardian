@@ -18,9 +18,13 @@ export function isKnownScenario(id: string | null | undefined): id is string {
  * Starts the scenario named in the URL, or the default one. Runs once, in
  * the browser, before the first request, so every screen reads the chosen
  * scenario from its very first load.
+ *
+ * The URL is listened to only where the scenario switcher is shown
+ * (`demoToolsEnabled`, decision 77): scenarios are a demo tool. Anywhere
+ * else the default scenario runs, whatever the address says.
  */
 export function startScenarioFromUrl(search: string): void {
-  const requested = new URLSearchParams(search).get(SCENARIO_PARAM);
+  const requested = demoToolsEnabled() ? new URLSearchParams(search).get(SCENARIO_PARAM) : null;
   const scenarios = listScenarios();
   if (scenarios.length === 0) return; // A real backend: there are no scenarios.
   const id = isKnownScenario(requested) ? requested : scenarios[0]?.id;

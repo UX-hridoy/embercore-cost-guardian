@@ -33,7 +33,15 @@ const twMerge = extendTailwindMerge({
       /* The named shadows and corner sizes in src/styles/theme.css */
       shadow: ["card", "overlay", "glow-primary", "glow-destructive"],
       "inset-shadow": ["raised", "raised-soft"],
-      radius: ["checkbox", "skeleton", "status-badge"],
+      radius: ["checkbox", "skeleton", "status-badge", "bar"],
+    },
+    classGroups: {
+      /*
+       * The kit focus ring width in src/styles/theme.css (`ring-focus`).
+       * Without this, the merger takes it for a ring color and drops the
+       * real color (`ring-ring/55`) beside it.
+       */
+      "ring-w": [{ ring: ["focus"] }],
     },
   },
 });

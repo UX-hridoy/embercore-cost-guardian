@@ -15,8 +15,12 @@ import { email, id, isoDateTime } from "./common";
 export const IDLE_FOR_HOURS_OPTIONS = [1, 2, 4, 8] as const;
 /** "After “actually busy”": days a dismissed resource stays muted. */
 export const MUTE_DAYS_OPTIONS = [1, 3, 7, 14, 30] as const;
-/** "Ignore data older than": minutes after which data is stale. */
-export const STALE_AFTER_MINUTES_OPTIONS = [5, 10, 15, 30] as const;
+/**
+ * "Ignore data older than": minutes after which data is stale. Never more
+ * than 10, the agent's own rule (decision 77): the setting can only make
+ * Guardian stricter.
+ */
+export const STALE_AFTER_MINUTES_OPTIONS = [2, 5, 10] as const;
 
 /** One of a list of numbers. */
 const oneOf = <T extends readonly [number, ...number[]]>(options: T) =>

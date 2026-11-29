@@ -51,3 +51,7 @@ debug-storybook.log
 .claude/settings.local.json
 .vitest-attachments
 __screenshots__
+
+# Quality Gate test output (Playwright results, screenshots, visual diffs)
+/tests/output/
+/tests/visual/output/

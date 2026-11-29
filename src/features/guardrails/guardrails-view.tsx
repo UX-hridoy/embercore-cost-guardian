@@ -34,8 +34,10 @@ export function GuardrailsView({ data }: { data: GuardrailsData }) {
   const form = useGuardrailsForm(data);
   const [confirmingHardStop, setConfirmingHardStop] = useState(false);
   const [protecting, setProtecting] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const dirty = form.changes.length > 0;
-  const guard = useLeaveGuard(dirty);
+  // While Save is sending, the changes are on their way: leaving loses nothing, so nothing is asked.
+  const guard = useLeaveGuard(dirty && !form.saving);
 
   const invalid = Object.keys(form.check.errors).length;
   const rows = protectedRows(data.instances, form.draft.protectedIds, form.saved.protectedIds);
@@ -50,6 +52,16 @@ export function GuardrailsView({ data }: { data: GuardrailsData }) {
   const showFirstError = () =>
     pageRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
 
+  /**
+   * Save and Discard turn off once pressed, which would drop keyboard focus
+   * to the page. Focus moves to the page heading first, so the next Tab
+   * continues from the top of the form; the toast announces the result.
+   */
+  const keepFocus = (run: () => void) => () => {
+    headingRef.current?.focus();
+    run();
+  };
+
   const listed = form.changes.slice(0, LISTED_CHANGES);
   const rest = form.changes.length - listed.length;
 
@@ -57,17 +69,26 @@ export function GuardrailsView({ data }: { data: GuardrailsData }) {
     <section ref={pageRef} aria-labelledby={headingId} className="flex flex-col gap-6 p-6">
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={headingId} className="text-title-lg text-foreground">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-title-lg text-foreground outline-none"
+          >
             Guardrails
           </h2>
           <p className="text-muted-foreground text-sm">
             The limits Guardian works inside. It never crosses them.
           </p>
         </div>
-        <Button variant="outline" disabled={!dirty || form.saving} onClick={form.discard}>
+        <Button
+          variant="outline"
+          disabled={!dirty || form.saving}
+          onClick={keepFocus(form.discard)}
+        >
           Discard
         </Button>
-        <Button disabled={!form.canSave} loading={form.saving} onClick={form.save}>
+        <Button disabled={!form.canSave} loading={form.saving} onClick={keepFocus(form.save)}>
           Save changes
         </Button>
       </div>

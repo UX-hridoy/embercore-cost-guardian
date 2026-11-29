@@ -26,6 +26,14 @@ describe("cn", () => {
     expect(cn("rounded-md", "rounded-checkbox")).toBe("rounded-checkbox");
     expect(cn("rounded-skeleton", "rounded-full")).toBe("rounded-full");
     expect(cn("rounded-status-badge", "rounded-md")).toBe("rounded-md");
+    expect(cn("rounded-md", "rounded-bar")).toBe("rounded-bar");
     expect(cn("text-avatar", "text-data-secondary")).toBe("text-avatar text-data-secondary");
+  });
+
+  it("keeps the focus ring width beside a ring color", () => {
+    expect(cn("focus-visible:ring-ring/55 focus-visible:ring-focus")).toBe(
+      "focus-visible:ring-ring/55 focus-visible:ring-focus",
+    );
+    expect(cn("ring-[3px]", "ring-focus")).toBe("ring-focus");
   });
 });

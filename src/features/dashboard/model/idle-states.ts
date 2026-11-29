@@ -77,6 +77,40 @@ export type AllClearView = {
   idleGpus: { value: string; suffix: string };
 };
 
+/**
+ * The running resources Guardian watches because they started moments ago
+ * (blocked by "just-started"), such as a cluster restarted by an undo.
+ * They bill while Guardian waits to judge them, so the zone must not say
+ * nothing is wasted (flows F3).
+ */
+function justStartedNames(data: DashboardData): string[] {
+  const watched = data.insights.filter(
+    (insight) =>
+      insight.type === "idle" &&
+      insight.status === "watching" &&
+      insight.blockedBy === "just-started",
+  );
+  return runningResources(data.instances)
+    .filter((resource) =>
+      watched.some((insight) =>
+        resource.instances.some((instance) => insight.resourceIds.includes(instance.id)),
+      ),
+    )
+    .map((resource) => resource.name);
+}
+
+/** The zone's sentence: nothing wasted, or which resource Guardian is still watching after a start. */
+function allClearDescription(data: DashboardData, gpus: number, watched: number): string {
+  const started = justStartedNames(data);
+  if (started.length > 0) {
+    const one = started.length === 1;
+    return `${started.join(" and ")} ${one ? "is" : "are"} running. ${one ? "It" : "They"} started recently, so Guardian is watching before calling ${one ? "it" : "them"} idle.`;
+  }
+  return watched === 0
+    ? `All ${formatCount(gpus, "GPU")} are doing real work. Nothing is being wasted.`
+    : `Nothing is being wasted. Guardian is watching ${formatCount(watched, "quiet resource")}.`;
+}
+
 export function allClearView(data: DashboardData): AllClearView {
   const gpus = runningResources(data.instances).reduce((sum, r) => sum + r.gpuCount, 0);
   const watched = data.insights.filter(
@@ -86,10 +120,7 @@ export function allClearView(data: DashboardData): AllClearView {
   const wasted = openIdleFindings(data.insights).reduce((sum, i) => sum + i.costSoFar, 0);
   return {
     headline: "All clear",
-    description:
-      watched === 0
-        ? `All ${formatCount(gpus, "GPU")} are doing real work. Nothing is being wasted.`
-        : `Nothing is being wasted. Guardian is watching ${formatCount(watched, "quiet resource")}.`,
+    description: allClearDescription(data, gpus, watched),
     lastCheck: `Last check ${formatRelative(lastCheck, data.now, "short")}`,
     nextCheck: `next ${formatRelative(lastCheck + EVALUATE_EVERY_MS, data.now, "short")}`,
     wastedNow: formatMoney(wasted),

@@ -107,7 +107,7 @@ describe("ScrollArea", () => {
     );
 
     expect(getViewport()).toHaveClass(
-      "focus-visible:ring-[3px]",
+      "focus-visible:ring-focus",
       "focus-visible:ring-inset",
       "outline-none",
     );

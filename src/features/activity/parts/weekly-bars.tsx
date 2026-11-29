@@ -21,7 +21,7 @@ export function WeeklyBars({ weeks }: { weeks: readonly WeekBar[] }) {
           <span
             key={week.short}
             className={cn(
-              "min-w-0 flex-1 rounded-[3px]",
+              "rounded-bar min-w-0 flex-1",
               week.current ? "bg-data-primary" : "bg-data-muted",
               week.percent > 0 && "min-h-0.5",
             )}

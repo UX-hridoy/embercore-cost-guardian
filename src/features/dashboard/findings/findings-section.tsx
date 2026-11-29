@@ -42,7 +42,7 @@ export function FindingsHeading({
       <h2 id={headingId} className="text-title-lg text-foreground">
         <Link
           href={href}
-          className="focus-visible:ring-ring/55 rounded-xs underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+          className="focus-visible:ring-ring/55 focus-visible:ring-focus rounded-xs underline-offset-4 outline-none hover:underline"
         >
           Guardian findings
         </Link>

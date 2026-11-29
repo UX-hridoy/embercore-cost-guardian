@@ -35,6 +35,11 @@ export type BudgetPhase =
   | "paused"
   /** The rule's run failed. */
   | "failed"
+  /**
+   * The rule was called off before it acted: its job was protected, or the
+   * re-check when spend reached the trigger said no (contract section 9).
+   */
+  | "cancelled"
   /** The finding closed: the budget was raised (C11), or it got back on pace. */
   | "closed";
 
@@ -48,6 +53,10 @@ export function budgetPhase(insight: Insight, action: Action | null): BudgetPhas
       return "paused";
     case "failed":
       return "failed";
+    case "cancelled":
+      // A rule someone approved and Guardian called off; a withdrawn proposal was never approved.
+      if (action.approvedBy !== null && insight.status === "open") return "cancelled";
+      break;
     case "proposed":
       if (insight.status === "open") return "proposal";
       break;

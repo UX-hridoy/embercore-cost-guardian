@@ -71,6 +71,25 @@ describe("Sidebar", () => {
     expect(within(nav).queryByText("Sam Morgan")).not.toBeInTheDocument();
   });
 
+  it("is a named complementary landmark that holds the brand, nav and account", () => {
+    render(<Example />);
+
+    const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
+    expect(sidebar.tagName).toBe("ASIDE");
+    expect(sidebar).toHaveAttribute("data-slot", "sidebar");
+    expect(within(sidebar).getByText("Embercore")).toBeInTheDocument();
+    expect(within(sidebar).getByRole("button", { name: "Review findings" })).toBeInTheDocument();
+    expect(within(sidebar).getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(within(sidebar).getByText("Sam Morgan")).toBeInTheDocument();
+  });
+
+  it("takes another landmark name through aria-label", () => {
+    render(<Sidebar aria-label="App" />);
+
+    expect(screen.getByRole("complementary", { name: "App" })).toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "Sidebar" })).not.toBeInTheDocument();
+  });
+
   it("draws each group as a list of links", () => {
     render(<Example />);
 

@@ -12,6 +12,8 @@ import {
   spendRows,
 } from "./spend-figures";
 import { statFigures } from "./stat-figures";
+import { createTestApi } from "@/api/mock/testing";
+
 import { loadDashboardData } from "./test-data";
 
 describe("First use (01.2)", async () => {
@@ -52,6 +54,20 @@ describe("First use (01.2)", async () => {
       title: "No findings yet",
       detail: "What Guardian notices will be listed here.",
     });
+  });
+});
+
+describe("All clear right after an undo (Phase 6, flows F3)", () => {
+  it("says the restarted cluster is running and watched, not that nothing is wasted", async () => {
+    const test = createTestApi();
+    await test.api.approveAction("act_55");
+    test.clock.advance(3 * 60_000); // stopped at 2 min 48 s
+    await test.api.undoAction("act_55");
+    test.clock.advance(2 * 60_000); // running again after about 1 min 40 s
+    const data = await loadDashboardData("monday-morning", test);
+    expect(allClearView(data).description).toBe(
+      "training-cluster-2 is running. It started recently, so Guardian is watching before calling it idle.",
+    );
   });
 });
 

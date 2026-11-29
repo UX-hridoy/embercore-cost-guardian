@@ -189,22 +189,27 @@ function stoppedSince(machine: InstanceRecord, at: number): number | null {
   return ends.length ? Math.max(...ends) : null;
 }
 
+/** The words of a re-check that found the machines protected. */
+export const PROTECTED_MESSAGE = "Protected. Guardian will not act. Nothing was changed.";
+
 /**
- * The re-check just before acting (step 1): the rules run again on the
- * state at that moment. If the machines were protected, already stopped,
- * became busy or the data went stale, the action is cancelled and nothing
- * is touched.
+ * The checks every action runs before it acts, idle stop and budget pause
+ * alike: not protected, not a serving workload, not already stopped, and
+ * the data fresh. null when they all pass.
  */
-export function recheck(
+function standingRules(
   machines: readonly InstanceRecord[],
   at: number,
   data: DataFreshness,
-): RecheckOutcome {
+): Extract<RecheckOutcome, { passed: false }> | null {
   if (machines.some((machine) => machine.instance.protected)) {
+    return { passed: false, reason: "protected", message: PROTECTED_MESSAGE };
+  }
+  if (machines.some((machine) => machine.instance.workloadType === "serving")) {
     return {
       passed: false,
-      reason: "protected",
-      message: "Protected. Guardian will not act. Nothing was changed.",
+      reason: "serving",
+      message: "Serving endpoint. Guardian never stops it. Nothing was changed.",
     };
   }
   const stopped = machines.find((machine) => stoppedSince(machine, at) !== null);
@@ -217,6 +222,31 @@ export function recheck(
       message: `Already stopped${who} ${ago(at - since)} ago.`,
     };
   }
+  const age = data.ageMinutesAt(at);
+  if (age > data.staleAfterMinutes) {
+    return {
+      passed: false,
+      reason: "stale-data",
+      message: `Data is ${Math.floor(age)} minutes old. Nothing was changed.`,
+    };
+  }
+  return null;
+}
+
+/**
+ * The re-check of a Snapshot & stop just before acting (step 1): the rules
+ * run again on the state at that moment. If the machines were protected,
+ * serve traffic, were already stopped, became busy or the data went stale,
+ * the action is cancelled and nothing is touched.
+ */
+export function recheck(
+  machines: readonly InstanceRecord[],
+  at: number,
+  data: DataFreshness,
+): RecheckOutcome {
+  const ruled = standingRules(machines, at, data);
+  // Order as before: a protection or a teammate's stop is named before new work.
+  if (ruled && ruled.reason !== "stale-data") return ruled;
   const busy = machines
     .map((machine) => machine.busyFrom)
     .filter((time): time is number => time !== null && time <= at);
@@ -227,16 +257,38 @@ export function recheck(
       message: `It became busy ${ago(at - Math.min(...busy))} ago. Nothing was changed.`,
     };
   }
-  const age = data.ageMinutesAt(at);
-  if (age > data.staleAfterMinutes) {
+  return ruled ?? { passed: true };
+}
+
+/**
+ * The re-check of a budget pause when spend reaches its trigger (contract
+ * section 9): the job must not be protected or serving, nor stopped
+ * already, the data must be fresh, and spend must still be at or past the
+ * trigger. A rule can fire days after it was approved, while nobody is
+ * watching, which is exactly when this matters. `spend` is the spend at
+ * that moment; left out, the spend check is skipped (it is applied when
+ * the verdict is kept, in `world.ts`, which knows the budget).
+ */
+export function budgetRecheck(
+  machines: readonly InstanceRecord[],
+  at: number,
+  data: DataFreshness,
+  spend?: { reached: number; trigger: number },
+): RecheckOutcome {
+  const ruled = standingRules(machines, at, data);
+  if (ruled) return ruled;
+  if (spend && spend.reached < spend.trigger) {
     return {
       passed: false,
-      reason: "stale-data",
-      message: `Data is ${Math.floor(age)} minutes old. Nothing was changed.`,
+      reason: "below-trigger",
+      message: "Spend is below the trigger again. Nothing was changed.",
     };
   }
   return { passed: true };
 }
+
+/** The message of an action cancelled because its machines were protected during the snapshot. */
+export const PROTECTED_MID_SNAPSHOT_MESSAGE = "Protected during the snapshot. Nothing was stopped.";
 
 /** How fresh the measurements are at a moment, and the rule they are judged by. */
 export type DataFreshness = {
@@ -264,12 +316,15 @@ export type Timeline = {
 /**
  * Works out the course of the current attempt of an approved action.
  * Snapshot & stop: re-check, snapshot, stop, confirm. A graceful job stop:
- * trigger, save, stop, confirm (its design has no re-check step); its first
- * step lasts until spend reached the trigger, so `triggeredAt` must be
- * known. The machines are stopped when step 3 ends; the action completes
- * when step 4 ends. A failing step ends the attempt there, with nothing
- * after it run. A planned failure hits the first attempt only, and a retry
- * after a failed stop skips the snapshot, which exists already (B8).
+ * trigger, save, stop, confirm; its first step lasts until spend reached
+ * the trigger, so `triggeredAt` must be known, and it ends with the
+ * re-check (no step of its own in the design: step 1 ends as cancelled).
+ * The machines are stopped when step 3 ends; the action completes when
+ * step 4 ends. A failing step ends the attempt there, with nothing after
+ * it run. A planned failure hits the first attempt only, and a retry after
+ * a failed stop skips the snapshot, which exists already (B8). A machine
+ * protected during the snapshot cancels the action at that moment, before
+ * anything is stopped (contract section 9).
  */
 export function timelineFor(
   record: ActionRecord,
@@ -287,9 +342,33 @@ export function timelineFor(
     if (index === 1 && (record.skipSnapshot || record.withoutSnapshot)) seconds = 0;
     let end = cursor + seconds * SECOND;
     if (index === 0 && record.triggeredAt !== null) end = Math.max(end, record.triggeredAt);
+    const protectedAt = record.protectedAt;
+    if (
+      index === 1 &&
+      record.action.type === "snapshot-and-stop" &&
+      protectedAt !== null &&
+      protectedAt >= cursor &&
+      protectedAt < end
+    ) {
+      steps.push({ startedAt: cursor, finishedAt: protectedAt });
+      return {
+        steps,
+        outcome: {
+          kind: "cancelled",
+          at: protectedAt,
+          step: 1,
+          message: PROTECTED_MID_SNAPSHOT_MESSAGE,
+          reason: "protected",
+        },
+      };
+    }
     steps.push({ startedAt: cursor, finishedAt: end });
-    if (index === 0 && record.action.type === "snapshot-and-stop") {
-      const check = record.recheckResult ?? recheck(machines, end, data);
+    if (index === 0) {
+      const check =
+        record.recheckResult ??
+        (record.action.type === "graceful-stop-job"
+          ? budgetRecheck(machines, end, data)
+          : recheck(machines, end, data));
       if (!check.passed) {
         return {
           steps,

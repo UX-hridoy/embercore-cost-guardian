@@ -73,6 +73,15 @@ export function budgetSteps(input: BudgetReviewInput, phase: BudgetPhase): Steps
         live: false,
         steps: progressSteps(action.steps, "Not started"),
       };
+    case "cancelled": {
+      const at = action.steps.findIndex((step) => step.status === "cancelled");
+      return {
+        heading: "What happened",
+        meta: at === -1 ? "" : `cancelled at step ${at + 1}`,
+        live: false,
+        steps: progressSteps(action.steps, "Not started"),
+      };
+    }
     default:
       return null;
   }
@@ -153,6 +162,11 @@ export function budgetFooter(input: BudgetReviewInput, phase: BudgetPhase): Foot
       return {
         note: { tone: "danger", text: "Nothing else was changed." },
         actions: [{ kind: "close", label: "Close", primary: true }, activity],
+      };
+    case "cancelled":
+      return {
+        note: { tone: "success", text: "Nothing was changed. Guardian keeps watching." },
+        actions: [{ kind: "close", label: "Close", primary: true }, raise, activity],
       };
     case "closed":
       return {

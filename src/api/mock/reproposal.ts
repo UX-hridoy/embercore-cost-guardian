@@ -60,6 +60,8 @@ function repeatedAction(state: MockState, from: ActionRecord): ActionRecord {
     skipSnapshot: false,
     withoutSnapshot: false,
     cancelledAt: null,
+    cancelReason: null,
+    protectedAt: null,
     undoRequests: [],
     recheckResult: null,
     applied: new Set(),

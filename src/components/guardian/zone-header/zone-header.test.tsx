@@ -72,7 +72,7 @@ describe("ZoneHeaderLink", () => {
 
     expect(screen.getByRole("link")).toHaveClass(
       "hover:text-foreground",
-      "focus-visible:ring-[3px]",
+      "focus-visible:ring-focus",
       "focus-visible:ring-ring/55",
     );
   });

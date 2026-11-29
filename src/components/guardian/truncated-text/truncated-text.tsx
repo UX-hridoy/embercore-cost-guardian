@@ -85,7 +85,7 @@ function TruncatedText({
             className={cn(
               "block truncate",
               !asChild &&
-                "focus-visible:ring-ring/55 rounded-xs outline-none focus-visible:ring-[3px]",
+                "focus-visible:ring-ring/55 focus-visible:ring-focus rounded-xs outline-none",
               className,
             )}
             {...props}

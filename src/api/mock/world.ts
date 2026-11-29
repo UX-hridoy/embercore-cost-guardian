@@ -9,7 +9,7 @@
  * rule starts when spend reaches its trigger, and a finding put back to
  * Watching by an undo is proposed again once the resource stays idle.
  */
-import { recheck, undoTimelineFor, type Timeline } from "./agent";
+import { budgetRecheck, recheck, undoTimelineFor, type Timeline } from "./agent";
 import { spendAt } from "./budget-view";
 import { startBilling, stopBilling } from "./billing";
 import { logEvent } from "./log";
@@ -24,6 +24,7 @@ import {
   type LogRow,
   type Refs,
 } from "./log-rows";
+import { proposeAgainAfterTurnOff } from "./budget-rules";
 import { settleReproposals } from "./reproposal";
 import type { StoppedOutside } from "../schemas";
 import type { ActionRecord, InsightRecord, MockState } from "./state";
@@ -117,6 +118,17 @@ function stoppedOutsideOf(record: ActionRecord): StoppedOutside | null {
   };
 }
 
+/**
+ * Leaves a budget finding open without the rule that was called off
+ * (contract section 9): the forecast still stands, but the job may not be
+ * paused (protected, serving, stale data). Its panel still shows what
+ * happened, from the action, and a person can still raise the budget.
+ */
+export function detachRule(insightRecord: InsightRecord, record: ActionRecord): void {
+  if (insightRecord.insight.proposedActionId !== record.action.id) return;
+  insightRecord.insight = { ...insightRecord.insight, proposedActionId: null };
+}
+
 /** What the end of an attempt does to its finding and the log. */
 function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline["outcome"]): void {
   const insightRecord = state.insights.get(record.action.insightId);
@@ -145,6 +157,16 @@ function settleOutcome(state: MockState, record: ActionRecord, outcome: Timeline
     at: outcome.at,
   });
   if (!cancelled || !insightRecord) return;
+  // Spend fell back below a budget rule's trigger: the finding stays open with a fresh rule.
+  if (outcome.reason === "below-trigger") {
+    proposeAgainAfterTurnOff(state, record);
+    return;
+  }
+  // A budget pause called off: the forecast still stands, so the finding stays open, without a rule.
+  if (record.action.type === "graceful-stop-job") {
+    detachRule(insightRecord, record);
+    return;
+  }
   freezeCost(state, insightRecord, outcome.at);
   // The re-check found a reason not to act: the finding leaves "Needs you".
   const { insight } = insightRecord;
@@ -209,21 +231,29 @@ function settleUndo(state: MockState, record: ActionRecord, now: number): void {
   });
 }
 
+/** Spend at a budget rule's re-check, with its trigger; undefined without a budget or trigger. */
+function spendAtTrigger(state: MockState, record: ActionRecord, at: number) {
+  const budget = [...state.budgets.values()][0];
+  const trigger = record.plan.triggerSpend;
+  if (!budget || trigger === null) return undefined;
+  return { reached: spendAt(state, budget, at), trigger };
+}
+
 /** Writes the effects of one action whose moments have passed. */
 function settleAction(state: MockState, record: ActionRecord, now: number): void {
   const machines = machinesOf(state, record);
   const timeline = timelineOf(state, record);
   if (!timeline || record.approvedAt === null) return;
 
-  // Keep the re-check's verdict once its moment has passed.
+  // Keep the re-check's verdict once its moment has passed: the end of step 1,
+  // which for a budget pause is the moment spend reached the trigger.
   const recheckStep = timeline.steps[0];
-  if (
-    record.action.type === "snapshot-and-stop" &&
-    recheckStep &&
-    now >= recheckStep.finishedAt &&
-    record.recheckResult === null
-  ) {
-    record.recheckResult = recheck(machines, recheckStep.finishedAt, dataFreshness(state));
+  if (recheckStep && now >= recheckStep.finishedAt && record.recheckResult === null) {
+    const at = recheckStep.finishedAt;
+    record.recheckResult =
+      record.action.type === "graceful-stop-job"
+        ? budgetRecheck(machines, at, dataFreshness(state), spendAtTrigger(state, record, at))
+        : recheck(machines, at, dataFreshness(state));
   }
 
   const { outcome } = timeline;

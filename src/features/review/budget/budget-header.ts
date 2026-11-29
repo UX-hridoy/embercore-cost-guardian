@@ -153,6 +153,14 @@ export function budgetHeader(input: BudgetReviewInput, phase: BudgetPhase): Revi
         `Couldn’t pause ${target}`,
         action?.error ?? "Something went wrong. Nothing else was changed.",
       );
+    case "cancelled":
+      // The re-check's own words are the description, as on the idle panel (02.14).
+      return header(
+        "cancelled",
+        "Spend Guardrails · Action cancelled",
+        "Nothing was changed",
+        action?.error ?? "Guardian called the rule off before it changed anything.",
+      );
     case "closed":
       return header(
         "done",

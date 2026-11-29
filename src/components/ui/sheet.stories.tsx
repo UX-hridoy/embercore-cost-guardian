@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 
 import { Button } from "./button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import {
   Sheet,
   SheetBody,
@@ -153,6 +160,59 @@ export const LongContent: Story = {
       </SheetContent>
     </Sheet>
   ),
+};
+
+/**
+ * A menu opened in the panel, as the review panel's More menu (06.1). The
+ * menu is placed inside the panel, not at the end of the page, so screen
+ * readers find it within the panel's dialog. It is not clipped by the
+ * panel's corners; Escape closes the menu and returns focus to More.
+ */
+export const WithMenu: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Sheet {...args}>
+      <SheetTrigger asChild>
+        <Button>Review & fix</Button>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>3 H100s look idle</SheetTitle>
+          <SheetDescription>
+            training-cluster-2 finished its job on Sunday at 08:10 and has done nothing since.
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <ul className="flex flex-col gap-3 px-6 pb-6 text-sm">
+            {evidence.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </SheetBody>
+        <SheetFooter>
+          <div className="flex gap-2">
+            <Button>Snapshot & stop</Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">More</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" className="w-60">
+                <DropdownMenuItem>Dismiss…</DropdownMenuItem>
+                <DropdownMenuItem>Mark as protected</DropdownMenuItem>
+                <DropdownMenuItem variant="destructive">Stop without snapshot…</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByRole("button", { name: "More" }));
+    const menu = await page.findByRole("menu");
+    await expect(menu.closest('[data-slot="sheet-content"]')).not.toBeNull();
+  },
 };
 
 /** Closed: click the button, or reach it with the Tab key and press Enter. */

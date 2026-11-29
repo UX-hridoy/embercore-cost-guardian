@@ -4,7 +4,7 @@ import { useId } from "react";
 
 import { Card } from "@/components/guardian/card/card";
 import { Skeleton } from "@/components/guardian/skeleton/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { FindingsHeading } from "./findings/findings-section";
 import { FindingsToolbarActions } from "./findings/findings-toolbar";
@@ -72,9 +72,13 @@ export function DashboardSkeleton() {
       </div>
       <section aria-labelledby={findingsId} className="flex flex-col gap-4">
         <FindingsHeading headingId={findingsId} />
-        <div className="flex items-center gap-2">
-          {/* The counts need data, so the tabs wait without them and cannot be used yet. */}
-          <Tabs value="all">
+        {/*
+         * The counts need data, so the tabs wait without them and cannot be used yet.
+         * The loading table sits inside the chosen tab's panel, so the tab points at
+         * a panel that exists (decision 25).
+         */}
+        <Tabs value="all" className="flex flex-col gap-4">
+          <div className="flex items-center gap-2">
             <TabsList aria-label="Filter findings">
               <TabsTrigger value="all">All findings</TabsTrigger>
               <TabsTrigger value="needs-you" disabled>
@@ -87,15 +91,17 @@ export function DashboardSkeleton() {
                 Done
               </TabsTrigger>
             </TabsList>
-          </Tabs>
-          <span className="min-w-0 flex-1" />
-          <FindingsToolbarActions />
-        </div>
-        <Card surface="well" className="flex h-75.5 flex-col gap-6 rounded-md p-5">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} shape="block" className="h-5.5 w-full" />
-          ))}
-        </Card>
+            <span className="min-w-0 flex-1" />
+            <FindingsToolbarActions />
+          </div>
+          <TabsContent value="all" tabIndex={-1}>
+            <Card surface="well" className="flex h-75.5 flex-col gap-6 rounded-md p-5">
+              {Array.from({ length: 6 }, (_, index) => (
+                <Skeleton key={index} shape="block" className="h-5.5 w-full" />
+              ))}
+            </Card>
+          </TabsContent>
+        </Tabs>
       </section>
     </div>
   );

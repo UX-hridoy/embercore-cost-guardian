@@ -6,6 +6,7 @@ import { createContext, useContext, useState, type ComponentProps } from "react"
 
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { usePortalContainer } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 
 /**
@@ -79,7 +80,7 @@ const fieldClass = [
   "border-input bg-input/30 text-foreground flex w-fit items-center justify-between gap-2 rounded-md border px-2.75 text-sm whitespace-nowrap shadow-xs",
   "transition-[background-color,border-color,box-shadow] outline-none motion-reduce:transition-none",
   "hover:bg-input/50",
-  "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+  "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-focus",
   "disabled:pointer-events-none disabled:opacity-50",
 ];
 
@@ -180,8 +181,10 @@ function SelectContent({
   align = "start",
   ...props
 }: Omit<ComponentProps<typeof SelectPrimitive.Content>, "position">) {
+  const container = usePortalContainer();
+
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"

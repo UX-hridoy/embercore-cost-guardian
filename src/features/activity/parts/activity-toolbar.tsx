@@ -49,7 +49,7 @@ export function ActivityToolbarActions({ period, onPeriodChange }: ActivityToolb
             tabIndex={0}
             aria-disabled="true"
             aria-label="Export"
-            className="focus-visible:ring-ring/55 rounded-lg outline-none focus-visible:ring-[3px]"
+            className="focus-visible:ring-ring/55 focus-visible:ring-focus rounded-lg outline-none"
           >
             <Button variant="outline" size="sm" disabled tabIndex={-1} aria-hidden="true">
               Export

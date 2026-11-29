@@ -144,6 +144,24 @@ describe("saving (04.3)", () => {
   });
 });
 
+describe("keyboard focus around Save (Phase 6, accessibility A2)", () => {
+  it("moves focus to the page heading when Save is pressed, not to the page", async () => {
+    const { user } = await openPage();
+    await retype(user, "Monthly limit", "$14,000");
+    screen.getByRole("button", { name: "Save changes" }).focus();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(toasts.show).toHaveBeenCalled());
+    expect(screen.getByRole("heading", { name: "Guardrails", level: 2 })).toHaveFocus();
+  });
+
+  it("moves focus to the page heading when Discard is pressed", async () => {
+    const { user } = await openPage();
+    await retype(user, "Monthly limit", "$14,000");
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.getByRole("heading", { name: "Guardrails", level: 2 })).toHaveFocus();
+  });
+});
+
 describe("hard stop (06.1)", () => {
   it("asks first, with focus on Cancel, and turns it on only when confirmed", async () => {
     const { user } = await openPage();
@@ -198,6 +216,35 @@ describe("leaving with unsaved changes (04.2)", () => {
     expect(within(dialog).getByRole("button", { name: "Keep editing" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Discard changes" }));
     expect(navigation.push).toHaveBeenCalledWith("/activity");
+    link.remove();
+  });
+
+  it("does not ask while Save is sending the changes (flows F1)", async () => {
+    const { user, test } = await openPage();
+    let finish = () => {};
+    const real = test.api.updateBudget.bind(test.api);
+    vi.spyOn(test.api, "updateBudget").mockImplementation(
+      (...args) =>
+        new Promise((resolve, reject) => {
+          finish = () => void real(...args).then(resolve, reject);
+        }),
+    );
+    await retype(user, "Monthly limit", "$14,000");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    const link = document.createElement("a");
+    link.href = "/activity";
+    link.textContent = "Activity";
+    document.body.append(link);
+    let followed = false;
+    link.addEventListener("click", (event) => {
+      followed = !event.defaultPrevented;
+      event.preventDefault();
+    });
+    await user.click(link);
+    expect(followed).toBe(true);
+    expect(screen.queryByRole("alertdialog", { name: "Leave without saving?" })).toBeNull();
+    finish();
+    await waitFor(() => expect(toasts.show).toHaveBeenCalled());
     link.remove();
   });
 });

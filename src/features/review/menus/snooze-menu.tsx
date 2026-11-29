@@ -25,12 +25,17 @@ type SnoozeMenuProps = {
 /**
  * "Snooze" and its menu (board 06.1): hide the finding until a moment,
  * each choice showing exactly when it ends. Calls `snoozeInsight`.
+ *
+ * It sits on the page (the Idle Watchdog card), not in a panel, so the menu
+ * is not modal: a modal menu hides the whole page from screen readers
+ * while its links stay focusable (accessibility A5). Focus still moves into
+ * the menu, arrow keys move through it, and Escape returns to Snooze.
  */
 export function SnoozeMenu({ insightId, onSnoozed, onError }: SnoozeMenuProps) {
   const now = useNow();
   const snooze = useSnoozeInsight();
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" loading={snooze.isPending}>
           Snooze

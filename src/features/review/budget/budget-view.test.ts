@@ -221,3 +221,52 @@ describe("Budget raised (C11)", () => {
     expect(view.drivers.rows[0]?.note).not.toBe("Pause target");
   });
 });
+
+describe("a pause rule Guardian called off (contract section 9, Phase 6)", () => {
+  /** The view with the rule the panel remembers, as the action watch gives it. */
+  async function cancelledView(test: TestApi) {
+    const data = await loadDashboardData("monday-morning", test);
+    const { insight } = await test.api.getInsight("ins_20a");
+    const action = await test.api.getAction("act_57");
+    if (!hasBudgetLimit(data.budget)) throw new Error("Expected a budget");
+    return budgetReviewView({
+      data,
+      budget: data.budget,
+      insight,
+      action,
+      stale: false,
+      now: data.now,
+    });
+  }
+
+  it("shows a rule cancelled by protection as the idle panel shows a cancelled re-check", async () => {
+    const test = createTestApi();
+    await test.api.approveAction("act_57");
+    await test.api.setProtected("clu_03", true);
+    const view = await cancelledView(test);
+    expect(view.phase).toBe("cancelled");
+    expect(view.header).toMatchObject({
+      tone: "cancelled",
+      eyebrow: "Spend Guardrails · Action cancelled",
+      title: "Nothing was changed",
+      description: "Protected. Guardian will not act. Nothing was changed.",
+    });
+    expect(view.rule).toBeNull();
+    expect(view.steps).toMatchObject({ heading: "What happened", meta: "cancelled at step 1" });
+    expect(view.footer.note).toEqual({
+      tone: "success",
+      text: "Nothing was changed. Guardian keeps watching.",
+    });
+    expect(view.drivers.rows.map((row) => row.note)).not.toContain("Pause target");
+  });
+
+  it("shows the re-check's reason when the data went stale before the trigger", async () => {
+    const test = createTestApi();
+    await test.api.approveAction("act_57");
+    test.state.dataUpdatedAt = test.clock.now();
+    test.clock.advance(48 * 60 * MINUTE);
+    const view = await cancelledView(test);
+    expect(view.phase).toBe("cancelled");
+    expect(view.header.description).toMatch(/^Data is \d+ minutes old\. Nothing was changed\.$/);
+  });
+});

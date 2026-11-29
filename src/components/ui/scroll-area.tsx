@@ -87,7 +87,7 @@ function ScrollArea({
         tabIndex={focusable ? 0 : undefined}
         className={cn(
           "size-full rounded-[inherit] outline-none",
-          "focus-visible:ring-ring/55 focus-visible:ring-[3px] focus-visible:ring-inset",
+          "focus-visible:ring-ring/55 focus-visible:ring-focus focus-visible:ring-inset",
         )}
       >
         {children}

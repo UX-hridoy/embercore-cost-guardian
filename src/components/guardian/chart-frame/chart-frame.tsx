@@ -131,7 +131,7 @@ function ChartFrame({
         aria-label={label}
         aria-describedby={summaryId}
         tabIndex={0}
-        className="focus-visible:ring-ring/55 relative touch-pan-y rounded-xs outline-none focus-visible:ring-[3px]"
+        className="focus-visible:ring-ring/55 focus-visible:ring-focus relative touch-pan-y rounded-xs outline-none"
         {...active.handlers}
       >
         {children}

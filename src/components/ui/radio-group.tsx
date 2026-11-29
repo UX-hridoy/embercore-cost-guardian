@@ -73,7 +73,7 @@ function RadioGroupItem({ className, label, description, id, ...props }: RadioGr
         "transition-[border-color,box-shadow] outline-none motion-reduce:transition-none",
         /* Figma drops the small shadow on the chosen circle. */
         "data-[state=checked]:shadow-none",
-        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

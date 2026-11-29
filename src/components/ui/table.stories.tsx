@@ -267,7 +267,7 @@ export const RowOpensPanel: Story = {
                   {column.key === "finding" ? (
                     <button
                       type="button"
-                      className="focus-visible:ring-ring/55 max-w-full truncate rounded-sm align-middle outline-none focus-visible:ring-[3px]"
+                      className="focus-visible:ring-ring/55 focus-visible:ring-focus max-w-full truncate rounded-sm align-middle outline-none"
                     >
                       {finding.title}
                     </button>

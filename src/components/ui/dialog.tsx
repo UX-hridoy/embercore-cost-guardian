@@ -3,6 +3,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { createContext, useContext, useRef, useState, type ComponentProps } from "react";
 
+import { PortalContainerProvider } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 
 /**
@@ -146,6 +147,13 @@ function useReturnFocus({
  * designs have no corner close button: closing is Cancel, Escape or a
  * click outside.
  *
+ * Menus, popovers, select lists and tooltips opened inside it go to the
+ * end of the page, as without a portal container. The dialog is centered
+ * with a `transform` and scrolls, which would clip them if they were
+ * placed inside it, and an outer container (such as a Sheet behind it) is
+ * hidden from screen readers while the dialog is open. No dialog in the
+ * designs holds one.
+ *
  * It fades in and out quickly; the fade is skipped for people who ask
  * their system for reduced motion.
  */
@@ -172,7 +180,7 @@ function DialogContent({
         {...props}
         {...focusHandlers}
       >
-        {children}
+        <PortalContainerProvider container={null}>{children}</PortalContainerProvider>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

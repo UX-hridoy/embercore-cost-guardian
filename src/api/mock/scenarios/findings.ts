@@ -205,6 +205,8 @@ export function actionRecord(
     skipSnapshot: false,
     withoutSnapshot: false,
     cancelledAt: null,
+    cancelReason: null,
+    protectedAt: null,
     undoRequests: [],
     recheckResult: null,
     applied: new Set(),

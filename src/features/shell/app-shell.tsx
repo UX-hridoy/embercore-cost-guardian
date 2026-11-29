@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { PortalContainerProvider } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 
 import { ActionWatchProvider } from "../review/action-watch";
@@ -19,11 +20,18 @@ import { useIsWide } from "./use-is-wide";
  * below that (Figma 01.12). Until someone presses the toggle the width
  * decides, in CSS alone, so the first paint is right at any width; after
  * that the toggle decides at every width.
+ *
+ * Menus, select lists and tooltips opened on the page are placed inside
+ * `main` (the portal container), so they sit in a landmark and screen
+ * reader users who move by landmark find them (axe rule `region`). The
+ * review panel places its own inside the panel; dialogs use the body.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   /** null: follow the width. true or false: the person chose. */
   const [chosen, setChosen] = useState<boolean | null>(null);
   const [busy, setBusy] = useBusyState();
+  // A state ref, so the provider updates once `main` exists; until then content goes to <body>.
+  const [main, setMain] = useState<HTMLElement | null>(null);
 
   const isWide = useIsWide();
   const showing = chosen ?? isWide;
@@ -41,13 +49,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col py-2 pr-2">
         <main
+          ref={setMain}
           aria-busy={busy || undefined}
           className="bg-background flex min-w-0 flex-1 flex-col rounded-xl"
         >
-          <PageHeader sidebarOpen={showing} onToggleSidebar={() => setChosen(!showing)} />
-          <BusyProvider setBusy={setBusy}>
-            <ActionWatchProvider>{children}</ActionWatchProvider>
-          </BusyProvider>
+          <PortalContainerProvider container={main}>
+            <PageHeader sidebarOpen={showing} onToggleSidebar={() => setChosen(!showing)} />
+            <BusyProvider setBusy={setBusy}>
+              <ActionWatchProvider>{children}</ActionWatchProvider>
+            </BusyProvider>
+          </PortalContainerProvider>
         </main>
       </div>
       <ScenarioSwitcher />

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { usePortalContainer } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 
 /**
@@ -93,8 +94,10 @@ function DropdownMenuContent({
   align = "start",
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const container = usePortalContainer();
+
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Portal container={container}>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}

@@ -35,7 +35,7 @@ function Input({ className, type = "text", ...props }: ComponentProps<"input">) 
         "border-input bg-input/30 text-foreground h-9 w-full min-w-0 rounded-md border px-2.75 py-0.75 text-sm shadow-xs",
         "transition-[border-color,box-shadow] outline-none motion-reduce:transition-none",
         "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
-        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-[3px]",
+        "focus-visible:border-ring focus-visible:ring-ring/55 focus-visible:ring-focus",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/40",
         "disabled:pointer-events-none disabled:opacity-50",
         className,

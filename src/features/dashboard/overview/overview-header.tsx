@@ -32,7 +32,7 @@ export function OverviewHeader({
       <span className="min-w-0 flex-1" />
       <Link
         href={`${NOT_IN_PROTOTYPE_PATH}/usage-reports`}
-        className="text-caption text-muted-foreground hover:text-foreground focus-visible:ring-ring/55 rounded-xs whitespace-nowrap outline-none focus-visible:ring-[3px]"
+        className="text-caption text-muted-foreground hover:text-foreground focus-visible:ring-ring/55 focus-visible:ring-focus rounded-xs whitespace-nowrap outline-none"
       >
         View report
       </Link>
