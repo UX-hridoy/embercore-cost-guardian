@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 
 import {
   Sheet,
@@ -14,11 +14,15 @@ import {
   SheetTrigger,
 } from "./sheet";
 
-function Example(props: ComponentProps<typeof Sheet>) {
+type ExampleProps = ComponentProps<typeof Sheet> & {
+  content?: Omit<ComponentProps<typeof SheetContent>, "children">;
+};
+
+function Example({ content, ...props }: ExampleProps) {
   return (
     <Sheet {...props}>
       <SheetTrigger>Review & fix</SheetTrigger>
-      <SheetContent>
+      <SheetContent {...content}>
         <SheetHeader>
           <SheetTitle>3 H100s look idle</SheetTitle>
           <SheetDescription>training-cluster-2 has done nothing since Sunday.</SheetDescription>
@@ -133,5 +137,91 @@ describe("Sheet", () => {
 
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  describe("initialFocus", () => {
+    async function openWithKeyboard(user: ReturnType<typeof userEvent.setup>) {
+      await user.tab();
+      await user.keyboard("{Enter}");
+      await screen.findByRole("dialog");
+    }
+
+    it("starts on the close button when set to close, not on the primary action", async () => {
+      const user = userEvent.setup();
+      render(<Example content={{ initialFocus: "close" }} />);
+
+      await openWithKeyboard(user);
+
+      expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Snapshot & stop" })).toHaveFocus();
+    });
+
+    it("starts on the first control when set to first", async () => {
+      const user = userEvent.setup();
+      render(<Example content={{ initialFocus: "first" }} />);
+
+      await openWithKeyboard(user);
+
+      expect(screen.getByRole("button", { name: "Snapshot & stop" })).toHaveFocus();
+    });
+
+    it("still returns focus to the trigger on close", async () => {
+      const user = userEvent.setup();
+      render(<Example content={{ initialFocus: "close" }} />);
+
+      await openWithKeyboard(user);
+      await user.keyboard("{Escape}");
+
+      expect(screen.getByRole("button", { name: "Review & fix" })).toHaveFocus();
+    });
+
+    it("returns focus to a button outside that opened it, with no trigger", async () => {
+      const user = userEvent.setup();
+
+      function Controlled() {
+        const [open, setOpen] = useState(false);
+        return (
+          <>
+            <button type="button" onClick={() => setOpen(true)}>
+              Review finding
+            </button>
+            <Example open={open} onOpenChange={setOpen} content={{ initialFocus: "close" }} />
+          </>
+        );
+      }
+      render(<Controlled />);
+
+      await user.click(screen.getByRole("button", { name: "Review finding" }));
+      expect(await screen.findByRole("button", { name: "Close" })).toHaveFocus();
+
+      await user.keyboard("{Escape}");
+      expect(screen.getByRole("button", { name: "Review finding" })).toHaveFocus();
+    });
+
+    it("runs the caller's onOpenAutoFocus, which can take charge of focus", async () => {
+      const user = userEvent.setup();
+      const onOpenAutoFocus = vi.fn((event: Event) => {
+        event.preventDefault();
+        screen.getByRole("button", { name: "Cancel" }).focus();
+      });
+      render(<Example content={{ initialFocus: "close", onOpenAutoFocus }} />);
+
+      await openWithKeyboard(user);
+
+      expect(onOpenAutoFocus).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    });
+
+    it("runs a caller's onOpenAutoFocus that leaves focus alone, then focuses the close button", async () => {
+      const user = userEvent.setup();
+      const onOpenAutoFocus = vi.fn();
+      render(<Example content={{ initialFocus: "close", onOpenAutoFocus }} />);
+
+      await openWithKeyboard(user);
+
+      expect(onOpenAutoFocus).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    });
   });
 });

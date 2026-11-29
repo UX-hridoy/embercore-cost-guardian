@@ -3,7 +3,7 @@
  * sparklines, the line under them, and the notes that go with them
  * (medium confidence, limited signals, nothing proposed).
  */
-import { agreeingSignals, type Evidence, type ResourceReading } from "@/api";
+import { agreeingSignals, type Evidence, type InstanceMetric, type ResourceReading } from "@/api";
 import type { EvidenceState } from "@/components/guardian/evidence-row/evidence-row";
 
 import {
@@ -31,7 +31,7 @@ export type EvidenceRowView = {
   splitAt?: number;
 };
 
-export type NoteView = { tone: "warning" | "info"; label: string; message: string };
+export type NoteView = { tone: "warning" | "info" | "danger"; label: string; message: string };
 
 export type EvidenceView = {
   /** "5 of 5 signals agree", "4 of 4 readable signals agree". */
@@ -173,13 +173,35 @@ export function reviewEvidence(input: ReviewInput, facts: ResourceFacts): Eviden
   const summary =
     allAgree && insight.idleSince
       ? `All five have agreed for ${formatAge(now - Date.parse(insight.idleSince))}.${
-          lastActivity
-            ? ` The last activity was on ${formatWeekday(lastActivity)} at ${formatClock(lastActivity)}.`
-            : ""
+          lastActivity ? ` ${lastActivitySentence(lastActivity, input.latest)}` : ""
         }`
       : null;
 
   return { agreement, rows, summary, note: evidenceNote(input, facts) };
+}
+
+/** What each kind of last activity is called in a sentence. */
+const ACTIVITY_NOUN: Record<NonNullable<InstanceMetric["lastActivityKind"]>, string> = {
+  "api-call": "API call",
+  login: "login",
+  notebook: "notebook run",
+};
+
+/**
+ * "The last API call came from maya@acme.ai on Sunday at 08:12." when the
+ * machine's newest reading says what the activity was and who it came from
+ * (contract section 2); otherwise "The last activity was on Sunday at 08:12."
+ */
+function lastActivitySentence(at: string, latest: InstanceMetric | null): string {
+  const when = `on ${formatWeekday(at)} at ${formatClock(at)}`;
+  // Only when the reading describes this same activity.
+  const same =
+    latest?.lastActivityAt != null && Date.parse(latest.lastActivityAt) === Date.parse(at);
+  const kind = same ? latest?.lastActivityKind : null;
+  const by = same ? latest?.lastActivityBy : null;
+  return kind && by
+    ? `The last ${ACTIVITY_NOUN[kind]} came from ${by} ${when}.`
+    : `The last activity was ${when}.`;
 }
 
 /** The boxed note under the signals, if this finding needs one. */

@@ -16,24 +16,70 @@ import {
   formatDuration,
   formatFirstName,
   formatMoney,
+  formatMonthYear,
+  formatPercent,
   formatRate,
   formatWeekday,
 } from "../../shared/format";
-import { gpusPhrase, stoppedAt, type ResourceFacts, type ReviewInput } from "./review-input";
+import {
+  gpuSinceLastActivity,
+  gpusPhrase,
+  machineStates,
+  stoppedAt,
+  type ResourceFacts,
+  type ReviewInput,
+} from "./review-input";
 import type { ReviewPhase } from "./review-phase";
+
+/** One meta chip under the headline, as the Meta Chip component takes it. */
+export type ChipView = {
+  kind: "owner" | "region" | "capacity" | "project" | "date";
+  label: string;
+  /** The owner's initial, for an owner chip. */
+  initial?: string;
+};
 
 export type ReviewHeader = {
   tone: StatusBadgeTone;
   eyebrow: string;
   title: string;
   description: string;
-  chips: { owner: string; initial: string; region: string; capacity: string };
+  chips: ChipView[];
 };
 
 const MINUTE = 60_000;
 const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 /** Whole minutes, as the strip shows a stop's length: "6 min". */
 const wholeMinutes = (ms: number) => formatDuration(Math.max(1, Math.round(ms / MINUTE)) * MINUTE);
+
+/** The meta chips of an idle finding: owner, region and capacity ("reserved until Mar 2027"). */
+function resourceChips(facts: ResourceFacts): ChipView[] {
+  return [
+    { kind: "owner", label: facts.owner, initial: formatFirstName(facts.owner).charAt(0) },
+    { kind: "region", label: facts.region },
+    {
+      kind: "capacity",
+      label:
+        facts.capacity === "reserved" && facts.reservedUntil
+          ? `reserved until ${formatMonthYear(facts.reservedUntil)}`
+          : facts.capacity,
+    },
+  ];
+}
+
+/**
+ * Which step of a failed action failed: the restart after an undo (02.19),
+ * the snapshot (02.16), the stop (02.18), or another one.
+ */
+export function failureKind(action: Action | null): "undo" | "snapshot" | "stop" | "other" {
+  if (!action) return "other";
+  if (action.undoSteps.some((step) => step.status === "failed")) return "undo";
+  const failed = action.steps.findIndex((step) => step.status === "failed");
+  if (failed === -1) return "other";
+  if (failed === action.steps.length - 2) return "stop";
+  if (!action.withoutSnapshot && failed === 1) return "snapshot";
+  return "other";
+}
 
 /** True when this stop was made by Guardian under an automatic rule (D5). */
 export const isAutomatic = (action: Action | null) =>
@@ -103,12 +149,7 @@ export function reviewHeader(
 ): ReviewHeader {
   const { insight, action, now } = input;
   const gpus = gpusPhrase(facts);
-  const chips = {
-    owner: facts.owner,
-    initial: formatFirstName(facts.owner).charAt(0),
-    region: facts.region,
-    capacity: facts.capacity,
-  };
+  const chips = resourceChips(facts);
   const finding = (tone: StatusBadgeTone, description: string): ReviewHeader => ({
     tone,
     eyebrow: "Idle Watchdog · Finding",
@@ -172,23 +213,61 @@ export function reviewHeader(
       };
     }
     case "failed": {
-      const undoFailed = action?.undoSteps.some((step) => step.status === "failed") ?? false;
-      return {
+      const kind = failureKind(action);
+      if (kind === "undo") {
+        return {
+          tone: "failed",
+          eyebrow: "Idle Watchdog · Undo failed",
+          title: "Couldn’t restart. Your snapshot is safe",
+          description: `${facts.name} is still stopped and is not being billed.`,
+          chips,
+        };
+      }
+      const failed = (title: string, description: string): ReviewHeader => ({
         tone: "failed",
         eyebrow: "Idle Watchdog · Action failed",
-        title: undoFailed ? "Couldn’t restart" : "The stop didn’t finish",
-        description: action?.error ?? "Something went wrong. Nothing else was changed.",
+        title,
+        description,
         chips,
-      };
+      });
+      if (kind === "snapshot") {
+        return failed(
+          "Snapshot failed, so nothing was stopped",
+          `The ${gpus} are still running and still billed. Your data has not been touched.`,
+        );
+      }
+      if (kind === "stop") {
+        return failed(
+          "Couldn’t stop. Still running",
+          action?.withoutSnapshot
+            ? `The ${gpus} did not shut down. They are still billed.`
+            : `The snapshot is saved, but the ${gpus} did not shut down. They are still billed.`,
+        );
+      }
+      return failed(
+        "The stop didn’t finish",
+        action?.error ?? "Something went wrong. Nothing else was changed.",
+      );
     }
-    case "cancelled":
-      return {
+    case "cancelled": {
+      // The re-check's own words are the description (edge cases B1 and B2).
+      const said = action?.error ?? "Guardian called the action off before it changed anything.";
+      const cancelled = (title: string): ReviewHeader => ({
         tone: "cancelled",
-        eyebrow: "Idle Watchdog · Cancelled",
-        title: "Nothing was changed",
-        description: action?.error ?? "Guardian called the action off before it changed anything.",
+        eyebrow: "Idle Watchdog · Action cancelled",
+        title,
+        description: said,
         chips,
-      };
+      });
+      if (insight.resolvedReason === "became-busy") {
+        return cancelled("It became busy, so nothing was stopped");
+      }
+      if (insight.resolvedReason === "stopped-by-other") {
+        const by = input.latest?.lastActivityBy;
+        return cancelled(by ? `Already stopped by ${formatFirstName(by)}` : "Already stopped");
+      }
+      return cancelled("Nothing was changed");
+    }
     case "budget":
       return finding("budget", insight.confidenceReason);
   }
@@ -268,6 +347,43 @@ export function reviewMetrics(
         billingResumes,
         { label: "Running since", value: restarted ? formatClock(restarted) : "—" },
       ];
+    }
+    case "failed": {
+      const machines = machineStates(input);
+      if (failureKind(action) === "undo") {
+        return [
+          {
+            label: "Stopped for",
+            value: stopped ? wholeMinutes(now - Date.parse(stopped)) : "—",
+          },
+          { label: "Costing now", value: formatRate(machines.costPerHour, "hr") },
+          { label: "Restarted", value: `${machines.running} of ${machines.total}` },
+        ];
+      }
+      return [
+        wasted,
+        { label: "Still costing", value: formatRate(machines.costPerHour, "hr") },
+        { label: "Stopped", value: `${machines.stopped} of ${machines.total}` },
+      ];
+    }
+    case "cancelled": {
+      const machines = machineStates(input);
+      const stoppedCount = { label: "Stopped", value: `${machines.stopped} of ${machines.total}` };
+      if (insight.resolvedReason === "stopped-by-other") {
+        return [
+          { label: "Wasted in total", value: formatMoney(insight.costSoFar) },
+          { label: "Costing now", value: formatRate(machines.costPerHour, "hr") },
+          stoppedCount,
+        ];
+      }
+      // GPU use once a reading covers the new work; until then, since when it is busy.
+      const gpuNow = gpuSinceLastActivity(input.latest);
+      const since = input.latest?.lastActivityAt;
+      const busy =
+        gpuNow !== null
+          ? { label: "GPU use now", value: formatPercent(gpuNow) }
+          : { label: "Busy since", value: since ? formatClock(since) : "—" };
+      return [wasted, busy, stoppedCount];
     }
     case "closed":
       return insight.status === "muted" && insight.mutedUntil

@@ -2,7 +2,14 @@
  * Everything the review panel is worked out from, and the facts about the
  * finding's machines that several parts of the panel share.
  */
-import type { Action, AutonomySetting, Insight, Instance, ResourceReadings } from "@/api";
+import type {
+  Action,
+  AutonomySetting,
+  Insight,
+  Instance,
+  InstanceMetric,
+  ResourceReadings,
+} from "@/api";
 
 import { groupResources, resourceIdOf, type FleetResource } from "../../dashboard/model/fleet";
 import { formatGpuModel } from "../../shared/format";
@@ -17,6 +24,11 @@ export type ReviewInput = {
   instances: readonly Instance[];
   /** The resource's readings in 18 buckets over 48 hours, for the sparklines; null until read. */
   readings: ResourceReadings | null;
+  /**
+   * The newest reading of the finding's first machine: GPU use now, and the
+   * last activity with who it came from. null until read.
+   */
+  latest: InstanceMetric | null;
   /** True while data is older than "Ignore data older than": approving is refused (A12). */
   stale: boolean;
   /** The age of the data in milliseconds, for the stale reason. */
@@ -37,6 +49,8 @@ export type ResourceFacts = {
   owner: string;
   region: string;
   capacity: Instance["capacityType"];
+  /** When reserved capacity's reservation ends; null for other capacity. */
+  reservedUntil: string | null;
   machineCount: number;
   gpuCount: number;
   /** "H100". */
@@ -62,6 +76,7 @@ export function resourceFacts(
     owner: first.owner,
     region: first.region,
     capacity: first.capacityType,
+    reservedUntil: first.reservedUntil,
     machineCount: machines.length,
     gpuCount: resource.gpuCount,
     gpuModel: formatGpuModel(first.gpuType),
@@ -69,6 +84,31 @@ export function resourceFacts(
     scratchDiskGb: machines.reduce((sum, m) => sum + m.scratchDiskUsedGb, 0),
     protected: resource.protected,
   };
+}
+
+/** The finding's machines: how many are stopped and how many run, and what the running ones cost. */
+export function machineStates(input: Pick<ReviewInput, "insight" | "instances">) {
+  const ids = new Set(input.insight.resourceIds);
+  const machines = input.instances.filter((instance) => ids.has(instance.id));
+  const running = machines.filter((instance) => instance.status === "running");
+  return {
+    total: machines.length,
+    stopped: machines.filter((instance) => instance.status === "stopped").length,
+    running: running.length,
+    costPerHour: running.reduce((sum, m) => sum + m.gpuCount * m.pricePerGpuHour, 0),
+  };
+}
+
+/**
+ * GPU use since the machine's last activity, from the newest reading, or
+ * null when no reading covers that time yet. Readings arrive per complete
+ * 5-minute period, so right after a machine woke up there is none (02.14).
+ */
+export function gpuSinceLastActivity(latest: InstanceMetric | null): number | null {
+  if (!latest?.lastActivityAt || latest.gpuUtilization === null) return null;
+  return Date.parse(latest.timestamp) >= Date.parse(latest.lastActivityAt)
+    ? latest.gpuUtilization
+    : null;
 }
 
 /** "3 H100s", "1 H100". */

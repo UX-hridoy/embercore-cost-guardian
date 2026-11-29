@@ -85,6 +85,8 @@ export const EXTRA_RESOURCES = {
       jobState: "none",
       pricePerGpuHour: 2.4,
       startedAt: "2025-11-23T08:04:00Z",
+      /** The reservation runs until March 2027 (screen 02.13: "reserved until Mar 2027"). */
+      reservedUntil: "2027-03-01T00:00:00.000Z",
       tags: ["reserved"],
     },
   },

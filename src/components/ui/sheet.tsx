@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +41,14 @@ function SheetClose(props: ComponentProps<typeof DialogClose>) {
   return <DialogClose data-slot="sheet-close" {...props} />;
 }
 
+type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> & {
+  /**
+   * Where keyboard focus starts when the panel opens: `"first"` (default)
+   * is the first control inside it, `"close"` is its close button.
+   */
+  initialFocus?: "first" | "close";
+};
+
 /**
  * The panel surface, as drawn on the review panel screens (02.1): 560px
  * wide, floating 12px inside the top, right and bottom of the window, 16px
@@ -54,17 +62,41 @@ function SheetClose(props: ComponentProps<typeof DialogClose>) {
  * Every sheet needs a `SheetTitle` inside (in a `SheetHeader`), and a
  * `SheetDescription` when the design has one.
  *
+ * Where focus starts when it opens is set with `initialFocus`: the first
+ * control inside (the default), or the close button, as the review panel
+ * asks (02.1), so a reflex Enter never runs the primary action.
+ *
  * It slides in 16px from the right while fading in, and leaves the same
  * way; both are skipped for people who ask their system for reduced motion.
  */
 function SheetContent({
   className,
   children,
+  initialFocus = "first",
   onOpenAutoFocus,
   onCloseAutoFocus,
   ...props
-}: ComponentProps<typeof SheetPrimitive.Content>) {
-  const focusHandlers = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
+}: SheetContentProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  /**
+   * The caller's own handler runs first. If it has not taken charge of
+   * focus (with `preventDefault()`), `initialFocus="close"` moves focus to
+   * the close button instead of the first control.
+   */
+  const handleOpenAutoFocus = (event: Event) => {
+    onOpenAutoFocus?.(event);
+    if (event.defaultPrevented || initialFocus !== "close") return;
+    const closeButton = closeButtonRef.current;
+    if (!closeButton) return;
+    event.preventDefault();
+    closeButton.focus();
+  };
+
+  const focusHandlers = useReturnFocus({
+    onOpenAutoFocus: handleOpenAutoFocus,
+    onCloseAutoFocus,
+  });
 
   return (
     <SheetPrimitive.Portal>
@@ -82,6 +114,7 @@ function SheetContent({
         {children}
         <SheetPrimitive.Close asChild>
           <Button
+            ref={closeButtonRef}
             variant="outline"
             size="icon"
             aria-label="Close"

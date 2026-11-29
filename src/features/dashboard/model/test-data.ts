@@ -2,13 +2,16 @@
  * Builds the dashboard's data for a scenario straight from the test API,
  * for the model tests. Used only by tests.
  */
-import { createTestApi } from "@/api/mock/testing";
+import { createTestApi, type TestApi } from "@/api/mock/testing";
 
 import type { DashboardData } from "./dashboard-data";
 import { openBudgetProposal, runningResources, topIdleFinding } from "./fleet";
 
-export async function loadDashboardData(scenarioId = "monday-morning"): Promise<DashboardData> {
-  const { api, clock } = createTestApi(scenarioId);
+export async function loadDashboardData(
+  scenarioId = "monday-morning",
+  test: TestApi = createTestApi(scenarioId),
+): Promise<DashboardData> {
+  const { api, clock } = test;
   const [instances, budget, insights, summary, settings, status, settingChanges] =
     await Promise.all([
       api.getInstances(),

@@ -59,7 +59,16 @@ snapshot exists. A planned failure hits attempt 1 only, so Retry can be shown wo
 
 A budget rule has a `trigger` (`{ atSpend: 9500 }`). Approved before spend reaches it, it waits as
 `approved` with step 1 running; when the clock brings spend there it runs as usual. `cancelAction`
-withdraws a proposal, or turns off a rule still waiting.
+withdraws a proposal, or turns off a rule still waiting. Turning a waiting rule off keeps the finding
+open and proposes a fresh rule at once (a new action id). `updateBudget` moves the trigger of a
+waiting rule (and of a proposal) to the pause point of the new limit, and closes an open budget
+finding as `budget-raised` (with `limitBefore`) when the forecast no longer reaches the limit
+(`mock/budget-rules.ts`, contract section 9).
+
+Machines also say until when reserved capacity is held (`reservedUntil`), and each reading says what
+the last activity was and who it came from (`lastActivityKind`, `lastActivityBy`; null when unknown).
+When a teammate's request wins the race before a re-check (`raced`, `raced-teammate`), it becomes
+the machine's last activity, so the panel can say who started the new job or stopped the machines.
 
 After a completed stop, `undoAction` gives `undoing` while the three `undoSteps` run (1 min 40 s;
 the machines run and bill again when step 2 ends), then `undone`, or `failed` at the step that

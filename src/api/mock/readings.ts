@@ -116,6 +116,8 @@ export function instanceMetrics(record: InstanceRecord, window: ReadingWindow): 
       gpuProcesses: record.instance.guestAgent ? (period.segment?.processes ?? []) : null,
       lastActivityAt:
         record.lastActivityAt === null ? null : new Date(record.lastActivityAt).toISOString(),
+      lastActivityKind: record.lastActivity?.kind ?? null,
+      lastActivityBy: record.lastActivity?.by ?? null,
     };
   });
 }

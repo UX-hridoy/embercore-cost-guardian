@@ -27,6 +27,8 @@ export const queryKeys = {
     all: [...root, "actions"] as const,
     detail: (id: string) => [...root, "actions", id] as const,
   },
+  metrics: (instanceId: string, window: ReadingsWindow) =>
+    [...root, "metrics", instanceId, window] as const,
   readings: (resourceId: string, window: ReadingsWindow) =>
     [...root, "readings", resourceId, window] as const,
   activity: {

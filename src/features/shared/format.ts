@@ -288,6 +288,22 @@ export function formatMonthDay(moment: Moment): string {
   return `${monthShort.format(time)} ${new Date(time).getUTCDate()}`;
 }
 
+const monthYear = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/**
+ * A month with its year: "Mar 2027". The one place a year is shown: an end
+ * date more than a year away (a reservation, screen 02.13), where the month
+ * alone would be ambiguous.
+ */
+export function formatMonthYear(moment: Moment): string {
+  const time = toTime(moment);
+  return readable(time) ? monthYear.format(time) : NO_VALUE;
+}
+
 /**
  * A forecast moment in the fewest words, for a small note: "Wed PM",
  * "Thu AM". Half a day is as precise as a straight-line forecast deserves;

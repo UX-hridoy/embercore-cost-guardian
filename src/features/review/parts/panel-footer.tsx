@@ -16,6 +16,7 @@ const LINK_TARGET: Record<Extract<FooterAction, { kind: "link" }>["target"], str
   instances: `${NOT_IN_PROTOTYPE_PATH}/instances`,
   billing: `${NOT_IN_PROTOTYPE_PATH}/billing`,
   guardrails: GUARDRAILS_PATH,
+  support: `${NOT_IN_PROTOTYPE_PATH}/get-help`,
 };
 
 const DOT: Record<FooterNote["tone"], string> = {
@@ -34,6 +35,16 @@ export type FooterHandlers = {
   undoing: boolean;
   protect: () => void;
   protecting: boolean;
+  /** Runs a failed action again (`retryAction`, or `undoAction` for a failed restart). */
+  retry?: () => void;
+  retrying?: boolean;
+  /** Opens the confirmation to retry without the snapshot that failed (02.16). */
+  retryWithoutSnapshot?: () => void;
+  /** Opens "Raise the budget" (03.x). */
+  raiseBudget?: () => void;
+  /** Turns the waiting budget rule off (03.3). */
+  turnOff?: () => void;
+  turningOff?: boolean;
   /** The More menu, drawn by the panel because it needs the finding. */
   moreMenu: ReactNode;
 };
@@ -47,7 +58,7 @@ type PanelFooterProps = {
 };
 
 /**
- * The bottom of the review panel (Figma 02.1): the restart note with its
+ * The bottom of the review panel (Figma 02.1, 03.1): the restart note with its
  * dot, then the buttons, the last one pushed to the right. A disabled
  * primary button points screen readers at the note for its reason.
  */
@@ -98,6 +109,8 @@ function isQuiet(action: FooterAction): boolean {
   return (
     action.kind === "more" ||
     action.kind === "protect" ||
+    action.kind === "retry-without-snapshot" ||
+    (action.kind === "raise-budget" && !action.primary) ||
     (action.kind === "link" && action.variant === "ghost")
   );
 }
@@ -131,6 +144,45 @@ function FooterButton({
     case "close":
       return (
         <Button variant={action.primary ? "default" : "outline"} onClick={handlers.close}>
+          {action.label}
+        </Button>
+      );
+    case "retry":
+      return (
+        <Button
+          loading={handlers.retrying}
+          disabled={action.disabled}
+          aria-describedby={action.disabled ? reasonId : undefined}
+          onClick={handlers.retry}
+        >
+          {action.label}
+        </Button>
+      );
+    case "retry-without-snapshot":
+      return (
+        <Button variant="ghost" className={place} onClick={handlers.retryWithoutSnapshot}>
+          Stop without snapshot
+        </Button>
+      );
+    case "raise-budget":
+      return (
+        <Button
+          variant={action.primary ? "default" : "ghost"}
+          className={place}
+          onClick={handlers.raiseBudget}
+        >
+          Raise budget
+        </Button>
+      );
+    case "turn-off":
+      return (
+        <Button variant="outline" loading={handlers.turningOff} onClick={handlers.turnOff}>
+          Turn off rule
+        </Button>
+      );
+    case "unavailable":
+      return (
+        <Button variant="outline" disabled aria-describedby={reasonId}>
           {action.label}
         </Button>
       );

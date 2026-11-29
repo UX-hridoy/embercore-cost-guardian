@@ -5,7 +5,7 @@ import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet
 import type { ReviewHeader } from "../model/review-header";
 
 /**
- * The top of the review panel (Figma 02.1): the status mark beside the
+ * The top of the review panel (Figma 02.1, 03.1): the status mark beside the
  * eyebrow and headline, the line under them, and the meta chips. The
  * headline is the panel's title and the line its description, so a
  * screen reader announces both when the panel opens.
@@ -22,9 +22,18 @@ export function PanelHeader({ header }: { header: ReviewHeader }) {
       </div>
       <SheetDescription>{header.description}</SheetDescription>
       <div className="flex flex-wrap gap-1.5">
-        <MetaChip kind="owner" initial={header.chips.initial} label={header.chips.owner} />
-        <MetaChip kind="region" label={header.chips.region} />
-        <MetaChip kind="capacity" label={header.chips.capacity} />
+        {header.chips.map((chip) =>
+          chip.kind === "owner" ? (
+            <MetaChip
+              key={chip.kind}
+              kind="owner"
+              initial={chip.initial ?? ""}
+              label={chip.label}
+            />
+          ) : (
+            <MetaChip key={chip.kind} kind={chip.kind} label={chip.label} />
+          ),
+        )}
       </div>
     </SheetHeader>
   );

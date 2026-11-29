@@ -150,4 +150,58 @@ describe("useUndoCountdown", () => {
     pass(11 * MINUTE);
     expect(onExpire).not.toHaveBeenCalled();
   });
+
+  describe("with a given clock", () => {
+    /** The data layer's demo clock: a year behind the browser, ticking at the same rate. */
+    const YEAR = 365 * 24 * 60 * MINUTE;
+    const demoClock = () => Date.now() - YEAR;
+
+    beforeEach(() => {
+      vi.setSystemTime(startedAt.getTime() + YEAR);
+    });
+
+    it("measures the window against the given clock, not the browser's", () => {
+      const { result } = renderHook(() => useUndoCountdown(tenMinutes, () => undefined, demoClock));
+
+      expect(result.current).toEqual({ millisecondsLeft: 10 * MINUTE, percentLeft: 100 });
+    });
+
+    it("counts down and expires on the given clock's deadline", () => {
+      const onExpire = vi.fn();
+      const { result } = renderHook(() => useUndoCountdown(tenMinutes, onExpire, demoClock));
+
+      pass(4 * MINUTE);
+      expect(result.current?.millisecondsLeft).toBe(6 * MINUTE);
+
+      pass(6 * MINUTE - 1);
+      expect(onExpire).not.toHaveBeenCalled();
+
+      pass(1);
+      expect(onExpire).toHaveBeenCalledTimes(1);
+      expect(result.current).toEqual({ millisecondsLeft: 0, percentLeft: 0 });
+    });
+
+    it("does not drift when timers are held back", () => {
+      const { result } = renderHook(() => useUndoCountdown(tenMinutes, () => undefined, demoClock));
+
+      vi.setSystemTime(startedAt.getTime() + YEAR + 3 * MINUTE);
+      pass(SECOND);
+
+      expect(result.current?.millisecondsLeft).toBe(7 * MINUTE - SECOND);
+    });
+
+    it("reads the newest clock without restarting the countdown", () => {
+      const { result, rerender } = renderHook(
+        ({ now }) => useUndoCountdown(tenMinutes, () => undefined, now),
+        { initialProps: { now: demoClock } },
+      );
+
+      pass(MINUTE);
+      rerender({ now: () => Date.now() - YEAR });
+      expect(vi.getTimerCount()).toBe(1);
+
+      pass(SECOND);
+      expect(result.current?.millisecondsLeft).toBe(9 * MINUTE - SECOND);
+    });
+  });
 });

@@ -51,6 +51,23 @@ const stopped = (elapsed: number) => (): ShowToastOptions => ({
 const stoppedJustNow = stopped(2 * SECOND);
 const stoppedNineMinutesAgo = stopped(TEN_MINUTES - 42 * SECOND);
 
+/** The demo data's clock: Monday 24 Nov 2025 08:04 UTC when the story loads, then real time. */
+const demoStart = Date.UTC(2025, 10, 24, 8, 4);
+const loadedAt = Date.now();
+const demoClock = () => demoStart + (Date.now() - loadedAt);
+
+const stoppedOnDemoClock = (): ShowToastOptions => {
+  const startedAt = new Date(demoClock() - 2 * SECOND);
+  return {
+    ...stoppedJustNow(),
+    undo: {
+      onUndo: noop,
+      window: { startedAt, expiresAt: new Date(startedAt.getTime() + TEN_MINUTES) },
+    },
+    now: demoClock,
+  };
+};
+
 const saved = (): ShowToastOptions => ({
   title: "Guardrails saved",
   detail: "The monthly limit is now $14,000.",
@@ -97,6 +114,15 @@ export const UndoWithCountdown: Story = {
 /** The last minute of the window: the meter is nearly empty. The toast closes itself at 0:00. */
 export const CountdownNearlyOver: Story = {
   args: { trigger: "Stop 3 H100s", build: stoppedNineMinutesAgo },
+};
+
+/**
+ * The undo window's dates are on the data layer's clock (November 2025),
+ * not the browser's. With `now` set to that clock, the countdown shows the
+ * same real time left as above, with no shifting of dates.
+ */
+export const CountdownOnDataClock: Story = {
+  args: { trigger: "Stop 3 H100s", build: stoppedOnDemoClock },
 };
 
 /** "Guardrails saved" (04.3): Undo without a countdown. It leaves after about 5 seconds. */

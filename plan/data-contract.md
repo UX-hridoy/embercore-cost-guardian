@@ -106,6 +106,7 @@ Idle is judged per cluster, but metrics arrive per instance. The API layer combi
 | snoozedUntil | null | |
 | dismissReason | null | e.g. "actually-busy" |
 | closedAt | null | **New.** When the finding left "open" or "watching" (resolved, dismissed, muted). The Done tab sorts by it, newest first, as screen 01.9's note says |
+| stoppedOutside | null | **New.** When someone stopped the resource outside Guardian before its action ran (B2, screen 02.15): `{ by, at, via: "instances-page" \| "api" \| "console", withSnapshot }`, so the panel can say "Stopped from the Instances page at 08:07, with a snapshot." null otherwise |
 | limitBefore | null | **New.** For a budget finding resolved by raising the budget: the limit before (8000), shown as "$8,000 limit". null otherwise |
 
 ## 5. Agent action (something the agent proposes or does)
@@ -192,10 +193,11 @@ Answers to questions the first build raised.
 - **Retry.** `retryAction(id)` re-runs a failed action, starting again from the re-check (the agent always re-checks before acting). After a failed stop the snapshot already exists, so the retry skips it (B8). A failed undo is retried by calling `undoAction` again while the 10-minute window is open (B10).
 - **A budget rule.** Approving the budget finding's proposal (03.1) sets the action to `approved` with its `trigger`; it runs when spend reaches the trigger, and can be withdrawn until then with `cancelAction`.
 - **Cancel.** `cancelAction` withdraws a proposal that has not been approved, or a budget rule still waiting for its trigger. Once approved, the action runs; the re-check step is what stops it safely if the resource became busy. If a screen draws a cancel button on a running action, that screen wins and this rule is revisited.
+- **Who is told.** Every action that stops or pauses someone else's resource notifies its owner when it completes (B15), idle and budget alike; the panel shows a "Notifies" row before and "Notified" after.
 - **After a stop.** The insight becomes `resolved` with `resolvedReason: "stopped"`, and the stopped machines stop counting toward the burn rate.
 - **After an undo.** The action goes `undoing` then `undone`. The machines run again and count toward the burn rate. The insight goes to `watching`, blocked by `just-started` for 30 minutes; if the resource then stays idle for a full `idleForHours`, Guardian proposes again with a new action. A failed undo (B10) leaves the snapshot safe and the action `failed` with its message.
 - **Turning a budget rule off.** The budget finding stays open and Guardian proposes a fresh rule at once, so it can be turned on again.
-- **Raising the budget while a rule waits.** The trigger follows the percentage: it becomes `proposePauseAtPercent` of the new limit.
+- **Raising the budget while a rule waits.** The trigger follows the percentage: it becomes `proposePauseAtPercent` of the new limit. A rule that is only proposed moves too, so its steps never show the old amount. If the forecast no longer reaches the new limit, the budget finding closes as `budget-raised`; a rule already approved stays on, at its moved trigger.
 - **Setting a budget where there was none.** Guardian judges the budget at once; if the forecast reaches the new limit this period, a budget finding appears.
 - **Changing the idle rule.** New values apply from the next check, including to existing findings.
 - **Watching while it waits to be sure again** (after an undo, once the 30-minute block ends, before the new proposal): `blockedBy` stays null and the row says "Checking it stays idle".

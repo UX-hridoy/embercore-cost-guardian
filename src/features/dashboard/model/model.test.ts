@@ -178,3 +178,18 @@ describe("All clear", async () => {
     expect(statFigures(data)[0]).toMatchObject({ value: "$0.00", note: "+$0.00/hr" });
   });
 });
+
+describe("Pause rule on (Figma 03.3, on the dashboard)", async () => {
+  const { createTestApi } = await import("@/api/mock/testing");
+  const test = createTestApi();
+  await test.api.approveAction("act_57");
+  const data = await loadDashboardData("monday-morning", test);
+  const budget = budgetWithLimit(data)!;
+
+  it("says the rule is on, and the button opens it", () => {
+    expect(spendActions(data, budget)).toMatchObject({
+      review: { insightId: "ins_20a", label: "View pause rule", variant: "outline" },
+      reassurance: "Pause rule on at $9,500.",
+    });
+  });
+});

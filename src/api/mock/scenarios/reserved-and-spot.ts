@@ -7,6 +7,9 @@
  * - sweep-spot-1: 2 spot H100s idle for 12 hours. A normal proposal; the
  *   screen adds the caution that the spot price may differ on restart.
  *
+ * - sweep-runner-2: an idle A100 with a job queued for 09:00, so 02.13's
+ *   "Move a waiting job here. sweep-runner-2 is queued" comes from data.
+ *
  * The added machines run and bill, so the budget follows them.
  */
 import type { MockState } from "../state";
@@ -14,6 +17,7 @@ import { spendOf } from "./build";
 import { fiveSignals, idleFinding } from "./findings";
 import { EXTRA_RESOURCES } from "./fleet-extra";
 import { IDLE, buildMachines } from "./fleet";
+import { MAYA_API_CALL } from "./monday-hero";
 import { MONDAY_FIGURES, buildMondayMorning, mondayBudgetFinding } from "./monday-morning";
 import { LAST_API_CALL, NOW } from "./timeline";
 
@@ -28,11 +32,18 @@ export function buildReservedAndSpot(): MockState {
   const reserved = buildMachines(EXTRA_RESOURCES.reservedPool1, {
     behavior: IDLE,
     lastActivityAt: LAST_API_CALL,
+    lastActivity: MAYA_API_CALL,
   });
   const spot = buildMachines(EXTRA_RESOURCES.sweepSpot1, {
     behavior: { ...IDLE, gpu: 91, vramGb: 61, cpu: 72, networkMBps: 40, powerWatts: 650 },
     changes: [{ from: SPOT_IDLE_SINCE, behavior: IDLE }],
     lastActivityAt: SPOT_IDLE_SINCE + 2 * 60_000,
+  });
+
+  // Waiting for its queued job; Guardian waits for the job, so it has no finding of its own.
+  const queued = buildMachines(EXTRA_RESOURCES.sweepRunner2, {
+    behavior: IDLE,
+    lastActivityAt: Date.parse(EXTRA_RESOURCES.sweepRunner2.facts.startedAt) + 5 * 60_000,
   });
 
   const unused = idleFinding({
@@ -77,7 +88,7 @@ export function buildReservedAndSpot(): MockState {
     },
   });
 
-  const added = [...reserved, ...spot];
+  const added = [...reserved, ...spot, ...queued];
   const spend = spendOf(added);
   return buildMondayMorning({
     scenarioId: "reserved-and-spot",
@@ -87,7 +98,7 @@ export function buildReservedAndSpot(): MockState {
     },
     budgetFinding: mondayBudgetFinding({
       headline: "Budget runs out Tuesday",
-      confidenceReason: "Based on 6 clusters at $41.70/hour",
+      confidenceReason: "Based on 7 clusters at $43.25/hour",
     }),
     extra: {
       machines: added,

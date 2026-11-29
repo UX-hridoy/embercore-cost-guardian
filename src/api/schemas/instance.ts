@@ -52,6 +52,8 @@ export const instanceSchema = z.object({
   lastCheckpointAt: isoDateTime.nullable(),
   region: z.string().min(1),
   status: instanceStatusSchema,
+  /** For reserved capacity: when the reservation ends ("reserved until Mar 2027"); null otherwise. */
+  reservedUntil: isoDateTime.nullable(),
   /** When a queued job is due to start ("Check again at 09:00"); null when nothing is queued. */
   nextJobAt: isoDateTime.nullable(),
   pricePerGpuHour: usd,

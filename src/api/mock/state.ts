@@ -13,6 +13,7 @@ import type {
   IdleRule,
   Insight,
   Instance,
+  LastActivityKind,
 } from "../schemas";
 
 /** What a machine is doing from a moment on, until the next segment. */
@@ -40,6 +41,8 @@ export type InstanceRecord = {
   profile: ProfileSegment[];
   /** Last login, notebook run or API call, in milliseconds. */
   lastActivityAt: number | null;
+  /** What that last activity was and who it came from; null when unknown. */
+  lastActivity: { kind: LastActivityKind; by: string } | null;
   /** When it starts working again, if it will (the re-check race, edge case B1). */
   busyFrom: number | null;
   /** Who stopped it outside Guardian, if someone did (edge case B2). */

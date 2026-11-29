@@ -15,6 +15,7 @@ import { refuse } from "./refusal";
 import type { MockState } from "./state";
 import { actionView, insightView, instanceView } from "./views";
 import { budgetView } from "./budget-view";
+import { followBudgetChange } from "./budget-rules";
 import { dismissedRow } from "./log-rows";
 import { logEvent } from "./log";
 import { dollars, firstName } from "./words";
@@ -159,6 +160,7 @@ export function updateBudget(
   const record =
     state.budgets.get(scope) ?? refuse("not-found", "This project has no budget scope.");
   const creating = record.budget.limit === null;
+  const limitBefore = record.budget.limit;
   const limit = change.limit ?? record.budget.limit;
   if (limit === null) refuse("invalid-request", "Set a monthly limit first.");
   const warnAtPercent =
@@ -184,9 +186,12 @@ export function updateBudget(
     kind: "setting-changed",
     message: creating
       ? `${who} set a monthly budget of ${dollars(limit)}`
-      : `${who} changed the budget guardrails`,
+      : limitBefore !== null && limit > limitBefore
+        ? `${who} raised the budget to ${dollars(limit)}`
+        : `${who} changed the budget guardrails`,
     refs: { insightId: null, actionId: null, resourceIds: [record.budget.id] },
   });
+  followBudgetChange(state, record, limitBefore, now);
   return budgetView(state, record, now);
 }
 

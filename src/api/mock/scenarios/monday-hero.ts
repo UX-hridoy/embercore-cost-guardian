@@ -29,6 +29,9 @@ export type HeroOptions = {
   costAtStart?: number;
 };
 
+/** Who made Sunday's last API call, and how (screen 02.1). */
+export const MAYA_API_CALL = { kind: "api-call", by: "maya@acme.ai" } as const;
+
 /** The build log's figures for the hero. */
 export const HERO_FIGURES = { wastedSoFar: 214.2, savingsPerDay: 214.88 } as const;
 
@@ -41,6 +44,8 @@ export function buildHero(options: HeroOptions = {}) {
     behavior: TRAINING,
     changes: [{ from: jobEnded, behavior: idle }],
     lastActivityAt,
+    // Monday's last activity: an API call from Maya on Sunday at 08:12 (screen 02.1).
+    lastActivity: lastActivityAt === LAST_API_CALL ? MAYA_API_CALL : undefined,
     facts: options.facts,
   });
   const first = machines[0];

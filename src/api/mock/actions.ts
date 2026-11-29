@@ -4,6 +4,7 @@
  */
 import type { Action, RunActionRequest } from "../schemas";
 import { staleMessage, undoTimelineFor } from "./agent";
+import { proposeAgainAfterTurnOff } from "./budget-rules";
 import { stopBilling } from "./billing";
 import { approvedRow, retriedRow, settingRow } from "./log-rows";
 import { refuse } from "./refusal";
@@ -70,12 +71,15 @@ function revealRace(state: MockState, record: ActionRecord, now: number): void {
   if (!race) return;
   const at = now + (record.plan.stepSeconds[0] - race.secondsBeforeRecheck) * SECOND;
   for (const machine of machinesOf(state, record)) {
+    // Either way, the teammate's request is the machine's latest activity: an API call.
+    machine.lastActivityAt = at;
+    machine.lastActivity = { kind: "api-call", by: race.by };
     if (race.kind === "stopped-by-other") {
       stopBilling(machine, at);
       machine.stoppedBy = race.by;
     } else {
       machine.busyFrom = at;
-      machine.lastActivityAt = at;
+      machine.instance = { ...machine.instance, jobState: "running" };
       machine.profile.push({ from: at, ...race.behavior });
     }
   }
@@ -251,5 +255,7 @@ export function cancel(state: MockState, now: number, id: string): Action {
     kind: "action-cancelled",
     at: now,
   });
+  // Turning a rule off keeps the finding open with a fresh rule (contract section 9).
+  if (waitingRule) proposeAgainAfterTurnOff(state, record);
   return actionView(state, record, now);
 }

@@ -277,7 +277,7 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 ## 55. Dialogs and sheets return focus to whatever opened them
 
 **Decision.** `DialogContent` and `SheetContent` share a small hook, `useReturnFocus`, that remembers the element that had focus when the surface opened and focuses it again on close, if it is still on the page. A caller that handles close focus itself (by calling `preventDefault()`) is left alone.
-**Why.** The library returns focus only to its own trigger button. Our main flow opens the review panel from a table row's button by setting `open` from outside, with no trigger; on close, focus fell to the top of the page and a keyboard user lost their place in the table. Found while building Confirm Dialog and fixed in the kit so every dialog and the sheet get it.
+**Why.** The library returns focus only to its own trigger button. Our main flow opens the review panel from a table row's button by setting `open` from outside, with no trigger; on close, focus fell to the top of the page and a keyboard user lost their place in the table. Found while building Confirm Dialog and fixed in the kit so every dialog and the sheet get it. Since the review panel build, `SheetContent` also takes `initialFocus="close"`, which starts focus on the panel's close button (screen 02.1's rule: a reflex Enter must never run the primary action), and still returns focus on close.
 
 ## 56. Confirm Dialog
 
@@ -287,7 +287,7 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 ## 57. Toast
 
 **Decision.** App code calls `showToast({ title, detail, undo? })` from `guardian/toast`; it never imports the toast library. A toast with an undo window shows a countdown that reads the real clock against the deadline each second, and closes itself when the window ends. Hovering does not pause it. Screen readers hear one fixed sentence about the undo window; the ticking text and the meter are hidden. Undo runs once. There is one tone (success, polite); no error toast exists.
-**Why.** A typed helper means an off-design toast cannot be built. The undo window is real time on the server, so a countdown that paused on hover would show time that is not there; reading the clock also keeps it right if the browser throttles timers in a background tab. A sentence that changed every second would make a screen reader talk constantly. A toast must never be the only place something important is said.
+**Why.** A typed helper means an off-design toast cannot be built. The undo window is real time on the server, so a countdown that paused on hover would show time that is not there; reading the clock also keeps it right if the browser throttles timers in a background tab. A sentence that changed every second would make a screen reader talk constantly. A toast must never be the only place something important is said. `showToast` takes an optional `now()` so the countdown can follow the data layer's clock (decision 64) instead of the browser's; it still reads the clock against the deadline every second.
 
 ## 58. Page Banner and State Message
 
@@ -373,3 +373,8 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** When the resource's owner is someone other than the person approving, "What will change" ends with a "Notifies" row ("Maya (maya@acme.ai), when the stop is done"), which reads "Notified" after the stop. Added to the eight panel frames in Figma. The panel's footer and content otherwise follow the frames: Snapshot & stop, Cancel and More; no Idle Timeline in the panel (the card had asked for Snooze in the footer and the chart, and Figma wins).
 **Why.** Edge case B15 (decided in the edge-case map): stopping someone else's machine must never be a surprise to them, and the person approving should know the owner will hear about it. It uses the existing Key Value Row, so it needed no new design.
+
+## 75. Failure and budget panels: the plan's words, the data's facts
+
+**Decision.** The cancelled panels use the edge-case plan's exact messages ("It became busy 40 seconds ago. Nothing was changed."; "Already stopped by Priya 4 minutes ago."), and Figma 02.14 and 02.15 were changed to match. "Stopped from the Instances page at 08:07, with a snapshot." stays as drawn and comes from a new `stoppedOutside` field. The budget panel shows the same "Notifies" row as the idle panel (Priya is told when her job is paused), added to 03.1 to 03.4 in Figma. Raising the budget moves a rule's trigger whether the rule is proposed or approved. 03.2's no-checkpoint panel gets a scenario at Monday's spend, so "Nothing happens until spend reaches $9,500" stays true there.
+**Why.** The edge-case map was decided with the owner's delegation and wins over draft screen copy. Whether a teammate's stop kept a snapshot matters to the person reading it, so it is real data, not decoration. Stopping or pausing anyone's work without telling them is the surprise the product exists to avoid, for budget actions as much as idle ones.

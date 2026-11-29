@@ -20,6 +20,7 @@ import {
   formatWeekday,
   formatMonth,
   formatMonthDay,
+  formatMonthYear,
   formatDayHalf,
   formatCountWord,
   formatCount,
@@ -245,5 +246,14 @@ describe("formats added for the dashboard states and the findings page", () => {
     expect(formatDayName("2025-11-27T15:14:00Z", NOW)).toBe("Thursday");
     expect(formatDayName("2025-11-27T15:14:00Z", NOW, "short")).toBe("Thu");
     expect(formatDayName("2025-12-03T09:00:00Z", NOW)).toBe("3 Dec");
+  });
+});
+
+describe("formatMonthYear", () => {
+  it("writes the short month and the year", () => {
+    expect(formatMonthYear("2027-03-01T00:00:00.000Z")).toBe("Mar 2027");
+  });
+  it("shows the dash for a moment it cannot read", () => {
+    expect(formatMonthYear("not a date")).toBe("—");
   });
 });

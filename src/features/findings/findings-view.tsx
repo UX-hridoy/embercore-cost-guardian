@@ -21,7 +21,11 @@ export function FindingsView({ data }: { data: FindingsData }) {
   const stale = data.status.state === "stale";
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 p-6">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-4 p-6"
+      data-focus-home="findings"
+    >
       <div className="flex flex-col gap-1">
         <h2 id={headingId} className="text-title-lg text-foreground">
           Guardian findings

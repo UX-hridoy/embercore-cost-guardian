@@ -751,3 +751,7 @@ The owner approved correcting Figma's sample numbers so the screens and the work
 - 02.8: total wasted $214.20 → $18.66 (idle from 01:10 to the automatic stop), "undo window closed at 03:25" → 03:24 (the data's 03:24:51).
 - 02.10: headline "Low GPU use, but it looks busy" → "…but the network is busy", the same as the findings table.
 - Still to align in the data (card 5d): 02.13's "reserved until Mar 2027" and its queued sweep-runner-2, and 02.1's "The last API call came from maya@acme.ai" (new contract fields `reservedUntil`, `lastActivityKind`, `lastActivityBy`).
+
+### Failure and budget panels after the 5d build, 2026-11-29
+- 02.14 subtitle → "It became busy 40 seconds ago. Nothing was changed." and 02.15 subtitle → "Already stopped by Priya 4 minutes ago.", the edge-case plan's exact messages (B1, B2; decision 75).
+- 03.1, 03.2 and 03.3: "Notifies · Priya (priya@acme.ai), when the job is paused" after Untouched; 03.4: "Notified … when the job was paused" (B15, decision 75).

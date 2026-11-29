@@ -12,7 +12,8 @@ page renders one feature component.
 | `shell/`     | The frame every page shares: sidebar, page header, Agent Status, project select, scenario switcher |
 | `dashboard/` | The Cost Guardian dashboard (Figma 01.1 to 01.7, 01.10 to 01.12) and the one findings table        |
 | `findings/`  | The findings page, `/cost-guardian/findings` (01.8, 01.9): the dashboard's table, tab in the URL   |
-| `review/`    | The review panel (02.1 to 02.13), its menus and dialogs (06.1), and the watch on running actions   |
+| `review/`    | The review panel (02.1 to 02.19, 03.1 to 03.4), its menus and dialogs (06.1), the action watch     |
+| `budget/`    | "Raise the budget" (06.1): the dialog and its model, used by the budget panel and the dashboard    |
 
 Inside a feature, read top to bottom:
 
@@ -37,8 +38,18 @@ Read top to bottom:
 - `review-panel.tsx` is the kit `Sheet`, open while the address has `?finding=<id>`
   (`use-review-param.ts`). Escape, the close button, the dimmed page and the back button remove it;
   focus starts on the close button and returns to whatever opened the panel.
+- `panel-content.tsx` chooses the panel: the budget review (`budget/`) for a budget forecast, the
+  idle review (`review-content.tsx`) for everything else.
 - `review-content.tsx` picks loading, not found, an error, or the finding, and wires the buttons to
-  the mutations in `shared/queries/use-action-mutations.ts` and `use-insight-mutations.ts`.
+  the mutations in `shared/queries/use-action-mutations.ts` and `use-insight-mutations.ts`,
+  including Retry after a failed step (02.16 to 02.19).
+- `budget/` is the budget review (03.1 to 03.4): `budget-input.ts` (its phases: proposal, rule on,
+  running, paused, closed), one model file per part (header and strip, the drivers table and the
+  rule, steps and footer), `budget-panel.tsx` and `drivers-section.tsx`. It reuses the dashboard's
+  reads (`use-dashboard-data.ts`), so the page behind and the panel never disagree.
+- `focus-home.ts` and `use-keep-focus.ts` keep focus somewhere useful: on the heading of the
+  opener's section when the opener has left the page, and on a working footer button when the
+  panel's state replaces the focused one.
 - `use-review-data.ts` reads the finding, its action (polled every second while it runs, then not at
   all), the machines, the sparklines' 18 readings and Guardian's status.
 - `model/` turns that into every word and figure: `review-phase.ts` (which state: proposal, running,
@@ -109,9 +120,20 @@ Add `?scenario=<id>` to any address; the ids are listed in `src/api/README.md`.
 | Stop without snapshot (02.17)         | 02.1, then More → Stop without snapshot…                                                    |
 | Stale data blocks the stop (A12)      | `http://localhost:3000/cost-guardian?scenario=stale-data&finding=ins_19c`                   |
 | Snooze, More, Dismiss (06.1)          | the Idle Watchdog card's Snooze and More, or the panel's More                               |
+| Re-check failed (02.14)               | `?scenario=raced&finding=ins_19c`, then Snapshot & stop: cancelled in about 4 s             |
+| Already stopped (02.15)               | `?scenario=raced-teammate&finding=ins_19c`, then Snapshot & stop                            |
+| Snapshot failed, Retry (02.16)        | `?scenario=snapshot-failure&finding=ins_19c`, Snapshot & stop: fails after 44 s; Retry      |
+| Stop failed, Retry (02.18)            | `?scenario=stop-failed&finding=ins_19c`, Snapshot & stop: fails after about 4 min; Retry    |
+| Undo failed, Retry (02.19)            | `?scenario=undo-failed&finding=ins_19c`, stop (about 3 min), Undo: fails after 20 s; Retry  |
+| Budget review (03.1)                  | `http://localhost:3000/cost-guardian?scenario=monday-morning&finding=ins_20a`               |
+| No checkpoint (03.2)                  | `http://localhost:3000/cost-guardian?scenario=budget-day-no-checkpoint&finding=ins_20a`     |
+| Pause rule on (03.3)                  | 03.1, then Approve pause rule; Turn off rule proposes a fresh rule                          |
+| Job paused by rule (03.4)             | `?scenario=budget-day&finding=ins_20a`, Approve pause rule: paused after 4 min 10 s         |
+| Over budget panel (C6)                | `?scenario=over-budget`, then the Spend card's Review & pause                               |
+| Raise the budget (06.1)               | the panel's or the Spend card's Raise budget; $14,000 closes Monday's finding (C11)         |
 | Unknown finding                       | `http://localhost:3000/cost-guardian?finding=ins_nope`                                      |
 
-`/` redirects to `/cost-guardian` (put `?scenario=` on `/cost-guardian` itself). While developing, the flask button (bottom
+`/` redirects to `/cost-guardian` in `next.config.ts`, keeping the query: `/?scenario=budget-day` works. While developing, the flask button (bottom
 left, beside the account) opens the scenario switcher: choosing one restarts the mock, empties the
 query cache and writes `?scenario=` into the address. In a production build it shows only with
 `NEXT_PUBLIC_DEMO_TOOLS=true`.

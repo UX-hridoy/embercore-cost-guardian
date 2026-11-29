@@ -21,14 +21,23 @@ type UndoCountdown = {
  * a toast pauses the toast library's own timer; this one keeps going,
  * because the real undo window does not stop for a hover.
  *
+ * `now` is the clock the window's dates are measured on, in milliseconds.
+ * It defaults to the browser's clock; pass the data layer's clock when the
+ * dates come from it, so the countdown needs no adjustment. Only the time
+ * left matters, so both clocks tick at the same rate and the countdown
+ * still shows the real time left to the deadline.
+ *
  * With no `window` it does nothing and returns `null`.
  */
 function useUndoCountdown(
   window: UndoWindow | undefined,
   onExpire: () => void,
+  now: () => number = Date.now,
 ): UndoCountdown | null {
-  const [now, setNow] = useState(() => Date.now());
+  const [time, setTime] = useState(() => now());
   const expire = useEffectEvent(onExpire);
+  /** Reads the newest clock without restarting the countdown when its identity changes. */
+  const readClock = useEffectEvent(() => now());
 
   const startedAt = window?.startedAt.getTime();
   const expiresAt = window?.expiresAt.getTime();
@@ -40,10 +49,10 @@ function useUndoCountdown(
     let timer: ReturnType<typeof setTimeout>;
 
     const update = () => {
-      const time = Date.now();
-      setNow(time);
+      const reading = readClock();
+      setTime(reading);
 
-      const left = timeLeft(current, time);
+      const left = timeLeft(current, reading);
       if (left <= 0) {
         expire();
         return;
@@ -51,15 +60,15 @@ function useUndoCountdown(
       timer = setTimeout(update, nextTickDelay(left));
     };
 
-    timer = setTimeout(update, nextTickDelay(timeLeft(current, Date.now())));
+    timer = setTimeout(update, nextTickDelay(timeLeft(current, readClock())));
     return () => clearTimeout(timer);
   }, [startedAt, expiresAt]);
 
   if (!window) return null;
 
   return {
-    millisecondsLeft: timeLeft(window, now),
-    percentLeft: percentLeft(window, now),
+    millisecondsLeft: timeLeft(window, time),
+    percentLeft: percentLeft(window, time),
   };
 }
 

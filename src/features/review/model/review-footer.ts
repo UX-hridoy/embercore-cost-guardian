@@ -4,7 +4,7 @@
  * ("Restartable", never "reversible"; agent-how-it-works.md, section 5).
  */
 import { formatAge, formatClock, formatCountdown } from "../../shared/format";
-import { isAutomatic, undoOpen } from "./review-header";
+import { failureKind, isAutomatic, undoOpen } from "./review-header";
 import type { ResourceFacts, ReviewInput } from "./review-input";
 import type { ReviewPhase } from "./review-phase";
 
@@ -22,12 +22,22 @@ export type FooterAction =
   | { kind: "working"; label: string }
   | { kind: "close"; label: string; primary: boolean }
   | { kind: "undo"; label: string }
+  /** Runs a failed action again: "Retry snapshot", "Retry stop", "Retry restart" (02.16–02.19). */
+  | { kind: "retry"; label: string; disabled: boolean }
+  /** Opens the second confirmation to go on without the snapshot that failed (02.16). */
+  | { kind: "retry-without-snapshot" }
+  /** Opens "Raise the budget" (board 06.1): the primary button after a pause (03.4), else quiet. */
+  | { kind: "raise-budget"; primary: boolean }
+  /** Turns a waiting budget rule off (03.3): `cancelAction`. */
+  | { kind: "turn-off" }
+  /** A button shown but unavailable, its reason in the note: "Resume job" (03.4). */
+  | { kind: "unavailable"; label: string }
   | { kind: "more" }
   | { kind: "protect" }
   | {
       kind: "link";
       label: string;
-      target: "activity" | "instances" | "billing" | "guardrails";
+      target: "activity" | "instances" | "billing" | "guardrails" | "support";
       variant: "outline" | "ghost";
     };
 
@@ -72,6 +82,87 @@ function workingWords(input: ReviewInput): { label: string; note: FooterNote } {
       text: "The instances are stopping now. You can undo for 10 minutes once this finishes.",
     },
   };
+}
+
+const support: FooterAction = {
+  kind: "link",
+  label: "Contact support",
+  target: "support",
+  variant: "ghost",
+};
+
+/**
+ * After a failed step (02.16, 02.18, 02.19): what is safe, and Retry.
+ * Retry is refused on stale data like an approval, so it is disabled then.
+ * A failed restart can be retried only while the undo window is open (B10).
+ */
+function failedFooter(input: ReviewInput, facts: ResourceFacts): FooterView {
+  const { action, now } = input;
+  const close: FooterAction = { kind: "close", label: "Close", primary: false };
+  const blocked = input.stale;
+  const staleNote: FooterNote = {
+    tone: "warning",
+    text: `Data is ${formatAge(input.dataAgeMs)} old. Guardian won’t act until it is fresh.`,
+  };
+  switch (failureKind(action)) {
+    case "undo":
+      if (!undoOpen(action, now)) {
+        return {
+          note: {
+            tone: "danger",
+            text: `Still stopped. The undo window has closed; restart from the snapshot when ${facts.gpuModel}s are available.`,
+          },
+          actions: [
+            { kind: "close", label: "Close", primary: true },
+            {
+              kind: "link",
+              label: "Restart from snapshot",
+              target: "instances",
+              variant: "outline",
+            },
+            support,
+          ],
+        };
+      }
+      return {
+        note: {
+          tone: "danger",
+          text: "Still stopped. Files are safe in the snapshot. Nothing is being billed.",
+        },
+        actions: [{ kind: "retry", label: "Retry restart", disabled: false }, close, support],
+      };
+    case "snapshot":
+      return {
+        note: blocked
+          ? staleNote
+          : {
+              tone: "danger",
+              text: "Nothing was changed. Without a snapshot there is no safety copy of the disk.",
+            },
+        actions: [
+          { kind: "retry", label: "Retry snapshot", disabled: blocked },
+          close,
+          { kind: "retry-without-snapshot" },
+        ],
+      };
+    case "stop":
+      return {
+        note: blocked
+          ? staleNote
+          : {
+              tone: "danger",
+              text: action?.withoutSnapshot
+                ? "Still running and still billed."
+                : "Still running and still billed. Your snapshot is safe.",
+            },
+        actions: [{ kind: "retry", label: "Retry stop", disabled: blocked }, close, support],
+      };
+    default:
+      return {
+        note: blocked ? staleNote : { tone: "danger", text: "Nothing else was changed." },
+        actions: [{ kind: "retry", label: "Retry", disabled: blocked }, close, support],
+      };
+  }
 }
 
 export function reviewFooter(
@@ -204,20 +295,36 @@ export function reviewFooter(
         ],
       };
     case "failed":
+      return failedFooter(input, facts);
+    case "cancelled": {
+      const reason = input.insight.resolvedReason;
+      if (reason === "stopped-by-other") {
+        return {
+          note: { tone: "success", text: "Guardian changed nothing. The finding is now closed." },
+          actions: [close("Close", true), activity],
+        };
+      }
       return {
         note: {
-          tone: "danger",
-          text: action?.undoSteps.length
-            ? "Your snapshot is safe. The machines are still stopped."
-            : "Nothing else was changed.",
+          tone: "success",
+          text:
+            reason === "became-busy"
+              ? `Nothing was changed. Guardian keeps watching this ${facts.machineCount === 1 ? "machine" : "cluster"}.`
+              : "Nothing was changed. Guardian keeps watching.",
         },
-        actions: [close("Close"), activity],
+        actions: [
+          close("Close", true),
+          reason === "became-busy"
+            ? {
+                kind: "link",
+                label: facts.machineCount === 1 ? "View instance" : "View cluster",
+                target: "instances",
+                variant: "ghost",
+              }
+            : activity,
+        ],
       };
-    case "cancelled":
-      return {
-        note: { tone: "warning", text: "Nothing was changed." },
-        actions: [close("Close"), activity],
-      };
+    }
     default:
       return { note: null, actions: [close("Close"), activity] };
   }

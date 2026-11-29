@@ -31,6 +31,12 @@ type ToastMessageProps = {
   detail: string;
   /** Adds the "Undo" button, and the countdown when it has a `window`. */
   undo?: ToastUndo;
+  /**
+   * The clock the undo window's dates are measured on, in milliseconds.
+   * Defaults to the browser's clock. Pass the data layer's clock when the
+   * dates come from it, so they need no shifting.
+   */
+  now?: () => number;
   /** Closes the toast. Called after Undo is pressed and when the undo window ends. */
   onDismiss: () => void;
 };
@@ -51,11 +57,11 @@ type ToastMessageProps = {
  * hear one sentence instead, when the toast appears: "Undo available for
  * about 10 minutes."
  */
-function ToastMessage({ title, detail, undo, onDismiss }: ToastMessageProps) {
+function ToastMessage({ title, detail, undo, now = Date.now, onDismiss }: ToastMessageProps) {
   const undone = useRef(false);
-  const countdown = useUndoCountdown(undo?.window, onDismiss);
+  const countdown = useUndoCountdown(undo?.window, onDismiss, now);
   const [spokenWindow] = useState(() =>
-    undo?.window ? spokenTimeLeft(timeLeft(undo.window, Date.now())) : null,
+    undo?.window ? spokenTimeLeft(timeLeft(undo.window, now())) : null,
   );
 
   /** A second press while the toast is closing must not undo twice. */
@@ -114,7 +120,11 @@ type ShowToastOptions = Omit<ToastMessageProps, "onDismiss">;
  *       title: "3 H100s stopped",
  *       detail: "Snapshot saved. Saving up to $214.88 a day.",
  *       undo: { onUndo, window: { startedAt, expiresAt } },
+ *       now: currentTime, // the data layer's clock, from @/api
  *     });
+ *
+ * `now` is optional: the clock the window's dates come from. Leave it out
+ * when they are on the browser's clock.
  *
  * How long it stays: about 5 seconds, or until the undo window closes
  * when `undo.window` is given. A new toast replaces the one on screen.

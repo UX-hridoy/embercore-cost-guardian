@@ -9,6 +9,7 @@ import type { KeyValueIcon } from "@/components/guardian/key-value-row/key-value
 import { formatFirstName, formatGigabytes, formatRate, formatUpTo } from "../../shared/format";
 import { otherRunningResources, type ResourceFacts, type ReviewInput } from "./review-input";
 import type { ReviewPhase } from "./review-phase";
+import { failureKind } from "./review-header";
 import type { NoteView } from "./review-evidence";
 
 export type ChangeRow = { icon: KeyValueIcon; label: string; value: string; amount?: string };
@@ -41,7 +42,15 @@ function untouched(input: ReviewInput, facts: ResourceFacts): string | null {
   return `${others.slice(0, 2).join(", ")} and all other clusters`;
 }
 
-function stopRows(input: ReviewInput, facts: ResourceFacts, done = false): ChangeRow[] {
+/**
+ * The rows of a stop. `notify` adds who is told (B15): before and after a
+ * stop, not on a stop that did not happen (02.16 draws none).
+ */
+function stopRows(
+  input: ReviewInput,
+  facts: ResourceFacts,
+  { done = false, notify = true }: { done?: boolean; notify?: boolean } = {},
+): ChangeRow[] {
   const { action, currentUser } = input;
   if (!action) return [];
   const rows: ChangeRow[] = [
@@ -72,7 +81,7 @@ function stopRows(input: ReviewInput, facts: ResourceFacts, done = false): Chang
   const left = untouched(input, facts);
   if (left) rows.push({ icon: "lock", label: "Untouched", value: left });
   // The owner is told when a stop completes, if it is someone else (B15).
-  if (action.notifies !== currentUser) {
+  if (notify && action.notifies !== currentUser) {
     rows.push({
       icon: "info",
       label: done ? "Notified" : "Notifies",
@@ -103,6 +112,66 @@ function stopNotes(input: ReviewInput, facts: ResourceFacts): NoteView[] {
   return notes;
 }
 
+/** "What comes back" for an undo (02.5, 02.6, 02.19). */
+function comesBack(facts: ResourceFacts): ChangesView {
+  return {
+    heading: "What comes back",
+    rows: [
+      {
+        icon: "restart",
+        label: "Restarts",
+        value: stopsWhat(facts),
+        amount: formatRate(facts.costPerHour, "hr"),
+      },
+      { icon: "keep", label: "From", value: "The same disk and the same GPUs" },
+      { icon: "lose", label: "Not kept", value: PROGRAMS_LOST },
+    ],
+    notes: [],
+  };
+}
+
+/**
+ * After a failed step: what a retry would change (02.16), where things
+ * stand when the stop failed after a good snapshot (02.18), or what the
+ * restart brings back (02.19).
+ */
+function failedChanges(input: ReviewInput, facts: ResourceFacts): ChangesView | null {
+  const { action } = input;
+  switch (failureKind(action)) {
+    case "undo":
+      return comesBack(facts);
+    case "stop":
+      return {
+        heading: "Where things stand",
+        rows: [
+          {
+            icon: "stop",
+            label: "Running",
+            value: stopsWhat(facts),
+            amount: formatRate(facts.costPerHour, "hr"),
+          },
+          ...(action && !action.withoutSnapshot
+            ? [
+                {
+                  icon: "keep" as const,
+                  label: "Saved",
+                  value: `A snapshot of the ${formatGigabytes(action.snapshotSizeGb)} disk`,
+                  amount: formatRate(action.snapshotStoragePerDay, "day"),
+                },
+              ]
+            : []),
+        ],
+        notes: [],
+      };
+    default:
+      return {
+        heading: "What would change",
+        rows: stopRows(input, facts, { notify: false }),
+        notes: [],
+      };
+  }
+}
+
 /** The facts list for each phase, or null when the phase has none. */
 export function reviewChanges(
   input: ReviewInput,
@@ -119,29 +188,16 @@ export function reviewChanges(
     case "running":
       return { heading: "What is changing", rows: stopRows(input, facts), notes: [] };
     case "done":
-    case "failed":
-    case "cancelled":
       return {
-        heading: phase === "done" ? "What changed" : "What would change",
-        rows: stopRows(input, facts, phase === "done"),
+        heading: "What changed",
+        rows: stopRows(input, facts, { done: true }),
         notes: [],
       };
+    case "failed":
+      return failedChanges(input, facts);
     case "undoing":
     case "undone":
-      return {
-        heading: "What comes back",
-        rows: [
-          {
-            icon: "restart",
-            label: "Restarts",
-            value: stopsWhat(facts),
-            amount: formatRate(facts.costPerHour, "hr"),
-          },
-          { icon: "keep", label: "From", value: "The same disk and the same GPUs" },
-          { icon: "lose", label: "Not kept", value: PROGRAMS_LOST },
-        ],
-        notes: [],
-      };
+      return comesBack(facts);
     case "commitment": {
       const queued = input.instances.find(
         (instance) =>

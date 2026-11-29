@@ -21,12 +21,16 @@ async function inputFor(test: TestApi, insightId: string, actionId?: string): Pr
   const resource = first?.clusterId ?? first?.id ?? "";
   const readings = await test.api.getResourceReadings(resource, { hours: 48, points: 18 });
   const settings = await test.api.getGuardianSettings();
+  const latest = first
+    ? await test.api.getInstanceMetrics(first.id, { hours: 1, points: 12 })
+    : null;
   const now = test.clock.now();
   return {
     insight,
     action: action ?? (actionId ? await test.api.getAction(actionId) : null),
     instances,
     readings,
+    latest: latest?.readings.at(-1) ?? null,
     stale: status.state === "stale",
     dataAgeMs: now - Date.parse(status.dataUpdatedAt),
     currentUser: "sam@acme.ai",
@@ -52,7 +56,11 @@ describe("review panel, proposal (02.1)", () => {
       title: "3 H100s look idle",
       description:
         "training-cluster-2 finished its job on Sunday at 08:10 and has done nothing since.",
-      chips: { owner: "maya@acme.ai", initial: "M", region: "us-east", capacity: "on-demand" },
+      chips: [
+        { kind: "owner", label: "maya@acme.ai", initial: "M" },
+        { kind: "region", label: "us-east" },
+        { kind: "capacity", label: "on-demand" },
+      ],
     });
     expect(view.metrics.map((m) => [m.label, m.value])).toEqual([
       ["Wasted so far", "$214.20"],
@@ -276,7 +284,7 @@ describe("review panel, the stop and its undo (02.2 to 02.8)", () => {
       "Guardian stopped training-cluster-2 at 03:12 under your rule. Nobody was asked.",
     );
     expect(view.steps?.meta).toBe("at 03:12 · took 2 min 51 s");
-    expect(view.automaticNote?.message).toBe(
+    expect(view.stepsNote?.message).toBe(
       "Sam switched “Stop idle GPUs” to Automatic on 12 Nov. It applies to high confidence only, never to protected resources.",
     );
     expect(view.footer.note?.text).toMatch(/^The undo window closed at 03:24/);
@@ -290,6 +298,173 @@ describe("review panel, the stop and its undo (02.2 to 02.8)", () => {
     expect(view.changes?.rows[1]?.value).toBe("The disk stays attached. No snapshot is taken");
     expect(view.changes?.rows[3]?.amount).toBe("up to $215.28/day");
     expect(view.header.description).toMatch(/without a snapshot/);
+  });
+});
+
+describe("review panel, failure states (5d: 02.14 to 02.19)", () => {
+  it("02.14 Re-check failed (raced): busy again, nothing changed", async () => {
+    const test = createTestApi("raced");
+    await test.api.approveAction("act_55");
+    test.clock.advance(10 * SECOND);
+    const view = await viewOf(test, "ins_19c", "act_55");
+    expect(view.phase).toBe("cancelled");
+    expect(view.header).toMatchObject({
+      tone: "cancelled",
+      eyebrow: "Idle Watchdog · Action cancelled",
+      title: "It became busy, so nothing was stopped",
+      description: "It became busy 40 seconds ago. Nothing was changed.",
+    });
+    // No reading covers the new work yet: since when it is busy instead of a stale percentage.
+    expect(view.metrics.map((m) => [m.label, m.value])).toEqual([
+      ["Wasted so far", "$214.20"],
+      ["Busy since", "08:03"],
+      ["Stopped", "0 of 3"],
+    ]);
+    expect(view.steps?.meta).toBe("cancelled at step 1");
+    expect(view.steps?.steps.map((s) => s.status)).toEqual([
+      "Busy again",
+      "Not started",
+      "Not started",
+      "Not started",
+    ]);
+    expect(view.stepsNote).toEqual({
+      tone: "warning",
+      label: "What changed",
+      message: "It started working again at 08:03. A new job was started by maya@acme.ai.",
+    });
+    expect(view.changes).toBeNull();
+    expect(view.footer.note?.text).toBe(
+      "Nothing was changed. Guardian keeps watching this cluster.",
+    );
+
+    // Once a reading covers the new job, the figure is its GPU use (86% in 02.14).
+    test.clock.advance(10 * 60 * SECOND);
+    const later = await viewOf(test, "ins_19c", "act_55");
+    expect(later.metrics[1]?.label).toBe("GPU use now");
+    expect(Number.parseInt(later.metrics[1]?.value ?? "", 10)).toBeGreaterThanOrEqual(83);
+    expect(later.stepsNote?.message).toMatch(/^GPU use rose to \d+% at 08:03\./);
+  });
+
+  it("02.15 Already stopped (raced-teammate): by Priya, total wasted", async () => {
+    const test = createTestApi("raced-teammate");
+    await test.api.approveAction("act_55");
+    test.clock.advance(10 * SECOND);
+    const view = await viewOf(test, "ins_19c", "act_55");
+    expect(view.header.title).toBe("Already stopped by Priya");
+    expect(view.header.description).toBe("Already stopped by Priya 4 minutes ago.");
+    expect(view.metrics.map((m) => [m.label, m.value])).toEqual([
+      ["Wasted in total", "$214.20"],
+      ["Costing now", "$0.00/hr"],
+      ["Stopped", "3 of 3"],
+    ]);
+    expect(view.steps?.steps[0]?.status).toBe("Not needed");
+    expect(view.stepsNote).toMatchObject({ tone: "info", label: "What changed" });
+    expect(view.stepsNote?.message).toMatch(
+      /^Stopped at \d\d:\d\d by priya@acme.ai, outside Guardian\.$/,
+    );
+    expect(view.footer.note?.text).toBe("Guardian changed nothing. The finding is now closed.");
+  });
+
+  it("02.16 Snapshot failed: nothing stopped, still billing, Retry snapshot", async () => {
+    const test = createTestApi("snapshot-failure");
+    await test.api.approveAction("act_55");
+    test.clock.advance(60 * SECOND);
+    const view = await viewOf(test, "ins_19c", "act_55");
+    expect(view.phase).toBe("failed");
+    expect(view.header).toMatchObject({
+      tone: "failed",
+      title: "Snapshot failed, so nothing was stopped",
+      description:
+        "The 3 H100s are still running and still billed. Your data has not been touched.",
+    });
+    expect(view.metrics.map((m) => [m.label, m.value])).toEqual([
+      ["Wasted so far", expect.stringMatching(/^\$214\.\d\d$/)],
+      ["Still costing", "$8.97/hr"],
+      ["Stopped", "0 of 3"],
+    ]);
+    expect(view.steps?.meta).toBe("stopped at step 2");
+    expect(view.stepsNote).toEqual({
+      tone: "danger",
+      label: "Error",
+      message:
+        "Snapshot storage in us-east is full (SNAP-409). Free up space or raise the storage limit, then retry.",
+    });
+    expect(view.changes?.heading).toBe("What would change");
+    expect(view.changes?.rows.map((r) => r.label)).toEqual([
+      "Stops",
+      "Keeps",
+      "Not kept",
+      "Saves",
+      "Untouched",
+    ]);
+    expect(view.footer.actions).toEqual([
+      { kind: "retry", label: "Retry snapshot", disabled: false },
+      { kind: "close", label: "Close", primary: false },
+      { kind: "retry-without-snapshot" },
+    ]);
+  });
+
+  it("02.18 Stop failed: snapshot kept, still running, Retry stop", async () => {
+    const test = createTestApi("stop-failed");
+    await test.api.approveAction("act_55");
+    test.clock.advance(5 * 60 * SECOND);
+    const view = await viewOf(test, "ins_19c", "act_55");
+    expect(view.header.title).toBe("Couldn’t stop. Still running");
+    expect(view.header.description).toBe(
+      "The snapshot is saved, but the 3 H100s did not shut down. They are still billed.",
+    );
+    expect(view.steps?.meta).toBe("stopped at step 3");
+    expect(view.changes?.heading).toBe("Where things stand");
+    expect(view.changes?.rows.map((r) => [r.label, r.value, r.amount])).toEqual([
+      ["Running", "3 × H100 in training-cluster-2", "$8.97/hr"],
+      ["Saved", "A snapshot of the 80 GB disk", "$0.40/day"],
+    ]);
+    expect(view.footer.note?.text).toBe("Still running and still billed. Your snapshot is safe.");
+    expect(view.footer.actions[0]).toEqual({ kind: "retry", label: "Retry stop", disabled: false });
+    expect(view.footer.actions[2]).toMatchObject({ label: "Contact support", target: "support" });
+  });
+
+  it("02.19 Undo failed: still stopped, snapshot safe, Retry restart while the window is open", async () => {
+    const test = createTestApi("undo-failed");
+    await test.api.approveAction("act_55");
+    test.clock.advance(3 * 60 * SECOND);
+    await test.api.undoAction("act_55");
+    test.clock.advance(30 * SECOND);
+    const view = await viewOf(test, "ins_19c", "act_55");
+    expect(view.phase).toBe("failed");
+    expect(view.header).toMatchObject({
+      eyebrow: "Idle Watchdog · Undo failed",
+      title: "Couldn’t restart. Your snapshot is safe",
+      description: "training-cluster-2 is still stopped and is not being billed.",
+    });
+    expect(view.metrics.map((m) => m.label)).toEqual(["Stopped for", "Costing now", "Restarted"]);
+    expect(view.metrics.slice(1).map((m) => m.value)).toEqual(["$0.00/hr", "0 of 3"]);
+    expect(view.steps?.meta).toBe("stopped at step 2");
+    expect(view.changes?.heading).toBe("What comes back");
+    expect(view.footer.actions[0]).toEqual({
+      kind: "retry",
+      label: "Retry restart",
+      disabled: false,
+    });
+
+    test.clock.advance(10 * 60 * SECOND);
+    const closed = await viewOf(test, "ins_19c", "act_55");
+    expect(closed.footer.actions[1]).toMatchObject({ label: "Restart from snapshot" });
+  });
+});
+
+describe("review panel, Part 1 data (5d)", () => {
+  it("names who made the last API call (02.1)", async () => {
+    const view = await viewOf(createTestApi());
+    expect(view.evidence?.summary).toBe(
+      "All five have agreed for 24 hours. The last API call came from maya@acme.ai on Sunday at 08:12.",
+    );
+  });
+
+  it("says until when capacity is reserved, and which job is queued (02.13)", async () => {
+    const view = await viewOf(createTestApi("reserved-and-spot"), "ins_51r");
+    expect(view.header.chips[2]).toEqual({ kind: "capacity", label: "reserved until Mar 2027" });
+    expect(view.changes?.rows[0]?.value).toBe("Move a waiting job here. sweep-runner-2 is queued");
   });
 });
 

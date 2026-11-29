@@ -4,13 +4,18 @@ import type { Action } from "@/api";
 import { ConfirmDialog } from "@/components/guardian/confirm-dialog/confirm-dialog";
 
 import { formatGigabytes, formatUpTo } from "../../shared/format";
-import { useApproveAction } from "../../shared/queries/use-action-mutations";
+import { useApproveAction, useRetryAction } from "../../shared/queries/use-action-mutations";
 
 type StopWithoutSnapshotDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The proposal to run without its snapshot. */
+  /** The proposal to run without its snapshot, or the action whose snapshot failed. */
   action: Action;
+  /**
+   * "approve" approves a proposal without its snapshot (02.17, the More
+   * menu); "retry" retries an action whose snapshot failed without one (02.16).
+   */
+  mode?: "approve" | "retry";
   /** One machine or several, for the description's wording. */
   machineCount: number;
   /** Called with the running action once the stop has started. */
@@ -23,18 +28,22 @@ type StopWithoutSnapshotDialogProps = {
  * The second, explicit confirmation of "Stop without snapshot" (edge case
  * B5, screen 02.17). It says what is kept and what is missing; focus starts
  * on Cancel and the red button states the action. Confirming approves the
- * proposal with `withoutSnapshot`, so the stop runs with no snapshot step.
+ * proposal (or, after a failed snapshot, retries the action) with
+ * `withoutSnapshot`, so the stop runs with no snapshot step.
  * The saving shown is the full price: nothing is stored.
  */
 export function StopWithoutSnapshotDialog({
   open,
   onOpenChange,
   action,
+  mode = "approve",
   machineCount,
   onStarted,
   onError,
 }: StopWithoutSnapshotDialogProps) {
   const approve = useApproveAction();
+  const retry = useRetryAction();
+  const run = mode === "retry" ? retry : approve;
   const fullSaving = action.savingsPerDay + action.snapshotStoragePerDay;
   return (
     <ConfirmDialog
@@ -56,10 +65,10 @@ export function StopWithoutSnapshotDialog({
         { icon: "save", label: "Saves", value: "If it stays idle", amount: formatUpTo(fullSaving) },
       ]}
       confirmLabel="Stop without snapshot"
-      loading={approve.isPending}
+      loading={run.isPending}
       loadingLabel="Stopping"
       onConfirm={() =>
-        approve.mutate(
+        run.mutate(
           { id: action.id, options: { withoutSnapshot: true } },
           {
             onSuccess: (started) => {

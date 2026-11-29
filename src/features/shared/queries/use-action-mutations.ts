@@ -37,3 +37,26 @@ export function useUndoAction() {
   const { api } = useDataLayer();
   return useActionMutation((id: string) => api.undoAction(id));
 }
+
+/**
+ * Runs a failed action again (`retryAction`): from the re-check, skipping
+ * a snapshot that already exists (B8). `{ withoutSnapshot: true }` retries a
+ * failed snapshot as a stop without one (B5). A failed restart is retried
+ * with `useUndoAction` instead (B10).
+ */
+export function useRetryAction() {
+  const { api } = useDataLayer();
+  return useActionMutation(({ id, options }: { id: string; options?: RunActionRequest }) =>
+    api.retryAction(id, options),
+  );
+}
+
+/**
+ * Withdraws a proposal, or turns off a budget rule still waiting for its
+ * trigger (`cancelAction`, screen 03.3). The finding then proposes a fresh
+ * rule, which the refresh brings in.
+ */
+export function useCancelAction() {
+  const { api } = useDataLayer();
+  return useActionMutation((id: string) => api.cancelAction(id));
+}

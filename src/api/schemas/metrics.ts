@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { id, isoDateTime, percent } from "./common";
+import { email, id, isoDateTime, percent } from "./common";
+
+/** What the last activity on a machine was. Login and notebook need the guest agent. */
+export const activityKindOnMachineSchema = z.enum(["login", "notebook", "api-call"]);
 
 /** A program holding GPU memory. Supporting evidence only. */
 export const gpuProcessSchema = z.object({
@@ -28,6 +31,10 @@ export const instanceMetricSchema = z.object({
   gpuProcesses: z.array(gpuProcessSchema).nullable(),
   /** Last login, notebook run or API call. */
   lastActivityAt: isoDateTime.nullable(),
+  /** What the last activity was ("The last API call came from…"); null when unknown. */
+  lastActivityKind: activityKindOnMachineSchema.nullable(),
+  /** Who it came from; null when unknown. */
+  lastActivityBy: email.nullable(),
 });
 
 /** The readings of one machine over a time window, oldest first. */
@@ -38,6 +45,7 @@ export const instanceMetricsSchema = z.object({
   readings: z.array(instanceMetricSchema),
 });
 
+export type LastActivityKind = z.infer<typeof activityKindOnMachineSchema>;
 export type GpuProcess = z.infer<typeof gpuProcessSchema>;
 export type InstanceMetric = z.infer<typeof instanceMetricSchema>;
 export type InstanceMetrics = z.infer<typeof instanceMetricsSchema>;

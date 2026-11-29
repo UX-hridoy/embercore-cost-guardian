@@ -74,7 +74,7 @@ export function FindingsSection({
   const [tab, setTab] = useState<FindingTab>("all");
   const href = useFindingsHref();
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section aria-labelledby={headingId} className="flex flex-col gap-4" data-focus-home="findings">
       <FindingsHeading headingId={headingId} href={href} />
       <FindingsPanel
         rows={rows}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { KeyValueList, KeyValueRow } from "@/components/guardian/key-value-row/key-value-row";
 import { MetaChip } from "@/components/guardian/meta-chip/meta-chip";
@@ -9,6 +10,7 @@ import { SpendChart } from "@/components/guardian/spend-chart/spend-chart";
 import { ZoneHeaderLink } from "@/components/guardian/zone-header/zone-header";
 import { Button } from "@/components/ui/button";
 
+import { RaiseBudgetDialog } from "../../budget/raise-budget-dialog";
 import { GUARDRAILS_PATH } from "../../shell/nav-items";
 import type { DashboardData } from "../model/dashboard-data";
 import { noBudgetView } from "../model/no-budget";
@@ -62,8 +64,9 @@ function BudgetCard({
   const headline = spendHeadline(data, budget);
   const metrics = spendMetrics(budget);
   const actions = spendActions(data, budget);
+  const [raising, setRaising] = useState(false);
 
-  return (
+  const card = (
     <ZoneCard
       title="Spend Guardrails"
       tag="Future"
@@ -111,8 +114,11 @@ function BudgetCard({
                 <Link href={GUARDRAILS_PATH}>Edit guardrails</Link>
               </Button>
             ) : null}
-            {/* Raising the budget is the budget panel, card 5d. */}
-            {actions.raiseBudget ? <Button variant="ghost">Raise budget</Button> : null}
+            {actions.raiseBudget ? (
+              <Button variant="ghost" onClick={() => setRaising(true)}>
+                Raise budget
+              </Button>
+            ) : null}
             {actions.reassurance ? <ZoneReassurance>{actions.reassurance}</ZoneReassurance> : null}
           </div>
         </>
@@ -120,6 +126,19 @@ function BudgetCard({
       list={<SpendList rows={spendRows(data)} />}
       footer={<Footer {...spendFooter(budget)} />}
     />
+  );
+
+  return (
+    <>
+      {card}
+      <RaiseBudgetDialog
+        open={raising}
+        onOpenChange={setRaising}
+        budget={budget}
+        project={data.project}
+        now={data.now}
+      />
+    </>
   );
 }
 

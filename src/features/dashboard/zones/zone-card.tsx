@@ -41,7 +41,7 @@ export function ZoneCard({
 }: ZoneCardProps) {
   return (
     <Card asChild>
-      <section className="flex flex-col">
+      <section className="flex flex-col" data-focus-home={title}>
         <div className="px-6 pt-6">
           <ZoneHeader title={title} tag={tag}>
             {link}

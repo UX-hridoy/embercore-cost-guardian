@@ -147,6 +147,39 @@ describe("reserved-and-spot (B13, B14; screen 02.13)", () => {
     const spot = (await api.getInstances()).find((i) => i.id === "inst_s201");
     expect(spot).toMatchObject({ capacityType: "spot", gpuCount: 2 });
   });
+
+  it("says until when the capacity is reserved, and which job is queued (5d)", async () => {
+    const { api } = createTestApi("reserved-and-spot");
+    const instances = await api.getInstances();
+    expect(instances.find((i) => i.id === "inst_r101")?.reservedUntil).toBe(
+      "2027-03-01T00:00:00.000Z",
+    );
+    expect(instances.find((i) => i.id === "inst_s201")?.reservedUntil).toBeNull();
+    expect(instances.find((i) => i.name === "sweep-runner-2")).toMatchObject({
+      jobState: "queued",
+      nextJobAt: "2025-11-24T09:00:00.000Z",
+    });
+  });
+});
+
+describe("the last activity on a machine (contract section 2, 5d)", () => {
+  it("is Maya's API call on Sunday at 08:12 for Monday's hero", async () => {
+    const { api } = createTestApi();
+    const metrics = await api.getInstanceMetrics("inst_7f3a", { hours: 1 });
+    expect(metrics.readings.at(-1)).toMatchObject({
+      lastActivityAt: "2025-11-23T08:12:00.000Z",
+      lastActivityKind: "api-call",
+      lastActivityBy: "maya@acme.ai",
+    });
+  });
+
+  it("is unknown where the data does not say", async () => {
+    const { api } = createTestApi();
+    const instances = await api.getInstances();
+    const evalRunner = instances.find((i) => i.name === "eval-runner");
+    const metrics = await api.getInstanceMetrics(evalRunner?.id ?? "", { hours: 1 });
+    expect(metrics.readings.at(-1)).toMatchObject({ lastActivityKind: null, lastActivityBy: null });
+  });
 });
 
 describe("paused (D4, screen 01.6)", () => {

@@ -13,6 +13,7 @@ export function refreshAfterChange(queryClient: QueryClient): Promise<unknown> {
     queryClient.invalidateQueries({ queryKey: queryKeys.insights.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.actions.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.instances() }),
+    queryClient.invalidateQueries({ queryKey: [...queryKeys.all, "metrics"] }),
     queryClient.invalidateQueries({ queryKey: [...queryKeys.all, "budget"] }),
     queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.status() }),

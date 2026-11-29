@@ -81,6 +81,45 @@ export const ReviewPanel: Story = {
   ),
 };
 
+/**
+ * Focus starts on the close button (`initialFocus="close"`), as the review
+ * panel asks (02.1): a reflex Enter closes the panel instead of running
+ * "Snapshot & stop". Open it with the keyboard to see the focus ring.
+ */
+export const FocusStartsOnClose: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Sheet {...args}>
+      <SheetTrigger asChild>
+        <Button>Review & fix</Button>
+      </SheetTrigger>
+      <SheetContent initialFocus="close">
+        <SheetHeader>
+          <SheetTitle>3 H100s look idle</SheetTitle>
+          <SheetDescription>
+            training-cluster-2 finished its job on Sunday at 08:10 and has done nothing since.
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <ul className="flex flex-col gap-3 px-6 pb-6 text-sm">
+            {evidence.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </SheetBody>
+        <SheetFooter>
+          <div className="flex gap-2">
+            <Button>Snapshot & stop</Button>
+            <SheetClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </SheetClose>
+          </div>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
 /** A body taller than the panel: only the body scrolls; header and footer stay in view. */
 export const LongContent: Story = {
   args: { defaultOpen: true },

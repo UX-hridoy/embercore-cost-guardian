@@ -43,6 +43,18 @@ describe("raced (B1, screen 02.14)", () => {
     const last = (await api.getResourceReadings("clu_02")).readings.at(-1);
     expect(last?.gpuUtilization).toBeGreaterThanOrEqual(83);
   });
+
+  it("says who started the new job, and when (5d: 02.14's 'What changed')", async () => {
+    const { api, clock } = createTestApi("raced");
+    await api.approveAction("act_55");
+    clock.advance(10 * SECOND);
+    const reading = (await api.getInstanceMetrics("inst_7f3a", { hours: 1 })).readings.at(-1);
+    expect(reading).toMatchObject({ lastActivityKind: "api-call", lastActivityBy: "maya@acme.ai" });
+    // Re-check at +4 s, busy 40 s before it.
+    expect(reading?.lastActivityAt).toBe(new Date(clock.now() - 46 * SECOND).toISOString());
+    const machine = (await api.getInstances()).find((i) => i.id === "inst_7f3a");
+    expect(machine?.jobState).toBe("running");
+  });
 });
 
 describe("raced-teammate (B2, screen 02.15)", () => {

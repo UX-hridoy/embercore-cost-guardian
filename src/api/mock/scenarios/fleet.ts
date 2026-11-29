@@ -47,9 +47,9 @@ export type ResourceSpec = {
   /** Ids of its machines; the first one alone is used for a single machine. */
   ids: string[];
   clusterId: string | null;
-  /** `nextJobAt` may be left out: null, nothing queued. */
-  facts: Omit<Instance, "id" | "clusterId" | "status" | "nextJobAt"> &
-    Partial<Pick<Instance, "nextJobAt">>;
+  /** `nextJobAt` and `reservedUntil` may be left out: null. */
+  facts: Omit<Instance, "id" | "clusterId" | "status" | "nextJobAt" | "reservedUntil"> &
+    Partial<Pick<Instance, "nextJobAt" | "reservedUntil">>;
   vramTotalGb: number;
 };
 
@@ -158,6 +158,8 @@ export type ResourcePlan = {
   behavior: Behavior;
   changes?: { from: number; behavior: Behavior }[];
   lastActivityAt: number | null;
+  /** What that last activity was and who it came from. Left out: unknown. */
+  lastActivity?: InstanceRecord["lastActivity"];
   /** Overrides to the facts, e.g. a different job state. */
   facts?: Partial<Instance>;
   busyFrom?: number | null;
@@ -179,6 +181,7 @@ export function buildMachines(spec: ResourceSpec, plan: ResourcePlan): InstanceR
   return spec.ids.map((id) => {
     const instance: Instance = {
       nextJobAt: null,
+      reservedUntil: null,
       ...spec.facts,
       ...plan.facts,
       tags: [...(plan.facts?.tags ?? spec.facts.tags)],
@@ -191,6 +194,7 @@ export function buildMachines(spec: ResourceSpec, plan: ResourcePlan): InstanceR
       vramTotalGb: spec.vramTotalGb,
       profile: profile.map((segment) => ({ ...segment })),
       lastActivityAt: plan.lastActivityAt,
+      lastActivity: plan.lastActivity ? { ...plan.lastActivity } : null,
       busyFrom: plan.busyFrom ?? null,
       stoppedBy: null,
       running: (plan.running ?? [{ from: Date.parse(instance.startedAt), to: null }]).map(

@@ -37,7 +37,7 @@ import { queryKeys } from "../shared/queries/query-keys";
 import { refreshAfterChange } from "../shared/queries/refresh-after-change";
 import { ACTION_POLL_MS, isActionMoving } from "../shared/queries/use-action";
 import { FINDING_PARAM } from "../dashboard/review-link";
-import { stopToast } from "./model/stop-toast";
+import { stopToast, toastOffersUndo } from "./model/stop-toast";
 
 /** What the toast needs to know about a watched stop besides its action. */
 export type WatchedStop = {
@@ -122,19 +122,23 @@ function ActionWatcher({ stops, openFinding, closedFinding }: ActionWatcherProps
   const toastFor = useCallback(
     (stop: WatchedStop, action: Action) => {
       if (toasted.current.has(action.id) || !action.executedAt || !action.undoExpiresAt) return;
-      // The kit toast counts down on the browser's clock, the data on the data layer's
-      // clock (the demo runs on Monday 24 Nov 2025): the same moments, shifted.
-      const shift = Date.now() - now();
       const toast = stopToast(stop, action);
       if (Date.parse(action.undoExpiresAt) <= now()) return;
       toasted.current.add(action.id);
+      if (!toastOffersUndo(action)) {
+        // A budget pause cannot be undone (03.4); its toast says so instead of offering Undo.
+        showToast({ title: toast.title, detail: toast.detail });
+        return;
+      }
       showToast({
         title: toast.title,
         detail: toast.detail,
+        // The window's dates are on the data layer's clock; the toast counts down on it.
+        now,
         undo: {
           window: {
-            startedAt: new Date(Date.parse(action.executedAt) + shift),
-            expiresAt: new Date(Date.parse(action.undoExpiresAt) + shift),
+            startedAt: new Date(action.executedAt),
+            expiresAt: new Date(action.undoExpiresAt),
           },
           onUndo: () => {
             void api.undoAction(action.id).then(
@@ -175,7 +179,8 @@ function ActionWatcher({ stops, openFinding, closedFinding }: ActionWatcherProps
     const index = stops.findIndex((stop) => stop.insightId === insightId);
     const action = queries[index]?.data;
     const stop = stops[index];
-    if (stop && action?.status === "completed") toastFor(stop, action);
+    // Only the undo needs carrying; a budget pause was already shown in the panel.
+    if (stop && action?.status === "completed" && toastOffersUndo(action)) toastFor(stop, action);
   });
   useEffect(() => {
     if (closedFinding) onPanelClosed(closedFinding.id);

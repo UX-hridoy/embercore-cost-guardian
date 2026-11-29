@@ -28,32 +28,46 @@ const STATE: Record<ActionStep["status"], StepState> = {
   cancelled: "cancelled",
 };
 
-const number = (index: number) => String(index + 1).padStart(2, "0");
+export const stepNumber = (index: number) => String(index + 1).padStart(2, "0");
 
 /** Whole seconds between the first step's start and the last step's end. */
-function took(steps: readonly ActionStep[]): string {
+export function took(steps: readonly ActionStep[]): string {
   const start = steps[0]?.startedAt;
   const end = steps.findLast((step) => step.finishedAt)?.finishedAt;
   return start && end ? `took ${formatDuration(Date.parse(end) - Date.parse(start))}` : "";
 }
 
 /** "step 3 of 4": the running step, or the last one that started. */
-function position(steps: readonly ActionStep[]): string {
+export function position(steps: readonly ActionStep[]): string {
   const current = steps.findLastIndex((step) => step.status !== "pending");
   return `step ${Math.max(1, current + 1)} of ${steps.length}`;
 }
 
 /** Steps that have started show their state; the others "Waiting" while the action runs. */
-function progressSteps(steps: readonly ActionStep[], pendingStatus: string): StepView[] {
+export function progressSteps(steps: readonly ActionStep[], pendingStatus: string): StepView[] {
   return steps.map((step, index) => ({
-    number: number(index),
+    number: stepNumber(index),
     text: step.label,
     state: STATE[step.status],
     status: step.status === "pending" ? pendingStatus : undefined,
   }));
 }
 
-export function reviewSteps(action: Action | null, phase: ReviewPhase): StepsView | null {
+/** The word beside a re-check that called the action off, from why it did (02.14, 02.15). */
+const CANCELLED_WORD: Partial<Record<string, string>> = {
+  "became-busy": "Busy again",
+  "stopped-by-other": "Not needed",
+};
+
+/**
+ * The steps for each phase. `resolvedReason` is the finding's: after a
+ * re-check that said no, it names why ("Busy again", "Not needed").
+ */
+export function reviewSteps(
+  action: Action | null,
+  phase: ReviewPhase,
+  resolvedReason: string | null = null,
+): StepsView | null {
   if (!action) return null;
   switch (phase) {
     case "proposal": {
@@ -63,7 +77,7 @@ export function reviewSteps(action: Action | null, phase: ReviewPhase): StepsVie
         meta: formatEstimate(total, "long"),
         live: false,
         steps: action.steps.map((step, index) => ({
-          number: number(index),
+          number: stepNumber(index),
           // Before approval the stop step says what it waits for (02.1).
           text:
             action.type === "snapshot-and-stop" && index === 2
@@ -113,11 +127,17 @@ export function reviewSteps(action: Action | null, phase: ReviewPhase): StepsVie
       const stoppedAt = steps.findIndex(
         (step) => step.status === "failed" || step.status === "cancelled",
       );
+      const word = phase === "cancelled" ? CANCELLED_WORD[resolvedReason ?? ""] : undefined;
       return {
         heading: "What happened",
-        meta: stoppedAt === -1 ? "" : `stopped at step ${stoppedAt + 1}`,
+        meta:
+          stoppedAt === -1
+            ? ""
+            : `${phase === "cancelled" ? "cancelled" : "stopped"} at step ${stoppedAt + 1}`,
         live: false,
-        steps: progressSteps(steps, "Not started"),
+        steps: progressSteps(steps, "Not started").map((step, index) =>
+          index === stoppedAt && word ? { ...step, status: word } : step,
+        ),
       };
     }
     default:

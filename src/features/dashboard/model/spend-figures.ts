@@ -283,8 +283,12 @@ export function spendActions(data: DashboardData, budget: BudgetWithLimit): Spen
   const onTrack = !over && !budget.forecastLimitReachedAt;
   const fix = !over && budget.forecastLimitReachedAt ? idleFix(data, budget) : null;
 
+  // An approved rule waits for its trigger (03.3): the card says it is on.
+  const ruleOn = data.budgetAction?.status === "approved" ? data.budgetAction.trigger : null;
+
   let reassurance = autonomyLine(data);
-  if (over && !budget.hardStopEnabled) reassurance = "Nothing was stopped.";
+  if (ruleOn) reassurance = `Pause rule on at ${formatWholeMoney(ruleOn.atSpend)}.`;
+  else if (over && !budget.hardStopEnabled) reassurance = "Nothing was stopped.";
   else if (fix) reassurance = idleFixWords(fix, data, budget).short;
   else if (onTrack && percentUsed(budget) < budget.warnAtPercent) {
     reassurance = "No rule has triggered.";
@@ -292,9 +296,11 @@ export function spendActions(data: DashboardData, budget: BudgetWithLimit): Spen
 
   return {
     review: proposal
-      ? over
-        ? { insightId: proposal.id, label: "Review & pause", variant: "default" }
-        : { insightId: proposal.id, label: "Review pause rule", variant: "outline" }
+      ? ruleOn
+        ? { insightId: proposal.id, label: "View pause rule", variant: "outline" }
+        : over
+          ? { insightId: proposal.id, label: "Review & pause", variant: "default" }
+          : { insightId: proposal.id, label: "Review pause rule", variant: "outline" }
       : null,
     raiseBudget: !onTrack,
     editGuardrails: onTrack,
