@@ -718,3 +718,24 @@ The kit drew tabs as four equal 98px segments. In the built component the owner 
 The kit Badge was 20px (12/16 text, 2px above and below). The owner found it too tight. It is now 24px: the same text with 4px above and below; side padding unchanged at 10px.
 - Figma: the kit's own Badge component (`26:169`) was edited, all ten variants, because badges on our screens sit inside table cells where padding cannot be overridden. Top and bottom padding are linked to `spacing/1`. All 357 badge instances on the screens are 24px; none is crowded by its parent. This is the first deliberate edit to a kit component.
 - Code: `src/components/ui/badge.tsx` (`py-0.75`, which is 3px plus the 1px border).
+
+### 24-hour times, 2026-11-29
+The owner chose the 24-hour clock everywhere (decision 67). Five text layers used 12-hour times and were changed, keeping their text styles: the Stat Card component's sample note "runs out 2:40 AM" became "runs out 02:40" (one text property shared by two variants); "Thu 9 AM" on 03.4 became "Thu 09:00"; the forecast callout "Runs out around Wednesday 4:30 PM…" on 04.1 and 04.2 became "Wednesday 16:30". A search of the page finds no 12-hour times left. Phrases such as "Wednesday afternoon" are not times and were kept.
+
+### Sample figures aligned with the data, 2026-11-29
+The owner approved correcting Figma's sample numbers so the screens and the working data tell one story. Text and component properties only; no layout changed. Each figure was read from the data layer (`src/api/`), not worked out by hand.
+
+| Where | Before | After | Why |
+|---|---|---|---|
+| Findings row in every dashboard copy (29 places) and 01.9 | "Pause rule set at 95%" · Rule by Sam · Rule on · $9,500 trigger · Asks before pausing | "Budget raised to $10,000" · By Sam · Resolved · $8,000 limit · No action needed | A pause rule already set contradicted Monday's open pause-rule proposal on 03.1 |
+| 01.9 | Page 1 of 3 | Page 1 of 2 | 14 rows at 10 per page |
+| 01.6 | Paused by Sam at 09:14 | 07:14 | 09:14 is after the demo clock (08:04) |
+| 01.8 staging-inference, at stake | $28.56 | $18.60 | 2 × A100 at $1.55 for 6 hours |
+| 01.10 over budget, Driving spend | Monday's four rows and shares | finetune-llama-70b $3,429.19 34% (started 15 Nov) · training-cluster-2 $3,049.17 30% · prod-inference $2,665.93 27% · eval-runner $868.11 9%; meters 35/30/25/10 | The rows must add up to that card's $10,012.40, largest first |
+| 02.14 wasted so far | $214.35 | $215.25 | Idle until it woke at 08:11 |
+| 02.15 wasted in total | $214.20 | $214.66 | Stopped by Priya at 08:07 |
+| 02.18 wasted so far | $214.50 | $214.79 | The stop timed out at 08:07:58, still billing |
+| 05.1 timeline | Hero proposed Mon 07:40; Maya muted eval-runner Sun; Sam set a pause rule Sun 16:02; snapshot 08:12, billing 08:15, undo until 08:25 | Proposed Sun 10:10 ($17.94 wasted, idle 2 h); Maya muted sweep-runner-1 Mon 07:40; the pause-rule row removed; forecast meta uses Sunday's spend ($7,962); snapshot 08:13 (took 1 min 54 s), billing 08:14, undo until 08:24 | Matches the data's story and the approval at 08:11:30 |
+| 05.1 This month | 14 actions · 12 approved, 2 automatic; stopped 12; paused 2 | 6 actions · 4 approved, 2 automatic; stopped 6; paused 0 | Counts derived from the 14 Done findings plus the hero |
+
+04.1 was kept as drawn: the data now includes staging-inference as a protected machine that is stopped, so it costs nothing and Monday's figures are unchanged.

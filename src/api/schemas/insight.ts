@@ -1,0 +1,131 @@
+import { z } from "zod";
+
+import { id, isoDateTime, usd } from "./common";
+
+/** What kind of thing the agent noticed. */
+export const insightTypeSchema = z.enum([
+  "idle",
+  "unused-commitment",
+  "budget-forecast",
+  "idle-storage",
+]);
+
+/** Where a finding stands. "watching" holds blocked and low-confidence findings. */
+export const insightStatusSchema = z.enum([
+  "open",
+  "watching",
+  "snoozed",
+  "muted",
+  "dismissed",
+  "resolved",
+]);
+
+/** A counted level, never a percentage (agent-behavior.md, section 4). */
+export const confidenceSchema = z.enum(["high", "medium", "low"]);
+
+/** Why the agent will not propose a stop, whatever the signals say. */
+export const blockerSchema = z.enum([
+  "protected",
+  "serving",
+  "job-queued",
+  "recent-activity",
+  "partial-cluster",
+  "just-started",
+  "stale-data",
+]);
+
+/** The five idle signals, always in this order (agent-behavior.md, section 4). */
+export const signalSchema = z.enum(["gpu-utilization", "vram", "cpu", "network", "last-activity"]);
+
+/**
+ * One signal behind a finding, checked against its idle rule.
+ *
+ * - `value`: the reading now: % for GPU and CPU, GB for VRAM, MB/s for
+ *   network. `null` for last activity (see `at`) and when unavailable.
+ * - `threshold`: the rule's number: 10 (%), 5 (%), 1 (MB/s), 2 (hours).
+ *   `null` for VRAM, whose rule is "not changing".
+ * - `at`: for last activity, when it happened. `null` otherwise.
+ * - `passes`: meets the idle rule; `null` when it could not be checked
+ *   (the guest agent is missing).
+ */
+export const evidenceSchema = z.object({
+  signal: signalSchema,
+  value: z.number().nonnegative().nullable(),
+  threshold: z.number().nonnegative().nullable(),
+  at: isoDateTime.nullable(),
+  /** The time range the signal was judged over. */
+  from: isoDateTime,
+  to: isoDateTime,
+  passes: z.boolean().nullable(),
+});
+
+/** Something the agent noticed (data contract, section 4). */
+export const insightSchema = z
+  .object({
+    id,
+    type: insightTypeSchema,
+    status: insightStatusSchema,
+    resourceIds: z.array(id).min(1),
+    /** Plain English: "3 H100s look idle". */
+    headline: z.string().min(1).max(160),
+    /**
+     * A counted level. `null` for a `budget-forecast` finding: a forecast is
+     * arithmetic, not counted signals ("Forecast" in the table).
+     */
+    confidence: confidenceSchema.nullable(),
+    /** Why that level, or for a forecast what it is based on ("Based on 4 clusters at $31.20/hour"). */
+    confidenceReason: z.string().min(1).max(240),
+    blockedBy: blockerSchema.nullable(),
+    /** true when the guest agent is missing. */
+    limitedSignals: z.boolean(),
+    mutedUntil: isoDateTime.nullable(),
+    resolvedReason: z.string().min(1).max(64).nullable(),
+    evidence: z.array(evidenceSchema),
+    costSoFar: usd,
+    /** Net of snapshot storage. Always shown as "up to … if it stays idle". 0 for reserved capacity. */
+    savingsPerDay: usd,
+    /** When the resource actually went idle. null for findings that are not about idleness. */
+    idleSince: isoDateTime.nullable(),
+    /** null when the agent only mentions it. */
+    proposedActionId: id.nullable(),
+    /** When the agent became sure. */
+    detectedAt: isoDateTime,
+    snoozedUntil: isoDateTime.nullable(),
+    dismissReason: z.string().min(1).max(64).nullable(),
+  })
+  .superRefine((insight, context) => {
+    // A forecast has no confidence level; every other finding has one.
+    if ((insight.type === "budget-forecast") !== (insight.confidence === null)) {
+      context.addIssue({
+        code: "custom",
+        path: ["confidence"],
+        message: "Confidence is null for a budget forecast, and set for every other finding.",
+      });
+    }
+    // Agent rule: a blocked or low-confidence finding never carries a proposal.
+    if ((insight.blockedBy !== null || insight.confidence === "low") && insight.proposedActionId) {
+      context.addIssue({
+        code: "custom",
+        path: ["proposedActionId"],
+        message: "A blocked or low-confidence finding must not propose an action.",
+      });
+    }
+    // Agent rule: confidence is capped at Medium without the guest agent.
+    if (insight.limitedSignals && insight.confidence === "high") {
+      context.addIssue({
+        code: "custom",
+        path: ["confidence"],
+        message: "Confidence cannot be High with limited signals.",
+      });
+    }
+  });
+
+export const insightListSchema = z.array(insightSchema);
+
+export type InsightType = z.infer<typeof insightTypeSchema>;
+export type InsightStatus = z.infer<typeof insightStatusSchema>;
+export type Confidence = z.infer<typeof confidenceSchema>;
+export type Blocker = z.infer<typeof blockerSchema>;
+export type Signal = z.infer<typeof signalSchema>;
+export type Evidence = z.infer<typeof evidenceSchema>;
+export type Insight = z.infer<typeof insightSchema>;

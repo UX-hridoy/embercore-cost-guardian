@@ -1,0 +1,77 @@
+import { z } from "zod";
+
+import { actionSchema } from "./action";
+import { activityKindSchema } from "./activity";
+import { autonomyLevelSchema } from "./autonomy";
+import { isoDateTime, percent } from "./common";
+import { insightSchema, insightStatusSchema, insightTypeSchema } from "./insight";
+
+/**
+ * What the screens send, and two response shapes that combine contract
+ * items. Request bodies are validated in `client.ts` before they leave.
+ */
+
+/** Which findings to list. Leave a field out for all. */
+export const insightFilterSchema = z.object({
+  status: z.array(insightStatusSchema).optional(),
+  type: z.array(insightTypeSchema).optional(),
+});
+
+/** Which log rows to list, newest first. */
+export const activityFilterSchema = z.object({
+  kinds: z.array(activityKindSchema).optional(),
+  since: isoDateTime.optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+});
+
+/** The window of readings to fetch. */
+export const readingsWindowSchema = z
+  .object({
+    /** How far back from now, in hours. */
+    hours: z.number().int().min(1).max(744),
+    /** How many readings to return. Left out: one every 40 minutes. */
+    points: z.number().int().min(1).max(1000).optional(),
+  })
+  .refine((window) => window.points === undefined || (window.hours * 60) % window.points === 0, {
+    message: "The hours must divide into whole minutes per reading.",
+    path: ["points"],
+  });
+
+/** Hide a finding until a time. */
+export const snoozeRequestSchema = z.object({ until: isoDateTime });
+
+/**
+ * Why a finding was dismissed. "actually-busy" mutes idle findings for that
+ * resource for 7 days; "not-now" dismisses this finding only.
+ */
+export const dismissReasonSchema = z.enum(["actually-busy", "not-now"]);
+export const dismissRequestSchema = z.object({ reason: dismissReasonSchema });
+
+/** Change a budget. Send only the fields that change. */
+export const updateBudgetRequestSchema = z
+  .object({
+    limit: z.number().positive().max(100_000_000).optional(),
+    warnAtPercent: percent.optional(),
+    proposePauseAtPercent: percent.optional(),
+    hardStopEnabled: z.boolean().optional(),
+  })
+  .refine((change) => Object.values(change).some((value) => value !== undefined), {
+    message: "Nothing to change.",
+  });
+
+export const setProtectedRequestSchema = z.object({ protected: z.boolean() });
+
+export const updateAutonomyRequestSchema = z.object({ level: autonomyLevelSchema });
+
+/** A finding together with the action it proposes (or proposed), as the review panel needs. */
+export const insightDetailSchema = z.object({
+  insight: insightSchema,
+  action: actionSchema.nullable(),
+});
+
+export type InsightFilter = z.infer<typeof insightFilterSchema>;
+export type ActivityFilter = z.infer<typeof activityFilterSchema>;
+export type ReadingsWindow = z.infer<typeof readingsWindowSchema>;
+export type DismissReason = z.infer<typeof dismissReasonSchema>;
+export type UpdateBudgetRequest = z.infer<typeof updateBudgetRequestSchema>;
+export type InsightDetail = z.infer<typeof insightDetailSchema>;

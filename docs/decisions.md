@@ -318,3 +318,28 @@ Short records of what we chose and why. Newest at the bottom. Each one is a para
 
 **Decision.** Phase 4 extends `plan/data-contract.md` with: daily spend amounts plus the period's start date and length; how forecast days are worked out (the current burn rate times 24 hours, labelled "around"); an `idleSince` time on an idle finding, separate from `detectedAt`; and one combined reading per time step for a cluster, with its cost.
 **Why.** Found while building the charts. The contract has only a month-to-date total, and its `detectedAt` is when the agent noticed (19:10), not when the job ended (08:10), which is what the timeline marks. Writing these down before Phase 4 keeps the mock data and a future real backend in step.
+
+## 64. The mock data is set in November 2025
+
+**Decision.** The demo clock is Monday 24 November 2025, 08:04 UTC. Every mock time is written relative to it, the API layer reads time from one injectable clock, and screens show times in UTC. The year is never shown.
+**Why.** The designs say "Mon 24 Nov", "Wednesday afternoon" (the 26th) and "Muted until 3 Dec". Those weekdays are true in 2025; in 2026, 24 November is a Tuesday. Choosing 2025 makes every computed weekday match Figma exactly instead of patching labels. One clock means the simulated agent, the countdowns and the tests all agree on "now".
+
+## 65. One savings figure: $214.88 a day, net
+
+**Decision.** `savingsPerDay` is $214.88 everywhere: 3 × $2.99 × 24 h = $215.28 less $0.40 a day to store the snapshot. `snapshotStoragePerDay` is its own field.
+**Why.** The data contract and early flows said $215.28; the reviewed screens say $214.88 "up to … if it stays idle". The screens were corrected on purpose during the honesty review, so the contract now follows them.
+
+## 66. The data layer: a typed client, one door, a mock backend behind it
+
+**Decision.** Screens import only from `src/api/`. Its client functions send requests through a `Transport` interface shaped like HTTP and parse every response with Zod before returning it. For now the transport is an in-browser mock backend (`src/api/mock/`) that holds the scenario's state, enforces the agent's rules, and derives an action's progress from the clock rather than from timers. A real fetch transport is written alongside and chosen with `NEXT_PUBLIC_API_MODE=http`. Formatting of money and time lives in one module, `src/features/shared/format.ts`.
+**Why.** Validating at the door means a broken response, from the mock today or a server tomorrow, can never reach a screen. Putting the rules in the mock backend, where a real one would enforce them, means the UI cannot bypass them and the prototype behaves like the product. Progress derived from time is deterministic, so it can be tested with a fake clock and polled like a real backend. Running the mock in the browser keeps a demo self-contained: a reload restarts the scenario. Swapping to a real backend later changes one setting, not the screens.
+
+## 67. Times are 24-hour everywhere
+
+**Decision.** Every time on every screen uses the 24-hour clock: "Wed 16:30", "08:10", "Sun 08:10". The format module offers no 12-hour form. The few Figma screens that said "4:30 PM" were changed to match.
+**Why.** The owner's choice, 2026-11-29. Most screens and every log row already used 24-hour, it lines up in the monospaced figures, and it is unambiguous for a team working across time zones (all times are shown in UTC).
+
+## 68. Figma's sample figures follow the data
+
+**Decision.** Where a Figma screen's sample number, time or count disagreed with what the data layer computes, the Figma text was corrected to the data's value (owner-approved, 2026-11-29; the list is in the Figma build log). Where Figma was internally consistent and the data lacked something, the data was extended instead (staging-inference on 04.1; the 05.1 activity log wording; `getActivitySummary()`).
+**Why.** Phase 5 compares each built screen with its Figma frame. If the design and the data tell different stories, every comparison shows false differences and nobody can tell a real bug from a stale sample. The data is calculated from one set of rates, so it is the consistent side; the designs keep their layout and wording.
