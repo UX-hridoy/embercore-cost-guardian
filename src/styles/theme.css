@@ -115,6 +115,14 @@
   --radius-4xl: 2rem; /* 32px */
 
   /*
+   * Page width: the widest the page content grows (`max-w-page`). The
+   * sidebar and the page header still fill the screen; below this width
+   * nothing changes, so the 1440 and 1024 frames match Figma as drawn.
+   * Owner's decision, 2026-12-02 (docs/decisions.md 82).
+   */
+  --container-page: 87.5rem; /* 1400px */
+
+  /*
    * Ring width. Figma: the kit effect style focus/default, a 3px spread
    * around the control. Gives the `ring-focus` utility, used with a
    * `ring-ring/55` color by every focusable kit and Guardian component.

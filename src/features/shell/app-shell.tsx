@@ -16,6 +16,9 @@ import { useIsWide } from "./use-is-wide";
  * The frame every page shares (Figma 01.1): the sidebar on the left and
  * the page on a rounded panel beside it, with the page header on top.
  *
+ * On very wide screens the page content stops at the page width
+ * (`max-w-page`, 1400px) and sits centered; the header still fills the panel.
+ *
  * The sidebar shows from 1280px wide and hides behind the header's toggle
  * below that (Figma 01.12). Until someone presses the toggle the width
  * decides, in CSS alone, so the first paint is right at any width; after
@@ -56,7 +59,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <PortalContainerProvider container={main}>
             <PageHeader sidebarOpen={showing} onToggleSidebar={() => setChosen(!showing)} />
             <BusyProvider setBusy={setBusy}>
-              <ActionWatchProvider>{children}</ActionWatchProvider>
+              <ActionWatchProvider>
+                {/* On wide screens the page stops at the page width, centered under the full-width header. */}
+                <div className="max-w-page mx-auto flex w-full min-w-0 flex-1 flex-col">
+                  {children}
+                </div>
+              </ActionWatchProvider>
             </BusyProvider>
           </PortalContainerProvider>
         </main>

@@ -34,6 +34,8 @@ const twMerge = extendTailwindMerge({
       shadow: ["card", "overlay", "glow-primary", "glow-destructive"],
       "inset-shadow": ["raised", "raised-soft"],
       radius: ["checkbox", "skeleton", "status-badge", "bar"],
+      /* The page width in src/styles/theme.css (`max-w-page`) */
+      container: ["page"],
     },
     classGroups: {
       /*
