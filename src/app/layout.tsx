@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { AppProviders } from "@/features/shared/providers";
 
+import { documentClassName } from "./fonts";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Embercore · Cost Guardian",
   description: "Find idle GPUs and keep cloud spend inside its budget.",
+  /*
+   * A prototype with made-up billing data: search engines must not list it.
+   * Remove when this becomes the real product.
+   */
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={documentClassName}>
       <body className="flex min-h-full flex-col">
         <AppProviders>{children}</AppProviders>
       </body>

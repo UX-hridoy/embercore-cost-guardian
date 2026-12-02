@@ -6,16 +6,16 @@ page renders one feature component.
 
 ## Folders
 
-| Folder        | What it holds                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------- |
-| `shared/`     | Used by every feature: `format.ts` (all money and time text), the data hooks, the clock, providers |
-| `shell/`      | The frame every page shares: sidebar, page header, Agent Status, project select, scenario switcher |
-| `dashboard/`  | The Cost Guardian dashboard (Figma 01.1 to 01.7, 01.10 to 01.12) and the one findings table        |
-| `findings/`   | The findings page, `/cost-guardian/findings` (01.8, 01.9): the dashboard's table, tab in the URL   |
-| `review/`     | The review panel (02.1 to 02.19, 03.1 to 03.4), its menus and dialogs (06.1), the action watch     |
-| `budget/`     | "Raise the budget" (06.1): the dialog and its model, used by the budget panel and the dashboard    |
-| `guardrails/` | The Guardrails page, `/guardrails` (04.1 to 04.3), its dialogs (06.1) and the leave confirmation   |
-| `activity/`   | The Activity page, `/activity` (05.1, 05.2): the day-grouped log, filters, the This month card     |
+| Folder        | What it holds                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shared/`     | Used by every feature: `format.ts` (all money and time text), the data hooks, the clock, providers                                                           |
+| `shell/`      | The frame every page shares: sidebar, page header, Agent Status, project select, scenario switcher, and the crash and not-found pages (`fallback-pages.tsx`) |
+| `dashboard/`  | The Cost Guardian dashboard (Figma 01.1 to 01.7, 01.10 to 01.12) and the one findings table                                                                  |
+| `findings/`   | The findings page, `/cost-guardian/findings` (01.8, 01.9): the dashboard's table, tab in the URL                                                             |
+| `review/`     | The review panel (02.1 to 02.19, 03.1 to 03.4), its menus and dialogs (06.1), the action watch                                                               |
+| `budget/`     | "Raise the budget" (06.1): the dialog and its model, used by the budget panel and the dashboard                                                              |
+| `guardrails/` | The Guardrails page, `/guardrails` (04.1 to 04.3), its dialogs (06.1) and the leave confirmation                                                             |
+| `activity/`   | The Activity page, `/activity` (05.1, 05.2): the day-grouped log, filters, the This month card                                                               |
 
 Inside a feature, read top to bottom:
 

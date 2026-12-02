@@ -6,7 +6,7 @@ The frontend is production quality. The backend is simulated: all data comes fro
 
 ## Run it
 
-Requires Node 26 (see `.nvmrc`).
+Requires Node 26 (see `.nvmrc` and `engines` in `package.json`).
 
 | Command                           | What it does                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -20,8 +20,17 @@ Requires Node 26 (see `.nvmrc`).
 | `npm run test`                    | Vitest: unit tests for components and logic                                                       |
 | `npm run test:stories`            | Opens every Storybook story in a real browser and checks it for errors and accessibility problems |
 | `npm run build`                   | The production build                                                                              |
+| `npm run test:e2e`                | Playwright: end-to-end and accessibility tests against a production build on port 3100            |
 
 Work is done only when `npm run check` passes.
+
+### Settings
+
+The app runs with no settings at all: it uses the built-in mock backend. To change that, copy `.env.example` to `.env.local` and edit it. The file explains each value; `src/api/README.md` explains switching to a real API. Every setting is public (built into the browser code), so none may hold a secret.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` and the build in one job, the end-to-end suite in another. Screenshots and traces of failed end-to-end tests are kept for seven days as a download on the run.
 
 ## Where things live
 
@@ -51,6 +60,7 @@ Each folder has a short README naming its purpose and owner.
 - **No raw HTML from data.** `dangerouslySetInnerHTML` is a lint error.
 - **Strict types.** TypeScript runs in strict mode with unchecked index access disallowed.
 - **One format.** Prettier decides formatting, including the order of Tailwind classes.
+- **All of the above on every change.** CI runs them on GitHub (see above).
 
 ## Rules that are followed by people and agents
 

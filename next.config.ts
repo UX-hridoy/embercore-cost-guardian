@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 
 /**
+ * Vercel preview links show Vercel's own toolbar (comments on the page),
+ * which loads from vercel.live. Allowed on previews only: production and
+ * local builds keep the strict policy. Vercel sets `VERCEL_ENV` at build
+ * time. Sources from Vercel's guide "Toolbar with a CSP".
+ */
+const isVercelPreview = process.env.VERCEL_ENV === "preview";
+const toolbar = (sources: string) => (isVercelPreview ? ` ${sources}` : "");
+
+/**
  * Where the real API lives, when the app talks to one
  * (`NEXT_PUBLIC_API_MODE=http`): its origin is allowed for requests. In
  * mock mode everything stays on this site.
@@ -33,16 +42,18 @@ function apiOrigin(): string | null {
  * - `'unsafe-inline'` styles: the UI library positions menus and the
  *   toast with inline styles.
  * - `frame-ancestors 'none'`: no other site can show the app in a frame.
+ * - The `toolbar(...)` sources apply on Vercel preview links only (above).
  */
 function contentSecurityPolicy(): string {
   const api = apiOrigin();
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
-    "font-src 'self'",
-    `connect-src 'self'${api ? ` ${api}` : ""}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${toolbar("https://vercel.live")}`,
+    `style-src 'self' 'unsafe-inline'${toolbar("https://vercel.live")}`,
+    `img-src 'self' blob: data:${toolbar("https://vercel.live https://vercel.com")}`,
+    `font-src 'self'${toolbar("https://vercel.live https://assets.vercel.com")}`,
+    `connect-src 'self'${api ? ` ${api}` : ""}${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
+    `frame-src ${isVercelPreview ? "https://vercel.live" : "'none'"}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
