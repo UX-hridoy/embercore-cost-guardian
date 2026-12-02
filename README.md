@@ -26,6 +26,7 @@ Requires Node 26 (see `.nvmrc` and `engines` in `package.json`).
 | `npm run test:stories`            | Opens every Storybook story in a real browser and checks it for errors and accessibility problems |
 | `npm run build`                   | The production build                                                                              |
 | `npm run test:e2e`                | Playwright: end-to-end and accessibility tests against a production build on port 3100            |
+| `npm run icons`                   | Redraws the favicon and Apple icon from `src/app/icon.svg`                                        |
 
 Work is done only when `npm run check` passes.
 
@@ -49,6 +50,7 @@ src/
   api/                  The only place data enters the app; validated with Zod
   styles/               Design tokens, mirrored from Figma variables
   lib/                  Small shared helpers
+scripts/                One-off project tools (the icon generator)
 tests/                  Accessibility and visual comparison tests
 e2e/                    End-to-end tests of the user flows
 docs/decisions.md       What we chose and why, one paragraph each

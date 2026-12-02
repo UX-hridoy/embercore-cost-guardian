@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!--
+    The Embercore favicon: LogoMark (src/components/ui/logo-mark.tsx, Figma 28044:23132)
+    on a rounded tile, so the light ring reads on light and dark browser tabs.
+    A file served on its own cannot read CSS tokens, so the token values are written out:
+    tile #0b0d22 = sidebar, ring #daddf5 = sidebar-foreground, core #ff8a3d = money-wasted.
+    Keep in step with src/styles/tokens.css. PNG copies: scripts/generate-icons.mjs.
+  -->
+  <rect width="20" height="20" rx="4.5" fill="#0b0d22"/>
+  <circle cx="10" cy="10" r="6.65" fill="none" stroke="#daddf5" stroke-width="1.7"/>
+  <circle cx="10" cy="10" r="2.6" fill="#ff8a3d"/>
+</svg>

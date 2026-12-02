@@ -16,7 +16,6 @@ const config: StorybookConfig = {
     "@storybook/addon-docs",
   ],
   framework: "@storybook/nextjs-vite",
-  staticDirs: ["../public"],
   // No usage data is sent to Storybook.
   core: { disableTelemetry: true },
   // Storybook is built with Vite, while the app is built with Turbopack.
