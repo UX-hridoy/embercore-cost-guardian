@@ -20,6 +20,8 @@
     "build-storybook": "storybook build",
     "test:stories": "vitest run --project storybook",
     "test:e2e": "playwright test",
+    "test:e2e:flows": "playwright test e2e tests/a11y",
+    "test:e2e:visual": "playwright test tests/visual",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

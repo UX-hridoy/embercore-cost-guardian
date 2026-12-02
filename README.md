@@ -13,20 +13,21 @@ The frontend is production quality. The backend is simulated: all data comes fro
 
 Requires Node 26 (see `.nvmrc` and `engines` in `package.json`).
 
-| Command                           | What it does                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `npm install`                     | Downloads the packages the project depends on                                                     |
-| `npm run dev`                     | Starts the app at http://localhost:3000                                                           |
-| `npm run storybook`               | Opens the component workshop at http://localhost:6006                                             |
-| `npm run check`                   | Runs every quality check below, in order                                                          |
-| `npm run typecheck`               | TypeScript: are all data shapes and props consistent?                                             |
-| `npm run lint`                    | ESLint: are the project's code rules followed?                                                    |
-| `npm run format` / `format:check` | Prettier: fix, or verify, code formatting                                                         |
-| `npm run test`                    | Vitest: unit tests for components and logic                                                       |
-| `npm run test:stories`            | Opens every Storybook story in a real browser and checks it for errors and accessibility problems |
-| `npm run build`                   | The production build                                                                              |
-| `npm run test:e2e`                | Playwright: end-to-end and accessibility tests against a production build on port 3100            |
-| `npm run icons`                   | Redraws the favicon and Apple icon from `src/app/icon.svg`                                        |
+| Command                                      | What it does                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm install`                                | Downloads the packages the project depends on                                                     |
+| `npm run dev`                                | Starts the app at http://localhost:3000                                                           |
+| `npm run storybook`                          | Opens the component workshop at http://localhost:6006                                             |
+| `npm run check`                              | Runs every quality check below, in order                                                          |
+| `npm run typecheck`                          | TypeScript: are all data shapes and props consistent?                                             |
+| `npm run lint`                               | ESLint: are the project's code rules followed?                                                    |
+| `npm run format` / `format:check`            | Prettier: fix, or verify, code formatting                                                         |
+| `npm run test`                               | Vitest: unit tests for components and logic                                                       |
+| `npm run test:stories`                       | Opens every Storybook story in a real browser and checks it for errors and accessibility problems |
+| `npm run build`                              | The production build                                                                              |
+| `npm run test:e2e`                           | Playwright: end-to-end and accessibility tests against a production build on port 3100            |
+| `npm run test:e2e:flows` / `test:e2e:visual` | The same suite in two halves: flows and accessibility, or the comparison with Figma               |
+| `npm run icons`                              | Redraws the favicon and Apple icon from `src/app/icon.svg`                                        |
 
 Work is done only when `npm run check` passes.
 
@@ -36,7 +37,7 @@ The app runs with no settings at all: it uses the built-in mock backend. To chan
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` and the build in one job, the end-to-end suite in another. Screenshots and traces of failed end-to-end tests are kept for seven days as a download on the run.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` and the build in one job, the flows and accessibility tests in another (Linux). `.github/workflows/visual.yml` compares the screens with Figma on macOS, where its pixel allowance was measured. Screenshots, traces and diff images of failed tests are kept for seven days as a download on the run. `.github/workflows/storybook.yml` publishes Storybook.
 
 ## Where things live
 

@@ -1,0 +1,45 @@
+# Compares the built screens with the Figma frames (tests/visual/) on every
+# push to main and every pull request.
+#
+# It runs on macOS because the 8% pixel allowance for text anti-aliasing was
+# measured there; Linux smooths text differently (decision 81). GitHub's Mac
+# machines can be busy, so this lives apart from CI (decision 83): a newer
+# push never cancels a comparison that is waiting for or using a machine, and
+# a late result still arrives.
+name: Visual comparison
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Screens match Figma
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm run test:e2e:visual
+      - name: Keep the screenshots and diff images
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-output
+          path: |
+            tests/output/
+            tests/visual/output/
+          retention-days: 7
