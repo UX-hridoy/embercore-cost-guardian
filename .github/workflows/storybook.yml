@@ -1,0 +1,42 @@
+# Publishes the component library (Storybook) to GitHub Pages on every push
+# to main: https://ux-hridoy.github.io/embercore-cost-guardian/
+name: Storybook
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only one publish at a time; a newer push waits rather than cancelling a
+# publish halfway.
+concurrency:
+  group: storybook-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Build and publish Storybook
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build-storybook
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static
+      - id: deployment
+        uses: actions/deploy-pages@v4

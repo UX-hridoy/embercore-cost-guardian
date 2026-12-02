@@ -4,6 +4,10 @@ A frontend for one agentic feature of an AI cloud product: **Cost Guardian** fin
 
 The frontend is production quality. The backend is simulated: all data comes from mock scenarios behind a single API layer, shaped exactly like a real backend would send it.
 
+## Live links
+
+- **Component library (Storybook):** https://ux-hridoy.github.io/embercore-cost-guardian/ — every component in every state, published from `main` by `.github/workflows/storybook.yml`.
+
 ## Run it
 
 Requires Node 26 (see `.nvmrc` and `engines` in `package.json`).
