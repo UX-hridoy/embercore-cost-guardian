@@ -6,6 +6,7 @@ The frontend is production quality. The backend is simulated: all data comes fro
 
 ## Live links
 
+- **Product:** https://embercore-cost-guardian.vercel.app — deployed by Vercel from `main`. The flask button (bottom left) switches between demo scenarios; every number is mock data.
 - **Component library (Storybook):** https://ux-hridoy.github.io/embercore-cost-guardian/ — every component in every state, published from `main` by `.github/workflows/storybook.yml`.
 
 ## Run it
