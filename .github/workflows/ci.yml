@@ -35,7 +35,10 @@ jobs:
 
   e2e:
     name: End-to-end and accessibility tests
-    runs-on: ubuntu-latest
+    # macOS, not Linux: the visual comparison with Figma allows 8% of pixels
+    # to differ for text anti-aliasing, measured on macOS. Linux smooths text
+    # differently and adds about 2% on the same, correct screen (decision 81).
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -44,7 +47,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       # Builds the app and starts it on port 3100 itself (playwright.config.ts).
       - run: npm run test:e2e
       - name: Keep the screenshots and traces of failed tests
