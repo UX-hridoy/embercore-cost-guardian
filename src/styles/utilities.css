@@ -44,11 +44,11 @@
 }
 
 /*
- * The soft indigo glow at the top of a raised surface: the side panel and
- * the toast. Figma: a radial gradient over the fill, centered on the top
- * edge, 70% of the width and 25% of the height, data/primary at 7% fading
- * to nothing at 70% of its radius (Review Panel 28050:23817, Toast
- * 28080:30932). Drawn as a background layer, so it works on any fill.
+ * The soft indigo glow at the top of a raised surface: now only the toast
+ * (the page cards and the side panel dropped it on 2026-12-03). Figma: a
+ * radial gradient over the fill, centered on the top edge, 70% of the
+ * width and 25% of the height, data/primary at 7% fading to nothing at 70%
+ * of its radius (Toast 28080:30932). Drawn as a background layer, so it works on any fill.
  */
 @utility overlay-surface-glow {
   background-image: radial-gradient(

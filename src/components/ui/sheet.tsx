@@ -53,8 +53,8 @@ type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> & {
 /**
  * The panel surface, as drawn on the review panel screens (02.1): 560px
  * wide, floating 12px inside the top, right and bottom of the window, 16px
- * corners, the `card` fill with the soft glow at the top, a `border`
- * outline and the overlay shadow. Header, body and footer stack inside it;
+ * corners, the plain `card` fill (the owner removed its glow on
+ * 2026-12-03, as on the page cards), a `border` outline and the overlay shadow. Header, body and footer stack inside it;
  * only the body scrolls.
  *
  * The close button is the 32px outline icon button in the top right
@@ -122,7 +122,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "border-border bg-card overlay-surface-glow text-card-foreground shadow-overlay fixed top-3 right-3 bottom-3 z-50 flex w-140 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border outline-none",
+          "border-border bg-card text-card-foreground shadow-overlay fixed top-3 right-3 bottom-3 z-50 flex w-140 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border outline-none",
           "data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out motion-reduce:animate-none",
           className,
         )}
