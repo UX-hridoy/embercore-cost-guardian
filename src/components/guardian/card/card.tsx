@@ -8,11 +8,13 @@ type CardSurface = "card" | "sunken" | "well";
 
 const surfaceClass: Record<CardSurface, string> = {
   /**
-   * The raised card of every page: the `card` fill with a soft indigo glow
-   * at its top edge and the `border` outline. Zone cards, the Guardrails
-   * cards, the Activity timeline.
+   * The raised card of every page: the plain `card` fill and the `border`
+   * outline, with no glow. The owner removed the glow at the top edge on
+   * 2026-12-03 so the cards read flat and calm; the side panel and the
+   * toast keep theirs. Zone cards, the Guardrails cards, the Activity
+   * timeline.
    */
-  card: "border-border bg-card overlay-surface-glow",
+  card: "border-border bg-card",
   /**
    * The darker card of the overview row: the `surface-sunken` fill with a
    * fainter glow near its middle and the softer `border-subtle` outline.
@@ -42,7 +44,7 @@ type CardProps = ComponentProps<"div"> & {
 };
 
 /**
- * The card surface: fill, glow, 1px outline, 16px corners and the card
+ * The card surface: fill, glow where the surface has one, 1px outline, 16px corners and the card
  * shadow. In Figma this is a recipe repeated on every card, not a
  * component; here it is written once.
  *

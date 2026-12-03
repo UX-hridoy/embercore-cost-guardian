@@ -10,7 +10,8 @@ describe("Card", () => {
     expect(card.tagName).toBe("DIV");
     expect(card).toHaveAttribute("data-slot", "card");
     expect(card).toHaveAttribute("data-surface", "card");
-    expect(card).toHaveClass("bg-card", "border-border", "overlay-surface-glow");
+    expect(card).toHaveClass("bg-card", "border-border");
+    expect(card).not.toHaveClass("overlay-surface-glow");
   });
 
   it("has the outline, the 16px corners and the card shadow, and clips its content", () => {

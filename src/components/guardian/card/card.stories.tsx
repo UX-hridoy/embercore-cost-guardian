@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 /** Change any prop in the Controls panel below. */
 export const Playground: Story = {};
 
-/** The raised card of every page, at a zone card's 556px width: `card` fill, indigo glow at the top, `border` outline. */
+/** The raised card of every page, at a zone card's 556px width: plain `card` fill, no glow, `border` outline. */
 export const Default: Story = {};
 
 /** The darker surface under a Stat Card, at its 273 × 168px: `surface-sunken`, a fainter glow, `border-subtle`. */
